@@ -49,31 +49,61 @@ export function DailyShopTracker() {
         </div>
 
         {rotation && (
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {rotation.featuredWeapons.map((w) => {
-              const wished = wishlist.includes(w.name);
-              return (
-                <div key={w.id} className="rounded-xl border border-purple-500/40 bg-zinc-950/80 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[11px] font-semibold uppercase text-purple-300">{w.rarity}</span>
-                      <h3 className="text-sm font-bold text-white">{w.name}</h3>
-                      <p className="text-xs text-zinc-400">{w.subType}</p>
+          <div className="mt-4 space-y-4">
+            <div className="grid gap-4 md:grid-cols-3">
+              {rotation.featuredWeapons.map((w) => {
+                const wished = wishlist.includes(w.name);
+                return (
+                  <div key={w.id} className="rounded-xl border border-purple-500/40 bg-zinc-950/80 p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase text-purple-300">{w.rarity}</span>
+                        <h3 className="text-sm font-bold text-white">{w.name}</h3>
+                        <p className="text-xs text-zinc-400">
+                          {w.subType} • {w.category}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => toggleWishlist(w.name)}
+                        className={`rounded-lg border px-2 py-1 text-xs transition ${
+                          wished
+                            ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                            : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
+                        }`}
+                      >
+                        <Bell className="inline h-3.5 w-3.5" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => toggleWishlist(w.name)}
-                      className={`rounded-lg border px-2 py-1 text-xs transition ${
-                        wished
-                          ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                          : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
-                      }`}
-                    >
-                      <Bell className="inline h-3.5 w-3.5" />
-                    </button>
+                    <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1.5 text-[11px] text-amber-200">
+                      Dica: busque 4★–5★ + Mod Lendário se for seu herói principal.
+                    </div>
                   </div>
+                );
+              })}
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-amber-500/30 bg-zinc-950/80 p-4">
+                <span className="text-[11px] font-semibold uppercase text-amber-300">Pet em Destaque Hoje</span>
+                <div className="mt-1 flex items-center justify-between">
+                  <h4 className="text-sm font-bold text-white">{rotation.featuredPet.name}</h4>
+                  <span className="text-xs font-semibold text-amber-300">{rotation.featuredPet.shopPrice}</span>
                 </div>
-              );
-            })}
+                <p className="mt-1 text-xs text-zinc-400">{rotation.featuredPet.ability}</p>
+              </div>
+
+              <div className="rounded-xl border border-emerald-500/30 bg-zinc-950/80 p-4">
+                <span className="text-[11px] font-semibold uppercase text-emerald-300">Consumíveis Recomendados Hoje</span>
+                <div className="mt-1.5 space-y-1.5">
+                  {rotation.featuredConsumables.map((c) => (
+                    <div key={c.id} className="text-xs">
+                      <strong className="text-white">{c.name}</strong>{' '}
+                      <span className="text-zinc-400">({c.cost})</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>

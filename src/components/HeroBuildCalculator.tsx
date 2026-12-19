@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Shield, Flame, Share2, RotateCcw, Check } from 'lucide-react';
+import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb } from 'lucide-react';
 import {
   HEROES,
   PROGRESSION_RULES,
@@ -283,6 +283,55 @@ export function HeroBuildCalculator() {
               ))}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Guia de Progressão: Ordem de Skills, Armas para Comprar/Roletar & Dicas */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="rounded-2xl border border-purple-500/30 bg-zinc-900/60 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-purple-300">
+            <ListOrdered className="h-4 w-4" />
+            <h3 className="text-sm font-bold text-white">Ordem para Upar Skills ({hero.name})</h3>
+          </div>
+          <ol className="space-y-2 text-xs text-zinc-300">
+            {hero.progressionGuide.skillUpgradeOrder.map((step, i) => (
+              <li key={i} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-2.5">
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/60 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-amber-300">
+            <Swords className="h-4 w-4" />
+            <h3 className="text-sm font-bold text-white">Armas para Comprar & Roletar</h3>
+          </div>
+          <div className="space-y-2.5 text-xs">
+            {hero.progressionGuide.weaponsToBuyAndRoll.map((w, i) => (
+              <div key={i} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-1">
+                <div className="font-bold text-amber-200">{w.weapon}</div>
+                <div className="text-zinc-300">
+                  <strong className="text-purple-300">Roletar:</strong> {w.targetMods}
+                </div>
+                <div className="text-[11px] text-zinc-400">{w.chestTip}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-emerald-500/30 bg-zinc-900/60 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-emerald-300">
+            <Lightbulb className="h-4 w-4" />
+            <h3 className="text-sm font-bold text-white">Dicas Práticas</h3>
+          </div>
+          <ul className="space-y-2 text-xs text-zinc-300">
+            {hero.progressionGuide.proTips.map((tip, i) => (
+              <li key={i} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-2.5 leading-relaxed">
+                {tip}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

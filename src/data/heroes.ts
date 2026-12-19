@@ -23,6 +23,16 @@ export interface MetaBuild {
   notes?: string;
 }
 
+export interface HeroProgressionGuide {
+  skillUpgradeOrder: string[];
+  weaponsToBuyAndRoll: {
+    weapon: string;
+    targetMods: string;
+    chestTip: string;
+  }[];
+  proTips: string[];
+}
+
 export interface HeroDefinition {
   id: HeroId;
   name: string;
@@ -37,6 +47,7 @@ export interface HeroDefinition {
   };
   trainableStats: TrainableStat[];
   metaBuilds: MetaBuild[];
+  progressionGuide: HeroProgressionGuide;
   skins: string[];
 }
 
@@ -101,6 +112,30 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Melee Power': 50, Fury: 75, 'Max Health': 75, 'Ultimate Defense': 0 },
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Fury (até 75/75) — garante velocidade de ataque e +45 HP regen no máximo.',
+        '2º Max Health (até 75/75) — sobrevivência na linha de frente.',
+        '3º Ultimate Defense (50/75 no Ultimate Rampage) — ou 0/75 se usar Barrier + Brown Stew.',
+        '4º Melee Power (0/75 no Rampage com Battle Hammers, ou 50/75 para Speed Farm).',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: 'Battle Hammers + Boomerang (Heavy Throwing)',
+          targetMods: 'Stunning/Devastating (Stun) + Speedy/Swift + Buster Gen ou Barrier',
+          chestTip: 'Guarde 125.000 Coins para Baú Lendário ou rolete Baú Raro (25k) no início.',
+        },
+        {
+          weapon: 'Tabarzin (Hand Axe) / Monster Axe',
+          targetMods: 'Unyielding (+50% Dano) + Dire (25% Crit) + Stamina/Midas Touch',
+          chestTip: 'Excelente para limpar hordas rápido na Campanha.',
+        },
+      ],
+      proTips: [
+        'Melee Power NÃO aumenta o impacto no chão de Battle Hammers/Monster Axes — invista em Fury e HP primeiro.',
+        'Durante o Berserk (12s), sua vida não cai abaixo de 10%: use para segurar chefes.',
+      ],
+    },
     skins: [
       'Highland Berserker',
       'Bravescar Berserker',
@@ -140,6 +175,30 @@ export const HEROES: HeroDefinition[] = [
         notes: 'Variante: Movement Speed 25/75 e Max Mana 25/75.',
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Shooting Power (até 75/75) — escala o dano base de todos os arcos.',
+        '2º Shooting Speed (até 75/75) — +75% cadência de disparo.',
+        '3º Max Mana (50/75) — essencial para spammar Healing Scrolls e Speed Scrolls.',
+        '4º Movement Speed (0/75 ou 25/75) — complete com o mod Acceleration (+10%).',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: "Artemis' Bow (Long Bow) / True Shot / Onyx Bow",
+          targetMods: 'Uber-Piercing (5 alvos) + Multi (+projéteis) + Dire (Crit)',
+          chestTip: 'Priorize Baú Lendário (125k) buscando Aptitude ou Cover.',
+        },
+        {
+          weapon: 'Healing Scroll & Speed Scroll',
+          targetMods: 'Ergonomic (60% Cooldown) + Brilliant (60% Custo de Mana)',
+          chestTip: 'Compre pergaminhos na loja assim que disponíveis para suporte ao time.',
+        },
+      ],
+      proTips: [
+        'Mire cada uma das 3 ondas do Arrowstorm separadamente para cobrir toda a sala.',
+        'Mantenha distância de inimigos com Dangerous Deaths.',
+      ],
+    },
     skins: ['Flying Arrow', "Lil' Red", 'Sleigh-er'],
   },
   {
@@ -180,6 +239,25 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Magic Power': 50, 'Mana Regen': 75, Clockwork: 75, 'Max Mana': 0 },
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Clockwork (até 75/75) — reduz recarga dos cajados e Scrolls.',
+        '2º Magic Power (50/75 a 75/75) — aumenta dano elétrico e cura de Scrolls.',
+        '3º Mana Regen (50/75 a 75/75) — mantém habilidades ativas sem parar.',
+        '4º Max Mana (0/75) — use Aptitude na arma se precisar de mais mana.',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: 'Electromancer Staff / Warlock Staff / Polaris Staff',
+          targetMods: 'Uber-Chaining (5 saltos) + Blasting (Choque 2.5s) + Buster Gen',
+          chestTip: 'Polaris Staff (Nova) é excelente contra Thick Skin.',
+        },
+      ],
+      proTips: [
+        'Com Volt Shield ativo, encoste nos aliados melee para atordoar inimigos ao redor deles.',
+        'Magic Power também aumenta a cura dos seus Scroll Weapons.',
+      ],
+    },
     skins: ['Dark Mage (DLC Steam App ID 4444110)'],
   },
   {
@@ -212,6 +290,25 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Melee Power': 50, Cooking: 75, 'Max Health': 75, 'Mana Regen': 0 },
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Cooking (até 75/75) — melhora qualidade e frequência de comidas/ensopados.',
+        '2º Max Health (até 75/75) — +375 HP para aguentar o front.',
+        '3º Melee Power (50/75) — dano consistente com Meat Cleavers.',
+        '4º Mana Regen (0/75) — ajuste se usar muitas Cooking Pots.',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: "Porky's Revenge / The Eviscerator / Dragon Dicer",
+          targetMods: 'Epicure (Culinária 5★) + Unyielding + Midas Touch ou Brain Trust',
+          chestTip: 'Combine com Brown Stew (+50% Defesa) para o time atingir o Defense Cap.',
+        },
+      ],
+      proTips: [
+        'Use Meateors para curar todo o grupo em andares com Kill Switch No Regen.',
+        'Red Stew concede Berserk e Green Stew concede Speed Up ao esquadrão.',
+      ],
+    },
     skins: ['Tetsujin Chef', 'Biker Chef'],
   },
   {
@@ -245,6 +342,24 @@ export const HEROES: HeroDefinition[] = [
         notes: 'Defesa de projéteis suprida pelo modificador Cover ou Brown Stew do Battle Chef.',
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Mana Regen (até 75/75) — essencial para plantar Garlic Nukes e Hunter Traps.',
+        '2º Max Health (até 75/75) — garante sobrevivência em arenas fechadas.',
+        '3º Shooting Power (50/75) — dano sólido com Crossbows.',
+        '4º Shooting Defense (0/75) — cubra com o mod Cover ou Brown Stew.',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: 'The Needler / Blitz Crossbows / Apex Crossbows / Twin Executioners',
+          targetMods: 'Multi (+projéteis) + Uber-Piercing + Cover ou Buster Gen',
+          chestTip: 'Apex Crossbows (Seeker) facilitam kiting em salas com Poison Gas.',
+        },
+      ],
+      proTips: [
+        'Use Garlic Nukes como anel defensivo ao redor do time quando cercados por mini-chefes.',
+      ],
+    },
     skins: ['Leaping Tiger'],
   },
   {
@@ -273,6 +388,24 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Melee Power': 50, 'Spirit Energy': 75, 'Max Health': 75, 'Movement Speed': 0 },
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Spirit Energy (até 75/75) — aumenta velocidade de ataque e regen de mana.',
+        '2º Max Health (até 75/75) — evita bursts ao usar Teleport Katana.',
+        '3º Melee Power (50/75) — potencializa cortes em área.',
+        '4º Movement Speed (0/75) — use Acceleration na arma.',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: 'Kusanagi (Teleport) / Shichiseiken / Muramasa (AoE)',
+          targetMods: 'Swift/Speedy + Dire (Crit) + Buster Gen ou Stamina',
+          chestTip: 'Muramasa (AoE) brilha contra hordas e Kill Switch Thick Skin.',
+        },
+      ],
+      proTips: [
+        'Ative Iron Legion (3 clones por 30s) antes de entrar em salas de chefes.',
+      ],
+    },
     skins: ['Inferno Samurai', 'Zombie Samurai', 'Ronin Samurai'],
   },
   {
@@ -305,6 +438,24 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Burning Damage': 75, 'Fire Burst Damage': 0, 'Mana Upgrade': 50, 'Max Health': 75 },
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Burning Damage (até 75/75) — maior fonte de DPS contínuo do Pyromancer.',
+        '2º Max Health (até 75/75) — compensa o ganho menor de +2 HP/ponto.',
+        '3º Mana Upgrade (50/75) — sustenta Fire Gloves e Meteor Orb.',
+        '4º Fire Burst Damage (0/75) — priorize Burn em vez de Burst no Rampage.',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: 'Drake Glove / Dragon Glove / Meteor Orb',
+          targetMods: 'Blazing (Queimadura 15% 5s) + Mammoth’s (AoE +35%) + Comprehend',
+          chestTip: 'Evite depender só de fogo se o andar tiver Flame Armor.',
+        },
+      ],
+      proTips: [
+        'Flame Vortex puxa inimigos para o centro — combine com Battle Hammers ou Arrowstorm do time.',
+      ],
+    },
     skins: ['Hellspawn Pyro'],
   },
   {
@@ -338,6 +489,24 @@ export const HEROES: HeroDefinition[] = [
         notes: 'Variante: Super Speed 50/75 e Max Health 75/75.',
       },
     ],
+    progressionGuide: {
+      skillUpgradeOrder: [
+        '1º Melee Power (até 75/75) — ganha +4 por ponto (maior escala melee do jogo).',
+        '2º Super Speed (50/75 a 75/75) — mobilidade e velocidade de ataque.',
+        '3º Max Health (50/75 a 75/75) — firmeza para segurar a linha de frente.',
+        '4º Max Mana (0/75) — Dragon Charms consomem pouca mana.',
+      ],
+      weaponsToBuyAndRoll: [
+        {
+          weapon: 'Light Spears (Dash) / Heavy Spears (Poleaxes) / Dragon Charms',
+          targetMods: 'Unyielding (+50% Dano) + Paralyzing/Devastating (Stun) + Animal Fury',
+          chestTip: 'Dragon Charms buffam Ataque, Defesa e Velocidade de todo o time.',
+        },
+      ],
+      proTips: [
+        'Invoque Dragon Hatchlings (4 dragões por 30s) e use Animal Fury na arma para multiplicar o dano deles.',
+      ],
+    },
     skins: ['Fallen Valkyrie'],
   },
 ];
