@@ -1,0 +1,152 @@
+export interface CommunityChannel {
+  id: string;
+  name: string;
+  category: 'Oficial' | 'Comunidade' | 'Vídeo & Streams';
+  url: string;
+  description: string;
+}
+
+export type VideoCategory =
+  | 'Ultimate Rampage'
+  | 'Build Guide'
+  | 'Boss Fight'
+  | 'Gameplay & Clips'
+  | 'Nostalgia';
+
+export interface CommunityVideo {
+  id: string;
+  title: string;
+  category: VideoCategory;
+  heroTag: string;
+  sourceType: 'youtube' | 'local';
+  embedUrl?: string;
+  localUrl?: string;
+  addedAt: string;
+}
+
+export interface LfgPost {
+  id: string;
+  playerName: string;
+  heroName: string;
+  leagueOrFloor: string;
+  objective: string;
+  contact: string;
+  createdAt: string;
+}
+
+export const VIDEO_CATEGORIES: VideoCategory[] = [
+  'Ultimate Rampage',
+  'Build Guide',
+  'Boss Fight',
+  'Gameplay & Clips',
+  'Nostalgia',
+];
+
+export const COMMUNITY_CHANNELS: CommunityChannel[] = [
+  {
+    id: 'steam-store',
+    name: 'Steam Store (AppID 3053950)',
+    category: 'Oficial',
+    url: 'https://store.steampowered.com/app/3053950/Dungeon_Rampage/',
+    description: 'Página oficial do jogo na Steam, download e DLCs.',
+  },
+  {
+    id: 'steam-hub',
+    name: 'Steam Community Hub',
+    category: 'Oficial',
+    url: 'https://steamcommunity.com/app/3053950',
+    description: 'Capturas de tela, guias, artes e discussões da comunidade.',
+  },
+  {
+    id: 'steam-discussions',
+    name: 'Steam Discussions & Patch Notes',
+    category: 'Oficial',
+    url: 'https://steamcommunity.com/app/3053950/discussions/',
+    description: 'Fórum oficial de feedback, bugs e notas de atualização.',
+  },
+  {
+    id: 'discord-official',
+    name: 'Discord Oficial',
+    category: 'Comunidade',
+    url: 'https://discord.gg/dungeonrampage',
+    description: 'Servidor oficial para LFG, troca de builds e anúncios.',
+  },
+  {
+    id: 'wiki-miraheze',
+    name: 'Wiki Oficial (Miraheze)',
+    category: 'Comunidade',
+    url: 'https://dungeonrampage.miraheze.org/',
+    description: 'Base de conhecimento mantida pela comunidade.',
+  },
+  {
+    id: 'youtube-search',
+    name: 'YouTube: Dungeon Rampage',
+    category: 'Vídeo & Streams',
+    url: 'https://www.youtube.com/results?search_query=Dungeon+Rampage+Steam',
+    description: 'Guias de Ultimate Rampage, builds e gameplays recentes.',
+  },
+  {
+    id: 'twitch-directory',
+    name: 'Twitch: Dungeon Rampage',
+    category: 'Vídeo & Streams',
+    url: 'https://www.twitch.tv/directory/category/dungeon-rampage',
+    description: 'Transmissões ao vivo e VODs da comunidade.',
+  },
+];
+
+export const INITIAL_LFG_POSTS: LfgPost[] = [
+  {
+    id: 'lfg-1',
+    playerName: 'KusanagiBR',
+    heroName: 'Berserker',
+    leagueOrFloor: 'Ultimate Rampage — Andar 25+',
+    objective: 'Farm de moedas + Troféu Andar 26 (precisamos de Battle Chef)',
+    contact: 'Discord: @kusanagi_br',
+    createdAt: 'Agora',
+  },
+  {
+    id: 'lfg-2',
+    playerName: 'VoltMaster',
+    heroName: 'Sorcerer',
+    leagueOrFloor: 'The Grindhouse / Champion',
+    objective: 'Speedrun com 2 Scrolls + Royal Item Box',
+    contact: 'Steam: VoltMaster',
+    createdAt: 'Há 12m',
+  },
+];
+
+const YOUTUBE_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
+
+export function parseVideoEmbedUrl(rawUrl: string): { valid: true; embedUrl: string; videoId: string } | { valid: false } {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return { valid: false };
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    let videoId = '';
+
+    if (host === 'youtu.be') {
+      videoId = parsed.pathname.replace(/^\//, '').split('/')[0] ?? '';
+    } else if (host === 'www.youtube.com' || host === 'youtube.com' || host === 'm.youtube.com') {
+      if (parsed.pathname === '/watch') {
+        videoId = parsed.searchParams.get('v') ?? '';
+      } else if (parsed.pathname.startsWith('/shorts/') || parsed.pathname.startsWith('/embed/')) {
+        videoId = parsed.pathname.split('/')[2] ?? '';
+      }
+    }
+
+    if (!YOUTUBE_ID_REGEX.test(videoId)) {
+      return { valid: false };
+    }
+
+    return {
+      valid: true,
+      videoId,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
+    };
+  } catch {
+    return { valid: false };
+  }
+}

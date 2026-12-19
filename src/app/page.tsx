@@ -1,15 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Swords, ShieldAlert, PawPrint, ShoppingBag, Users } from 'lucide-react';
+import { Swords, ShieldAlert, PawPrint, ShoppingBag, Users, Globe } from 'lucide-react';
 import { LiveTelemetryBar } from '@/components/LiveTelemetryBar';
 import { HeroBuildCalculator } from '@/components/HeroBuildCalculator';
 import { WeaponSynergyLab } from '@/components/WeaponSynergyLab';
 import { PetCompendium } from '@/components/PetCompendium';
 import { DailyShopTracker } from '@/components/DailyShopTracker';
 import { SquadSynergyBuilder } from '@/components/SquadSynergyBuilder';
+import { CommunityMediaHub } from '@/components/CommunityMediaHub';
 
-type TabId = 'heroes' | 'weapons' | 'pets' | 'shop' | 'squad';
+type TabId = 'heroes' | 'weapons' | 'pets' | 'shop' | 'squad' | 'community';
 
 const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'heroes', label: 'Heróis & Builds', icon: ShieldAlert },
@@ -17,6 +18,7 @@ const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: 
   { id: 'pets', label: 'Pets', icon: PawPrint },
   { id: 'shop', label: 'Loja & Poções', icon: ShoppingBag },
   { id: 'squad', label: 'Esquadrão & Rampage', icon: Users },
+  { id: 'community', label: 'Comunidade & Vídeos', icon: Globe },
 ];
 
 export default function Home() {
@@ -28,17 +30,31 @@ export default function Home() {
 
       <main className="mx-auto max-w-7xl px-4 py-8 space-y-8">
         <section className="rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-950 to-purple-950/30 p-6 sm:p-8">
-          <div className="max-w-3xl space-y-2">
+          <div className="max-w-3xl space-y-3">
             <span className="inline-block rounded-full border border-purple-500/40 bg-purple-500/10 px-3 py-0.5 text-xs font-semibold text-purple-300">
-              Steam AppID 3053950 • Dados Reais Verificados
+              Steam AppID 3053950 • Central Oficial da Comunidade
             </span>
             <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Dungeon Rampage Hub
             </h1>
             <p className="text-sm text-zinc-300 sm:text-base">
               Calculadora de Training Points e Defense Cap, Laboratório de 689 Armas & Modificadores Lendários,
-              Compêndio de Pets, Rotação Diária (09:00 UTC) e Simulador de Ultimate Rampage.
+              Compêndio de Pets, Rotação Diária (09:00 UTC), Notícias da Steam, Taverna LFG e Central de Vídeos.
             </p>
+            <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-zinc-300">
+              <button onClick={() => setActiveTab('heroes')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
+                8 Heróis • Nível 100
+              </button>
+              <button onClick={() => setActiveTab('weapons')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
+                689 Armas • 12 Mods Lendários
+              </button>
+              <button onClick={() => setActiveTab('squad')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
+                105 Masmorras • 18 Kill Switches
+              </button>
+              <button onClick={() => setActiveTab('community')} className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-2.5 py-1 text-purple-200 hover:bg-purple-500/20">
+                Vídeos, Steam News & Taverna LFG
+              </button>
+            </div>
           </div>
 
           <nav className="mt-6 flex flex-wrap gap-2">
@@ -68,6 +84,7 @@ export default function Home() {
         {activeTab === 'pets' && <PetCompendium />}
         {activeTab === 'shop' && <DailyShopTracker />}
         {activeTab === 'squad' && <SquadSynergyBuilder />}
+        {activeTab === 'community' && <CommunityMediaHub />}
       </main>
     </div>
   );
