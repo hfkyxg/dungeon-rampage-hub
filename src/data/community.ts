@@ -4,6 +4,7 @@ export interface CommunityChannel {
   category: 'Oficial' | 'Comunidade' | 'Vídeo & Streams';
   url: string;
   description: string;
+  featured?: boolean;
 }
 
 export type VideoCategory =
@@ -77,6 +78,14 @@ export const COMMUNITY_CHANNELS: CommunityChannel[] = [
     category: 'Comunidade',
     url: 'https://dungeonrampage.miraheze.org/',
     description: 'Base de conhecimento mantida pela comunidade.',
+  },
+  {
+    id: 'tx-lucdr',
+    name: 'TX-LUCDR (YouTube)',
+    category: 'Vídeo & Streams',
+    url: 'https://www.youtube.com/@TX-LUCDR/videos',
+    description: 'Canal da comunidade com ótimas dicas, guias, builds e gameplays de Dungeon Rampage.',
+    featured: true,
   },
   {
     id: 'youtube-search',
