@@ -1,0 +1,194 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { Dices, Search, Sparkles } from 'lucide-react';
+import {
+  CHEST_TIERS,
+  CONFIRMED_WEAPONS,
+  LEGENDARY_MODIFIERS,
+  STANDARD_MODIFIERS,
+  WEAPON_CATALOG_STATS,
+  type WeaponRarity,
+} from '@/data/weapons';
+
+interface ForgedRoll {
+  rarity: WeaponRarity;
+  standardMods: { name: string; label: string; value: string; stars: number }[];
+  legendaryMod?: { name: string; effect: string };
+}
+
+export function WeaponSynergyLab() {
+  const [search, setSearch] = useState('');
+  const [rarityFilter, setRarityFilter] = useState<string>('ALL');
+  const [weaponLevel, setWeaponLevel] = useState<number>(100);
+  const [rolled, setRolled] = useState<ForgedRoll | null>(null);
+
+  const filteredWeapons = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return CONFIRMED_WEAPONS.filter((w) => {
+      const matchesRarity = rarityFilter === 'ALL' || w.rarity === rarityFilter;
+      const matchesQuery =
+        !q || w.name.toLowerCase().includes(q) || w.subType.toLowerCase().includes(q) || w.heroId.includes(q);
+      return matchesRarity && matchesQuery;
+    });
+  }, [search, rarityFilter]);
+
+  function simulateChest(rarity: WeaponRarity) {
+    const modCount = rarity === 'Common' ? 0 : rarity === 'Uncommon' ? 1 : 2;
+    const minStar = rarity === 'Legendary' ? 4 : 1;
+    const maxStar = rarity === 'Uncommon' ? 2 : rarity === 'Rare' ? 4 : 5;
+
+    const picked: ForgedRoll['standardMods'] = [];
+    for (let i = 0; i < modCount; i += 1) {
+      const mod = STANDARD_MODIFIERS[Math.floor(Math.random() * STANDARD_MODIFIERS.length)];
+      const star = Math.floor(Math.random() * (maxStar - minStar + 1)) + minStar;
+      const tier = mod.tiers.find((t) => t.stars === star) ?? mod.tiers[0];
+      picked.push({ name: mod.name, label: tier.label, value: tier.value, stars: tier.stars });
+    }
+
+    const legendaryMod =
+      rarity === 'Legendary'
+        ? LEGENDARY_MODIFIERS[Math.floor(Math.random() * LEGENDARY_MODIFIERS.length)]
+        : undefined;
+
+    setRolled({ rarity, standardMods: picked, legendaryMod });
+  }
+
+  return (
+    <section className="space-y-6">
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-white">Forja & Simulador de Baús</h2>
+            <p className="text-xs text-zinc-400">
+              {WEAPON_CATALOG_STATS.totalUsableWeapons} armas utilizáveis • {WEAPON_CATALOG_STATS.totalTypes} tipos •{' '}
+              {WEAPON_CATALOG_STATS.totalSubTypes} subtipos
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CHEST_TIERS.map((chest) => (
+              <button
+                key={chest.rarity}
+                onClick={() => simulateChest(chest.rarity)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-semibold text-zinc-100 transition hover:border-purple-500/60"
+              >
+                <Dices className="h-3.5 w-3.5 text-amber-400" />
+                {chest.name} ({chest.costCoins})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {rolled && (
+          <div
+            className={`mt-4 rounded-xl border bg-zinc-950/90 p-4 ${
+              rolled.rarity === 'Legendary'
+                ? 'rarity-legendary'
+                : rolled.rarity === 'Rare'
+                  ? 'rarity-rare'
+                  : rolled.rarity === 'Uncommon'
+                    ? 'rarity-uncommon'
+                    : 'border-zinc-700'
+            }`}
+          >
+            <div className="text-sm font-bold text-white">Resultado do Baú: {rolled.rarity}</div>
+            {rolled.standardMods.length === 0 ? (
+              <p className="mt-1 text-xs text-zinc-400">0 modificadores (Item Comum).</p>
+            ) : (
+              <ul className="mt-2 space-y-1 text-xs text-zinc-200">
+                {rolled.standardMods.map((m, idx) => (
+                  <li key={`${m.name}-${idx}`}>
+                    {'★'.repeat(m.stars)} <strong>{m.label}</strong> — {m.name} ({m.value})
+                  </li>
+                ))}
+              </ul>
+            )}
+            {rolled.legendaryMod && (
+              <div className="mt-2 rounded-lg border border-purple-500/40 bg-purple-500/10 p-2 text-xs text-purple-200">
+                <Sparkles className="mr-1 inline h-3.5 w-3.5" />
+                Modificador Lendário: <strong>{rolled.legendaryMod.name}</strong> — {rolled.legendaryMod.effect}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-white">Armas Lendárias & Vintage Confirmadas</h3>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar arma..."
+                  className="rounded-lg border border-zinc-700 bg-zinc-950 py-1.5 pl-8 pr-2.5 text-xs text-zinc-100"
+                />
+              </div>
+              <select
+                value={rarityFilter}
+                onChange={(e) => setRarityFilter(e.target.value)}
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-200"
+              >
+                <option value="ALL">Todas</option>
+                <option value="Legendary">Legendary</option>
+                <option value="Vintage">Vintage</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid max-h-80 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+            {filteredWeapons.map((w) => (
+              <div
+                key={w.id}
+                className={`rounded-xl border bg-zinc-950/80 p-3 ${
+                  w.rarity === 'Legendary' ? 'rarity-legendary' : 'rarity-vintage'
+                }`}
+              >
+                <div className="text-sm font-semibold text-white">{w.name}</div>
+                <div className="text-[11px] text-zinc-400">
+                  {w.subType} • {w.category}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-bold text-white">12 Modificadores Lendários</h3>
+            <span className="text-xs text-purple-300">Nível da Arma: {weaponLevel}</span>
+          </div>
+          <input
+            type="range"
+            min={1}
+            max={100}
+            value={weaponLevel}
+            onChange={(e) => setWeaponLevel(Number(e.target.value))}
+            className="w-full accent-purple-500"
+          />
+          <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
+            {LEGENDARY_MODIFIERS.map((mod) => (
+              <div key={mod.name} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-purple-300">{mod.name}</span>
+                  <span className="text-[11px] text-zinc-400">
+                    {mod.stacks ? 'Acumula' : 'Não acumula'}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-zinc-300">{mod.effect}</p>
+                {mod.scaleFormula && (
+                  <p className="mt-1 font-semibold text-amber-300">
+                    Bônus no Nível {weaponLevel}: +{mod.scaleFormula(weaponLevel)} {mod.scaleUnit}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,376 @@
+import type { HeroId } from './heroes';
+
+export type WeaponRarity = 'Vintage' | 'Common' | 'Uncommon' | 'Rare' | 'Legendary';
+
+export interface StandardModifier {
+  id: number;
+  name: string;
+  category: string;
+  tiers: { stars: 1 | 2 | 3 | 4 | 5; label: string; value: string }[];
+}
+
+export type LegendaryModifierName =
+  | 'Buster Gen'
+  | 'Midas Touch'
+  | 'Brain Trust'
+  | 'Barrier'
+  | 'Cover'
+  | 'Comprehend'
+  | 'Stamina'
+  | 'Aptitude'
+  | 'Acceleration'
+  | 'Beast Master'
+  | 'Animal Fury'
+  | "Admiral's Luck";
+
+export interface LegendaryModifier {
+  name: LegendaryModifierName;
+  effect: string;
+  stacks: boolean;
+  scaleFormula?: (weaponLevel: number) => number;
+  scaleUnit?: string;
+}
+
+export interface WeaponItem {
+  id: string;
+  name: string;
+  heroId: HeroId;
+  category: string;
+  subType: string;
+  rarity: WeaponRarity;
+  minLevel: number;
+  maxLevel: 100;
+  modifiers: { name: string; stars: 1 | 2 | 3 | 4 | 5; effect: string }[];
+  legendaryModifier?: LegendaryModifier;
+}
+
+export const WEAPON_CATALOG_STATS = {
+  totalUsableWeapons: 689,
+  totalTypes: 23,
+  totalSubTypes: 65,
+} as const;
+
+export const CHEST_TIERS = [
+  { rarity: 'Common' as WeaponRarity, name: 'Baú Comum', costCoins: '1.000 Coins', modCount: 0, starsRange: '0★', aura: 'Sem aura' },
+  { rarity: 'Uncommon' as WeaponRarity, name: 'Baú Incomum', costCoins: '4.000 Coins', modCount: 1, starsRange: '1★ a 2★', aura: 'Aura Azul' },
+  { rarity: 'Rare' as WeaponRarity, name: 'Baú Raro', costCoins: '20.000–25.000 Coins', modCount: 2, starsRange: '1★ a 4★', aura: 'Aura Dourada' },
+  { rarity: 'Legendary' as WeaponRarity, name: 'Baú Lendário', costCoins: '125.000 Coins', modCount: 2, starsRange: '4★ a 5★ + 1 Lendário', aura: 'Aura Roxa' },
+] as const;
+
+export const LEGENDARY_MODIFIERS: LegendaryModifier[] = [
+  { name: 'Buster Gen', effect: 'Ganha +1 Buster Point por inimigo abatido', stacks: true },
+  { name: 'Midas Touch', effect: 'Aumenta em +25% todo o ouro obtido (Steam) / +5% drop (Clássico)', stacks: false },
+  { name: 'Brain Trust', effect: 'Aumenta em +25% toda a experiência (XP) obtida (Steam) / +5% drop (Clássico)', stacks: false },
+  { name: 'Barrier', effect: 'Reduz dano Melee recebido em 25% (Steam) / +50% Defesa Melee (Clássico)', stacks: false },
+  { name: 'Cover', effect: 'Reduz dano Ranged recebido em 25% (Steam) / +50% Defesa Ranged (Clássico)', stacks: false },
+  { name: 'Comprehend', effect: 'Reduz dano Magic recebido em 25% (Steam) / +50% Defesa Magic (Clássico)', stacks: false },
+  {
+    name: 'Stamina',
+    effect: 'Aumenta HP do jogador em 10 + (Nível da Arma * 0.9)',
+    stacks: true,
+    scaleFormula: (lvl) => Math.round(10 + lvl * 0.9),
+    scaleUnit: 'HP',
+  },
+  {
+    name: 'Aptitude',
+    effect: 'Aumenta Mana do jogador em 10 + (Nível da Arma * 0.4)',
+    stacks: true,
+    scaleFormula: (lvl) => Math.round(10 + lvl * 0.4),
+    scaleUnit: 'Mana',
+  },
+  { name: 'Acceleration', effect: 'Aumenta velocidade de movimento em +10%', stacks: true },
+  {
+    name: 'Beast Master',
+    effect: 'Aumenta HP do Pet em 10 + (Nível da Arma * 0.9)',
+    stacks: true,
+    scaleFormula: (lvl) => Math.round(10 + lvl * 0.9),
+    scaleUnit: 'Pet HP',
+  },
+  {
+    name: 'Animal Fury',
+    effect: 'Aumenta dano do Pet em 20 + (Nível da Arma * 1.8)',
+    stacks: true,
+    scaleFormula: (lvl) => Math.round(20 + lvl * 1.8),
+    scaleUnit: 'Pet Dano',
+  },
+  { name: "Admiral's Luck", effect: 'Reduz dano recebido de armadilhas em 25%', stacks: true },
+];
+
+export const STANDARD_MODIFIERS: StandardModifier[] = [
+  {
+    id: 1,
+    name: 'Dano Extra',
+    category: 'Ofensivo',
+    tiers: [
+      { stars: 1, label: 'Sturdy', value: '+10%' },
+      { stars: 2, label: 'Beefy', value: '+20%' },
+      { stars: 3, label: 'Hearty', value: '+30%' },
+      { stars: 4, label: 'Mighty', value: '+40%' },
+      { stars: 5, label: 'Unyielding', value: '+50%' },
+    ],
+  },
+  {
+    id: 2,
+    name: 'Chance Crítica (+100% dano)',
+    category: 'Ofensivo',
+    tiers: [
+      { stars: 1, label: 'Critical', value: '10%' },
+      { stars: 2, label: 'Crucial', value: '12.5%' },
+      { stars: 3, label: 'Decisive', value: '15%' },
+      { stars: 4, label: 'Severe', value: '20%' },
+      { stars: 5, label: 'Dire', value: '25%' },
+    ],
+  },
+  {
+    id: 3,
+    name: 'Multiplicador Crítico (+5% chance)',
+    category: 'Ofensivo',
+    tiers: [
+      { stars: 1, label: 'Vicious', value: '200%' },
+      { stars: 2, label: 'Barbaric', value: '250%' },
+      { stars: 3, label: 'Brutal', value: '300%' },
+      { stars: 4, label: 'Nefarious', value: '350%' },
+      { stars: 5, label: 'Monstrous', value: '400%' },
+    ],
+  },
+  {
+    id: 4,
+    name: 'Velocidade de Ataque',
+    category: 'Cadência',
+    tiers: [
+      { stars: 1, label: 'Speedy', value: '+10%' },
+      { stars: 2, label: 'Fast', value: '+20%' },
+      { stars: 3, label: 'Sprightly', value: '+30%' },
+      { stars: 4, label: 'Swift', value: '+40%' },
+      { stars: 5, label: 'Speedy', value: '+50%' },
+    ],
+  },
+  {
+    id: 5,
+    name: 'Redução de Recarga (Cooldown)',
+    category: 'Utilidade',
+    tiers: [
+      { stars: 1, label: 'Snappy', value: '10%' },
+      { stars: 2, label: 'Hasty', value: '20%' },
+      { stars: 3, label: 'Snappy', value: '30%' },
+      { stars: 4, label: 'Sprightly', value: '45%' },
+      { stars: 5, label: 'Ergonomic', value: '60%' },
+    ],
+  },
+  {
+    id: 6,
+    name: 'Redução de Custo de Mana',
+    category: 'Utilidade',
+    tiers: [
+      { stars: 1, label: 'Clever', value: '10%' },
+      { stars: 2, label: 'Studious', value: '20%' },
+      { stars: 3, label: 'Brilliant', value: '30%' },
+      { stars: 4, label: 'Studious', value: '45%' },
+      { stars: 5, label: 'Brilliant', value: '60%' },
+    ],
+  },
+  {
+    id: 7,
+    name: 'Tamanho de Área (AoE)',
+    category: 'Área',
+    tiers: [
+      { stars: 1, label: "Brute's", value: '+15%' },
+      { stars: 2, label: "Giant's", value: '+20%' },
+      { stars: 3, label: "Orc's", value: '+25%' },
+      { stars: 4, label: "Troll's", value: '+30%' },
+      { stars: 5, label: "Mammoth's", value: '+35%' },
+    ],
+  },
+  {
+    id: 8,
+    name: 'Perfuração (Ranged)',
+    category: 'Projétil',
+    tiers: [
+      { stars: 1, label: 'Piercing', value: '1 alvo' },
+      { stars: 2, label: 'Double', value: '2 alvos' },
+      { stars: 3, label: 'Triple', value: '3 alvos' },
+      { stars: 4, label: 'Quad', value: '4 alvos' },
+      { stars: 5, label: 'Uber-Piercing', value: '5 alvos' },
+    ],
+  },
+  {
+    id: 9,
+    name: 'Corrente Elétrica (Sorcerer)',
+    category: 'Elemental',
+    tiers: [
+      { stars: 1, label: 'Chaining', value: '1 salto' },
+      { stars: 2, label: 'Double', value: '2 saltos' },
+      { stars: 3, label: 'Triple', value: '3 saltos' },
+      { stars: 4, label: 'Quad', value: '4 saltos' },
+      { stars: 5, label: 'Uber-Chaining', value: '5 saltos' },
+    ],
+  },
+  {
+    id: 10,
+    name: 'Tiros Extras',
+    category: 'Projétil',
+    tiers: [
+      { stars: 1, label: 'Multi', value: '+1 projétil' },
+      { stars: 2, label: 'Multi', value: '+2 projéteis' },
+      { stars: 3, label: 'Multi', value: '+3 projéteis' },
+      { stars: 4, label: 'Multi', value: '+4 projéteis' },
+      { stars: 5, label: 'Multi', value: '+5 projéteis' },
+    ],
+  },
+  {
+    id: 11,
+    name: 'Atordoamento (Stun)',
+    category: 'Controle',
+    tiers: [
+      { stars: 1, label: 'Stunning', value: '1s' },
+      { stars: 2, label: 'Dazing', value: '1.5s' },
+      { stars: 3, label: 'Muddling', value: '2s' },
+      { stars: 4, label: 'Paralyzing', value: '3s' },
+      { stars: 5, label: 'Devastating', value: '4s' },
+    ],
+  },
+  {
+    id: 12,
+    name: 'Queimadura (Pyro/Chef/VH)',
+    category: 'Elemental',
+    tiers: [
+      { stars: 1, label: 'Burning', value: '5% dmg' },
+      { stars: 2, label: 'Sizzling', value: '7.5% dmg' },
+      { stars: 3, label: 'Flaming', value: '10% dmg' },
+      { stars: 4, label: 'Searing', value: '12.5% dmg' },
+      { stars: 5, label: 'Blazing', value: '15% por 5s' },
+    ],
+  },
+  {
+    id: 13,
+    name: 'Veneno (8s acumulável)',
+    category: 'Elemental',
+    tiers: [
+      { stars: 1, label: 'Noxious', value: '1%' },
+      { stars: 2, label: 'Sickening', value: '2%' },
+      { stars: 3, label: 'Infectious', value: '3%' },
+      { stars: 4, label: 'Poisoning', value: '4%' },
+      { stars: 5, label: 'Toxic', value: '5%' },
+    ],
+  },
+  {
+    id: 14,
+    name: 'Choque Elétrico (Sorcerer)',
+    category: 'Elemental',
+    tiers: [
+      { stars: 1, label: 'Zapping', value: '0.5s' },
+      { stars: 2, label: 'Electrifying', value: '1s' },
+      { stars: 3, label: 'Shocking', value: '1.5s' },
+      { stars: 4, label: 'Energizing', value: '2s' },
+      { stars: 5, label: 'Blasting', value: '2.5s' },
+    ],
+  },
+  {
+    id: 15,
+    name: 'Gelo (Slow movimento + ataque)',
+    category: 'Controle',
+    tiers: [
+      { stars: 1, label: 'Cooling', value: '2s' },
+      { stars: 2, label: 'Chilling', value: '3s' },
+      { stars: 3, label: 'Numbing', value: '4s' },
+      { stars: 4, label: 'Biting', value: '5s' },
+      { stars: 5, label: 'Freezing', value: '6s' },
+    ],
+  },
+  {
+    id: 16,
+    name: 'Lentidão de Movimento',
+    category: 'Controle',
+    tiers: [
+      { stars: 1, label: 'Slowing', value: '2s' },
+      { stars: 2, label: 'Stalling', value: '3s' },
+      { stars: 3, label: 'Lagging', value: '4s' },
+      { stars: 4, label: 'Abating', value: '5s' },
+      { stars: 5, label: 'Impeding', value: '6s' },
+    ],
+  },
+  {
+    id: 17,
+    name: 'Lentidão de Ataque',
+    category: 'Controle',
+    tiers: [
+      { stars: 1, label: 'Binding', value: 'Tier 1' },
+      { stars: 2, label: 'Hampering', value: 'Tier 2' },
+      { stars: 3, label: 'Hindering', value: 'Tier 3' },
+      { stars: 4, label: 'Restraining', value: 'Tier 4' },
+      { stars: 5, label: 'Muzzling', value: 'Tier 5' },
+    ],
+  },
+  {
+    id: 18,
+    name: 'Enraizamento (Root)',
+    category: 'Controle',
+    tiers: [
+      { stars: 1, label: 'Sticky', value: 'Tier 1' },
+      { stars: 2, label: 'Stopping', value: 'Tier 2' },
+      { stars: 3, label: 'Rooting', value: 'Tier 3' },
+      { stars: 4, label: 'Holding', value: 'Tier 4' },
+      { stars: 5, label: 'Suspending', value: 'Tier 5' },
+    ],
+  },
+  {
+    id: 19,
+    name: 'Repulsão (Knockback)',
+    category: 'Controle',
+    tiers: [
+      { stars: 1, label: 'Hitback', value: '50"' },
+      { stars: 2, label: 'Knockback', value: '100"' },
+      { stars: 3, label: 'Smackback', value: '150"' },
+      { stars: 4, label: 'Blowback', value: '200"' },
+      { stars: 5, label: 'Blastback', value: '250"' },
+    ],
+  },
+  {
+    id: 20,
+    name: 'Puxão (Pull)',
+    category: 'Controle',
+    tiers: [
+      { stars: 1, label: 'Grabber', value: '100"' },
+      { stars: 2, label: 'Puller', value: '150"' },
+      { stars: 3, label: 'Yanker', value: '200"' },
+      { stars: 4, label: 'Snarer', value: '250"' },
+      { stars: 5, label: 'Trapper', value: '300"' },
+    ],
+  },
+  {
+    id: 21,
+    name: 'Culinária (Battle Chef)',
+    category: 'Suporte',
+    tiers: [
+      { stars: 1, label: 'Saucier', value: 'Comida ao acertar' },
+      { stars: 2, label: 'Sous-Chef', value: 'Chance aumentada' },
+      { stars: 3, label: 'Gourmet', value: 'Comida média' },
+      { stars: 4, label: 'Master Chef', value: 'Comida alta' },
+      { stars: 5, label: 'Epicure', value: 'Máxima frequência' },
+    ],
+  },
+];
+
+export const CONFIRMED_WEAPONS: WeaponItem[] = [
+  { id: 'kusanagi', name: 'Kusanagi', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Teleport Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'shichiseiken', name: 'Shichiseiken', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Ground Strike Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'muramasa', name: 'Muramasa', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'AoE Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'electromancer-staff', name: 'Electromancer Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Blast Staff', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'warlock-staff', name: 'Warlock Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Arc Staff', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'polaris-staff', name: 'Polaris Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Nova Staff', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'artemis-bow', name: "Artemis' Bow", heroId: 'ranger', category: 'Bow Weapons', subType: 'Long Bow', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'true-shot', name: 'True Shot', heroId: 'ranger', category: 'Bow Weapons', subType: 'Regular Bow', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'onyx-bow', name: 'Onyx Bow', heroId: 'ranger', category: 'Bow Weapons', subType: 'Short Bow', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'the-needler', name: 'The Needler', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Dual Crossbows', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'blitz-crossbows', name: 'Blitz Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Repeating Crossbows', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'apex-crossbows', name: 'Apex Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Seeker Crossbows', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'twin-executioners', name: 'Twin Executioners', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Heavy Crossbows', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'porkys-revenge', name: "Porky's Revenge", heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Normal Cleaver', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'the-eviscerator', name: 'The Eviscerator', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Heavy Cleaver', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'dragon-dicer', name: 'Dragon Dicer', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Light Cleaver', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'drake-glove', name: 'Drake Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Giant Fire Blob Glove', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'dragon-glove', name: 'Dragon Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Spread Shot Glove', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'tabarzin', name: 'Tabarzin', heroId: 'berserker', category: 'Axes', subType: 'Hand Axe', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'vintage-bacon-beater', name: 'Vintage Bacon Beater', heroId: 'battle_chef', category: 'Frying Pan Weapons', subType: 'Beta Exclusive', rarity: 'Vintage', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'vintage-ground-pound-hammer', name: 'Vintage Ground Pound Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Beta Exclusive', rarity: 'Vintage', minLevel: 1, maxLevel: 100, modifiers: [] },
+];

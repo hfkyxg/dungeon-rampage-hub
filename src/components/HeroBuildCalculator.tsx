@@ -1,0 +1,290 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { Shield, Flame, Share2, RotateCcw, Check } from 'lucide-react';
+import {
+  HEROES,
+  PROGRESSION_RULES,
+  calculateDefenseCap,
+  calculateTrainingTotal,
+  type HeroDefinition,
+} from '@/data/heroes';
+import { eventBus } from '@/events/eventBus';
+
+export function HeroBuildCalculator() {
+  const [selectedHeroId, setSelectedHeroId] = useState<HeroDefinition['id']>('berserker');
+  const hero = useMemo(() => HEROES.find((h) => h.id === selectedHeroId) ?? HEROES[0], [selectedHeroId]);
+
+  const [level, setLevel] = useState<number>(100);
+  const [allocation, setAllocation] = useState<Record<string, number>>(() => ({
+    ...HEROES[0].metaBuilds[0].allocation,
+  }));
+  const [mode, setMode] = useState<'steam' | 'classic'>('steam');
+  const [hasLegendaryDefenseMod, setHasLegendaryDefenseMod] = useState(true);
+  const [hasChefBrownStew, setHasChefBrownStew] = useState(false);
+  const [hasDefensePotion, setHasDefensePotion] = useState(false);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
+
+  const availablePoints = level * PROGRESSION_RULES.pointsPerLevel;
+  const usedPoints = calculateTrainingTotal(allocation);
+  const remainingPoints = availablePoints - usedPoints;
+
+  const defenseStatPoints =
+    allocation['Ultimate Defense'] ?? allocation['Shooting Defense'] ?? 0;
+
+  const defenseResult = useMemo(
+    () =>
+      calculateDefenseCap({
+        mode,
+        trainingDefensePoints: defenseStatPoints,
+        hasLegendaryDefenseMod,
+        hasChefBrownStew,
+        hasDefensePotion,
+      }),
+    [mode, defenseStatPoints, hasLegendaryDefenseMod, hasChefBrownStew, hasDefensePotion]
+  );
+
+  function handleSelectHero(id: HeroDefinition['id']) {
+    const nextHero = HEROES.find((h) => h.id === id) ?? HEROES[0];
+    setSelectedHeroId(id);
+    setAllocation({ ...nextHero.metaBuilds[0].allocation });
+    setShareStatus(null);
+  }
+
+  function handleStatChange(statName: string, value: number) {
+    const clamped = Math.max(0, Math.min(75, value));
+    setAllocation((prev) => ({ ...prev, [statName]: clamped }));
+  }
+
+  async function handleShareBuild() {
+    const summary = hero.trainableStats
+      .map((s) => `${s.statName}: ${allocation[s.statName] ?? 0}/75`)
+      .join(' | ');
+
+    eventBus.emit('BUILD_SAVED', { heroName: hero.name, buildName: `Nível ${level}` });
+
+    try {
+      const res = await fetch('/api/discord-share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'build',
+          title: `${hero.name} — Build Nível ${level}`,
+          description: `Dungeon Buster: **${hero.dungeonBuster.name}**\n${summary}`,
+          fields: [
+            { name: 'Modo', value: mode === 'steam' ? 'Steam (Cap 75%)' : 'Clássico (Cap 50%)', inline: true },
+            { name: 'Defesa Efetiva', value: `${defenseResult.effectiveDefense}%`, inline: true },
+          ],
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { delivered: boolean };
+        await navigator.clipboard?.writeText(`${hero.name} (Lvl ${level}): ${summary}`);
+        setShareStatus(
+          data.delivered ? 'Enviado ao Discord e copiado!' : 'Copiado para a área de transferência!'
+        );
+      }
+    } catch {
+      setShareStatus('Copiado localmente!');
+    }
+    setTimeout(() => setShareStatus(null), 3500);
+  }
+
+  return (
+    <section className="space-y-6">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+        {HEROES.map((h) => {
+          const active = h.id === hero.id;
+          return (
+            <button
+              key={h.id}
+              onClick={() => handleSelectHero(h.id)}
+              className={`rounded-xl border px-3 py-2.5 text-left transition ${
+                active
+                  ? 'border-purple-500 bg-purple-500/15 text-white shadow-lg shadow-purple-500/10'
+                  : 'border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900'
+              }`}
+            >
+              <div className="text-sm font-semibold">{h.name}</div>
+              <div className="mt-0.5 text-[11px] text-zinc-400">{h.damageTypes.join(' / ')}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+            <div>
+              <h2 className="text-xl font-bold text-white">{hero.name}</h2>
+              <p className="text-xs text-zinc-400">
+                {hero.role} • Armas: {hero.weaponCategories.join(', ')}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                  remainingPoints < 0
+                    ? 'bg-red-500/20 text-red-300'
+                    : 'bg-purple-500/20 text-purple-200'
+                }`}
+              >
+                Pontos: {usedPoints} / {availablePoints} (Restam {remainingPoints})
+              </span>
+              <button
+                onClick={() => setAllocation({})}
+                title="Simular Retrain (20 Gems)"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs text-zinc-200 hover:bg-zinc-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Retrain (20 Gems)
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-zinc-300">
+              <span>Nível do Herói (Máx 100)</span>
+              <span className="font-bold text-amber-300">Nível {level}</span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={100}
+              value={level}
+              onChange={(e) => setLevel(Number(e.target.value))}
+              className="w-full accent-purple-500"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {hero.trainableStats.map((stat) => {
+              const val = allocation[stat.statName] ?? 0;
+              return (
+                <div key={stat.statName} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-zinc-100">{stat.statName}</span>
+                    <span className="text-sm font-bold text-purple-300">{val} / 75</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={75}
+                    value={val}
+                    onChange={(e) => handleStatChange(stat.statName, Number(e.target.value))}
+                    className="mt-2 w-full accent-purple-500"
+                  />
+                  <p className="mt-1.5 text-[11px] text-zinc-400">{stat.perPointEffect}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-xs font-medium text-zinc-400">Meta Builds:</span>
+            {hero.metaBuilds.map((mb) => (
+              <button
+                key={mb.name}
+                onClick={() => {
+                  setLevel(100);
+                  setAllocation({ ...mb.allocation });
+                }}
+                className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+              >
+                {mb.name}
+              </button>
+            ))}
+            <button
+              onClick={handleShareBuild}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500"
+            >
+              {shareStatus ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+              {shareStatus ?? 'Compartilhar Build'}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/70 p-4">
+            <div className="flex items-center gap-2 text-amber-300">
+              <Flame className="h-4 w-4" />
+              <h3 className="text-sm font-bold">Dungeon Buster: {hero.dungeonBuster.name}</h3>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-zinc-300">{hero.dungeonBuster.description}</p>
+          </div>
+
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sky-300">
+                <Shield className="h-4 w-4" />
+                <h3 className="text-sm font-bold">Simulador de Defense Cap</h3>
+              </div>
+              <select
+                value={mode}
+                onChange={(e) => setMode(e.target.value as 'steam' | 'classic')}
+                className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-200"
+              >
+                <option value="steam">Steam (Cap 75%)</option>
+                <option value="classic">Clássico (Cap 50%)</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5 text-xs text-zinc-300">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasLegendaryDefenseMod}
+                  onChange={(e) => setHasLegendaryDefenseMod(e.target.checked)}
+                  className="accent-purple-500"
+                />
+                Mod Lendário (Barrier / Cover / Comprehend)
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasChefBrownStew}
+                  onChange={(e) => setHasChefBrownStew(e.target.checked)}
+                  className="accent-purple-500"
+                />
+                Brown Stew do Battle Chef (+50%)
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasDefensePotion}
+                  onChange={(e) => setHasDefensePotion(e.target.checked)}
+                  className="accent-purple-500"
+                />
+                Defense-Up Potion (+25%)
+              </label>
+            </div>
+
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs text-zinc-400">Redução Efetiva</span>
+                <span className="text-lg font-bold text-sky-300">
+                  {defenseResult.effectiveDefense}% / {defenseResult.cap}%
+                </span>
+              </div>
+              {defenseResult.isOvercapped && (
+                <p className="mt-1 text-[11px] text-amber-400">
+                  Overcap de +{defenseResult.wastedPercent}%! Realoque pontos de defesa para dano ou vida.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Skins Oficiais</h3>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {hero.skins.map((skin) => (
+                <span key={skin} className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[11px] text-zinc-300">
+                  {skin}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

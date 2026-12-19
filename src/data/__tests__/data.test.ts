@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { HEROES, PROGRESSION_RULES, calculateDefenseCap, calculateTrainingTotal } from '../heroes';
+import { LEGENDARY_MODIFIERS, STANDARD_MODIFIERS, CONFIRMED_WEAPONS } from '../weapons';
+import { PETS } from '../pets';
+import { CONSUMABLES } from '../consumables';
+import { KILL_SWITCHES, calculateUltimateRampageFloorReward } from '../killSwitches';
+
+describe('Dungeon Rampage Real Data Integrity', () => {
+  it('contains all 8 official heroes with 4 trainable stats each', () => {
+    expect(HEROES).toHaveLength(PROGRESSION_RULES.totalHeroes);
+    for (const hero of HEROES) {
+      expect(hero.trainableStats).toHaveLength(4);
+      expect(hero.metaBuilds.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('contains all 12 legendary modifiers and 21 standard modifiers', () => {
+    expect(LEGENDARY_MODIFIERS).toHaveLength(12);
+    expect(STANDARD_MODIFIERS).toHaveLength(21);
+    expect(CONFIRMED_WEAPONS.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('contains all 7 pets and 12 consumables', () => {
+    expect(PETS).toHaveLength(7);
+    expect(CONSUMABLES).toHaveLength(12);
+  });
+
+  it('contains all 18 kill switches and computes Ultimate Rampage floor rewards accurately', () => {
+    expect(KILL_SWITCHES).toHaveLength(18);
+    expect(calculateUltimateRampageFloorReward(3)).toEqual({
+      floor: 3,
+      coins: 900,
+      bonusChest: 'Small Item Box',
+      unlocksTrophy: false,
+    });
+    expect(calculateUltimateRampageFloorReward(7).bonusChest).toBe('Royal Item Box');
+    expect(calculateUltimateRampageFloorReward(11).bonusChest).toBe('Rare Chest');
+    expect(calculateUltimateRampageFloorReward(25)).toEqual({
+      floor: 25,
+      coins: 7500,
+      bonusChest: null,
+      unlocksTrophy: true,
+    });
+  });
+
+  it('calculates training totals and defense caps for Steam (75%) and Classic (50%)', () => {
+    expect(calculateTrainingTotal({ a: 75, b: 75, c: 50, d: 0 })).toBe(200);
+
+    const steamCap = calculateDefenseCap({
+      mode: 'steam',
+      trainingDefensePoints: 75,
+      hasLegendaryDefenseMod: true,
+      hasChefBrownStew: true,
+      hasDefensePotion: false,
+    });
+    expect(steamCap.cap).toBe(75);
+    expect(steamCap.effectiveDefense).toBe(75);
+    expect(steamCap.isOvercapped).toBe(true);
+
+    const classicCap = calculateDefenseCap({
+      mode: 'classic',
+      trainingDefensePoints: 0,
+      hasLegendaryDefenseMod: true,
+      hasChefBrownStew: false,
+      hasDefensePotion: false,
+    });
+    expect(classicCap.cap).toBe(50);
+    expect(classicCap.effectiveDefense).toBe(50);
+    expect(classicCap.isOvercapped).toBe(false);
+  });
+});
