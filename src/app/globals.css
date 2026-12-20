@@ -8,6 +8,29 @@
       radial-gradient(circle at 15% 15%, rgba(147, 51, 234, 0.08), transparent 35%),
       radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.07), transparent 35%);
   }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #09090b;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #52525b;
+  }
+}
+
+.glass-panel {
+  background: rgba(24, 24, 27, 0.65);
+  backdrop-filter: blur(12px);
 }
 
 .rarity-legendary {

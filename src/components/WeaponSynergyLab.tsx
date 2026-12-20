@@ -21,8 +21,10 @@ interface ForgedRoll {
 export function WeaponSynergyLab() {
   const [search, setSearch] = useState('');
   const [rarityFilter, setRarityFilter] = useState<string>('ALL');
-  const [weaponLevel, setWeaponLevel] = useState<number>(100);
+  const [weaponLevel, setWeaponLevel] = useState<number>(150);
   const [rolled, setRolled] = useState<ForgedRoll | null>(null);
+  const [coinsSpent, setCoinsSpent] = useState<number>(0);
+  const [legendaryCount, setLegendaryCount] = useState<number>(0);
 
   const filteredWeapons = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -52,6 +54,16 @@ export function WeaponSynergyLab() {
         ? LEGENDARY_MODIFIERS[Math.floor(Math.random() * LEGENDARY_MODIFIERS.length)]
         : undefined;
 
+    const costMap: Record<WeaponRarity, number> = {
+      Common: 1000,
+      Uncommon: 4000,
+      Rare: 25000,
+      Legendary: 125000,
+      Vintage: 0,
+    };
+    setCoinsSpent((prev) => prev + costMap[rarity]);
+    if (rarity === 'Legendary') setLegendaryCount((prev) => prev + 1);
+
     setRolled({ rarity, standardMods: picked, legendaryMod });
   }
 
@@ -65,6 +77,11 @@ export function WeaponSynergyLab() {
               {WEAPON_CATALOG_STATS.totalUsableWeapons} armas utilizáveis • {WEAPON_CATALOG_STATS.totalTypes} tipos •{' '}
               {WEAPON_CATALOG_STATS.totalSubTypes} subtipos
             </p>
+            {coinsSpent > 0 && (
+              <p className="mt-1 text-xs font-semibold text-amber-300">
+                Moedas Gastas: {coinsSpent.toLocaleString('pt-BR')} Coins • Lendárias Obtidas: {legendaryCount}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             {CHEST_TIERS.map((chest) => (
@@ -150,13 +167,13 @@ export function WeaponSynergyLab() {
                     w.rarity === 'Legendary' ? 'rarity-legendary' : 'rarity-vintage'
                   }`}
                 >
-                  {owner && (
+                  {(w.imageUrl || owner) && (
                     <img
-                      src={owner.imageUrl}
-                      alt={owner.name}
+                      src={w.imageUrl ?? owner!.imageUrl}
+                      alt={w.name}
                       referrerPolicy="no-referrer"
                       loading="lazy"
-                      className="h-10 w-10 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                      className="h-11 w-11 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
                     />
                   )}
                   <div className="min-w-0">

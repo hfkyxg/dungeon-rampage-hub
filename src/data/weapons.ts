@@ -38,6 +38,7 @@ export interface WeaponItem {
   category: string;
   subType: string;
   rarity: WeaponRarity;
+  imageUrl?: string;
   minLevel: number;
   maxLevel: 100;
   modifiers: { name: string; stars: 1 | 2 | 3 | 4 | 5; effect: string }[];
@@ -355,12 +356,12 @@ export const CONFIRMED_WEAPONS: WeaponItem[] = [
   { id: 'kusanagi', name: 'Kusanagi', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Teleport Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'shichiseiken', name: 'Shichiseiken', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Ground Strike Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'muramasa', name: 'Muramasa', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'AoE Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'electromancer-staff', name: 'Electromancer Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Blast Staff', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'warlock-staff', name: 'Warlock Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Arc Staff', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'polaris-staff', name: 'Polaris Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Nova Staff', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'artemis-bow', name: "Artemis' Bow", heroId: 'ranger', category: 'Bow Weapons', subType: 'Long Bow', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'true-shot', name: 'True Shot', heroId: 'ranger', category: 'Bow Weapons', subType: 'Regular Bow', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'onyx-bow', name: 'Onyx Bow', heroId: 'ranger', category: 'Bow Weapons', subType: 'Short Bow', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'electromancer-staff', name: 'Electromancer Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Blast Staff', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/50/Clever_Megavolt_Caster_Staff.jpg/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'warlock-staff', name: 'Warlock Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Arc Staff', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/50/Clever_Megavolt_Caster_Staff.jpg/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'polaris-staff', name: 'Polaris Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Nova Staff', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/50/Clever_Megavolt_Caster_Staff.jpg/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'artemis-bow', name: "Artemis' Bow", heroId: 'ranger', category: 'Bow Weapons', subType: 'Long Bow', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/63/DR_BOW.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'true-shot', name: 'True Shot', heroId: 'ranger', category: 'Bow Weapons', subType: 'Regular Bow', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/63/DR_BOW.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'onyx-bow', name: 'Onyx Bow', heroId: 'ranger', category: 'Bow Weapons', subType: 'Short Bow', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/63/DR_BOW.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'the-needler', name: 'The Needler', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Dual Crossbows', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'blitz-crossbows', name: 'Blitz Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Repeating Crossbows', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'apex-crossbows', name: 'Apex Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Seeker Crossbows', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
@@ -370,7 +371,7 @@ export const CONFIRMED_WEAPONS: WeaponItem[] = [
   { id: 'dragon-dicer', name: 'Dragon Dicer', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Light Cleaver', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'drake-glove', name: 'Drake Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Giant Fire Blob Glove', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'dragon-glove', name: 'Dragon Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Spread Shot Glove', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'tabarzin', name: 'Tabarzin', heroId: 'berserker', category: 'Axes', subType: 'Hand Axe', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'tabarzin', name: 'Tabarzin', heroId: 'berserker', category: 'Axes', subType: 'Hand Axe', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/b/be/DR_AXE_STD.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'vintage-bacon-beater', name: 'Vintage Bacon Beater', heroId: 'battle_chef', category: 'Frying Pan Weapons', subType: 'Beta Exclusive', rarity: 'Vintage', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'vintage-ground-pound-hammer', name: 'Vintage Ground Pound Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Beta Exclusive', rarity: 'Vintage', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'vintage-ground-pound-hammer', name: 'Vintage Ground Pound Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Beta Exclusive', rarity: 'Vintage', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/8/87/DR_STD_HAMMER.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
 ];

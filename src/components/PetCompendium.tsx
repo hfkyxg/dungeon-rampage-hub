@@ -9,9 +9,11 @@ function renderStars(count: number) {
 }
 
 export function PetCompendium() {
-  const [weaponLevel, setWeaponLevel] = useState(100);
+  const [weaponLevel, setWeaponLevel] = useState(150);
+  const [equippedPetId, setEquippedPetId] = useState<string>('war-rhino');
   const beastMasterBonus = Math.round(10 + weaponLevel * 0.9);
   const animalFuryBonus = Math.round(20 + weaponLevel * 1.8);
+  const equippedPet = PETS.find((p) => p.id === equippedPetId) ?? PETS[0];
 
   return (
     <section className="space-y-5">
@@ -25,6 +27,18 @@ export function PetCompendium() {
         </div>
 
         <div className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2 text-xs">
+          <div className="flex items-center gap-2.5 border-r border-zinc-800 pr-3">
+            <img
+              src={equippedPet.imageUrl}
+              alt={equippedPet.name}
+              referrerPolicy="no-referrer"
+              className="h-10 w-10 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
+            />
+            <div>
+              <div className="text-[10px] uppercase text-purple-300">Equipado</div>
+              <div className="font-bold text-white">{equippedPet.name}</div>
+            </div>
+          </div>
           <div>
             <div className="text-zinc-400">Simular Arma Nível {weaponLevel}</div>
             <input
@@ -44,11 +58,18 @@ export function PetCompendium() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {PETS.map((pet) => (
+        {PETS.map((pet) => {
+          const isEquipped = pet.id === equippedPetId;
+          return (
           <div
             key={pet.id}
-            className={`rounded-2xl border bg-zinc-900/70 p-4 transition hover:border-purple-500/50 ${
-              pet.isLimited ? 'border-amber-500/40' : 'border-zinc-800'
+            onClick={() => setEquippedPetId(pet.id)}
+            className={`cursor-pointer rounded-2xl border bg-zinc-900/70 p-4 transition hover:-translate-y-0.5 hover:border-purple-500/60 ${
+              isEquipped
+                ? 'border-purple-500 ring-1 ring-purple-500/40'
+                : pet.isLimited
+                  ? 'border-amber-500/40'
+                  : 'border-zinc-800'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -91,12 +112,13 @@ export function PetCompendium() {
               <span className="inline-flex items-center gap-1">
                 <RotateCw className="h-3 w-3 text-emerald-400" /> Revive 60s
               </span>
-              <span className="inline-flex items-center gap-1">
-                <HeartHandshake className="h-3 w-3 text-purple-400" /> Storage Compartilhado
+              <span className={`font-semibold ${isEquipped ? 'text-purple-300' : 'text-zinc-400'}`}>
+                {isEquipped ? '✓ Equipado' : 'Clique para equipar'}
               </span>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

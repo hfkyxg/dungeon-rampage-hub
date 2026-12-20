@@ -144,29 +144,65 @@ export function DailyShopTracker() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          {quickSlots.map((slotId, idx) => (
-            <div key={idx} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-              <div className="mb-1.5 text-xs font-bold text-amber-300">Atalho [{idx + 1}] (9x)</div>
-              <select
-                value={slotId ?? ''}
-                onChange={(e) => {
-                  const next = [...quickSlots];
-                  next[idx] = e.target.value || null;
-                  setQuickSlots(next);
-                }}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
-              >
-                {CONSUMABLES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <p className="mt-2 text-[11px] text-zinc-400">
-                {CONSUMABLES.find((c) => c.id === slotId)?.effect}
-              </p>
-            </div>
-          ))}
+          {quickSlots.map((slotId, idx) => {
+            const item = CONSUMABLES.find((c) => c.id === slotId);
+            return (
+              <div key={idx} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                <div className="mb-2 flex items-center gap-2.5">
+                  {item && (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                    />
+                  )}
+                  <div className="text-xs font-bold text-amber-300">Atalho [{idx + 1}] (9x)</div>
+                </div>
+                <select
+                  value={slotId ?? ''}
+                  onChange={(e) => {
+                    const next = [...quickSlots];
+                    next[idx] = e.target.value || null;
+                    setQuickSlots(next);
+                  }}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
+                >
+                  {CONSUMABLES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-2 text-[11px] text-zinc-400">{item?.effect}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="pt-2">
+          <h4 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            Galeria Completa de Power-Ups, Poções & Ensopados
+          </h4>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {CONSUMABLES.map((c) => (
+              <div key={c.id} className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
+                <img
+                  src={c.imageUrl}
+                  alt={c.name}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="h-10 w-10 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                />
+                <div className="min-w-0">
+                  <div className="truncate font-bold text-white">{c.name}</div>
+                  <div className="text-[10px] text-amber-300">{c.cost}</div>
+                  <p className="mt-0.5 line-clamp-2 text-[11px] text-zinc-400">{c.effect}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

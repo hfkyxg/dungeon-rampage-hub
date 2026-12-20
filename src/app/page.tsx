@@ -93,6 +93,23 @@ export default function Home() {
         {activeTab === 'squad' && <SquadSynergyBuilder />}
         {activeTab === 'community' && <CommunityMediaHub />}
       </main>
+
+      <footer className="mt-12 border-t border-zinc-800/80 bg-zinc-950/90 py-6 text-center text-xs text-zinc-500">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4">
+          <span>Dungeon Rampage Hub • Dados reais verificados (Steam AppID 3053950)</span>
+          <div className="flex items-center gap-4">
+            <a href="https://store.steampowered.com/app/3053950/Dungeon_Rampage/" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300">
+              Steam Store
+            </a>
+            <a href="https://discord.gg/dungeonrampage" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300">
+              Discord Oficial
+            </a>
+            <a href="https://www.youtube.com/@TX-LUCDR/videos" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300">
+              @TX-LUCDR
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
