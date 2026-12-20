@@ -9,9 +9,14 @@ function renderStars(count: number) {
   return '★'.repeat(count) + '☆'.repeat(5 - count);
 }
 
-export function PetCompendium() {
-  const [weaponLevel, setWeaponLevel] = useState(150);
-  const [equippedPetId, setEquippedPetId] = useState<string>('war-rhino');
+interface PetCompendiumProps {
+  equippedPetId: string;
+  onEquipPet: (id: string) => void;
+  activeLevel: number;
+}
+
+export function PetCompendium({ equippedPetId, onEquipPet, activeLevel }: PetCompendiumProps) {
+  const [weaponLevel, setWeaponLevel] = useState(activeLevel);
   const beastMasterBonus = Math.round(10 + weaponLevel * 0.9);
   const animalFuryBonus = Math.round(20 + weaponLevel * 1.8);
   const equippedPet = PETS.find((p) => p.id === equippedPetId) ?? PETS[0];
@@ -64,7 +69,7 @@ export function PetCompendium() {
           return (
           <div
             key={pet.id}
-            onClick={() => setEquippedPetId(pet.id)}
+            onClick={() => onEquipPet(pet.id)}
             className={`cursor-pointer rounded-2xl border bg-zinc-900/70 p-4 transition hover:-translate-y-0.5 hover:border-purple-500/60 ${
               isEquipped
                 ? 'border-purple-500 ring-1 ring-purple-500/40'

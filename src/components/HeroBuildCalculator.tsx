@@ -13,12 +13,25 @@ import {
 } from '@/data/heroes';
 import { eventBus } from '@/events/eventBus';
 
-export function HeroBuildCalculator() {
-  const [selectedHeroId, setSelectedHeroId] = useState<HeroDefinition['id']>('berserker');
+interface HeroBuildCalculatorProps {
+  selectedHeroId: HeroDefinition['id'];
+  onSelectHero: (id: HeroDefinition['id']) => void;
+  level: number;
+  onLevelChange: (lvl: number) => void;
+  isAscended: boolean;
+  onAscendedChange: (ascended: boolean) => void;
+}
+
+export function HeroBuildCalculator({
+  selectedHeroId,
+  onSelectHero,
+  level,
+  onLevelChange,
+  isAscended,
+  onAscendedChange,
+}: HeroBuildCalculatorProps) {
   const hero = useMemo(() => HEROES.find((h) => h.id === selectedHeroId) ?? HEROES[0], [selectedHeroId]);
 
-  const [level, setLevel] = useState<number>(100);
-  const [isAscended, setIsAscended] = useState<boolean>(false);
   const [allocation, setAllocation] = useState<Record<string, number>>(() => ({
     ...HEROES[0].metaBuilds[0].allocation,
   }));
@@ -51,7 +64,7 @@ export function HeroBuildCalculator() {
 
   function handleSelectHero(id: HeroDefinition['id']) {
     const nextHero = HEROES.find((h) => h.id === id) ?? HEROES[0];
-    setSelectedHeroId(id);
+    onSelectHero(id);
     setAllocation({ ...nextHero.metaBuilds[0].allocation });
     setShareStatus(null);
   }
@@ -170,8 +183,8 @@ export function HeroBuildCalculator() {
                     checked={isAscended}
                     onChange={(e) => {
                       const next = e.target.checked;
-                      setIsAscended(next);
-                      if (!next && level > 100) setLevel(100);
+                      onAscendedChange(next);
+                      if (!next && level > 100) onLevelChange(100);
                     }}
                     className="accent-amber-500"
                   />
@@ -185,7 +198,7 @@ export function HeroBuildCalculator() {
               min={1}
               max={maxLevel}
               value={effectiveLevel}
-              onChange={(e) => setLevel(Number(e.target.value))}
+              onChange={(e) => onLevelChange(Number(e.target.value))}
               className="w-full accent-purple-500"
             />
           </div>
@@ -242,7 +255,7 @@ export function HeroBuildCalculator() {
               <button
                 key={mb.name}
                 onClick={() => {
-                  setLevel(100);
+                  onLevelChange(100);
                   setAllocation({ ...mb.allocation });
                 }}
                 className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"

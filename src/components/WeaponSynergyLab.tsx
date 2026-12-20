@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Dices, Search, Sparkles } from 'lucide-react';
-import { HEROES } from '@/data/heroes';
+import { HEROES, type HeroId } from '@/data/heroes';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import {
   CHEST_TIERS,
@@ -19,23 +19,32 @@ interface ForgedRoll {
   legendaryMod?: { name: string; effect: string };
 }
 
-export function WeaponSynergyLab() {
+interface WeaponSynergyLabProps {
+  activeHeroId: HeroId;
+  activeLevel: number;
+}
+
+export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLabProps) {
   const [search, setSearch] = useState('');
   const [rarityFilter, setRarityFilter] = useState<string>('ALL');
-  const [weaponLevel, setWeaponLevel] = useState<number>(150);
+  const [onlyMyHero, setOnlyMyHero] = useState<boolean>(false);
+  const [weaponLevel, setWeaponLevel] = useState<number>(activeLevel);
   const [rolled, setRolled] = useState<ForgedRoll | null>(null);
   const [coinsSpent, setCoinsSpent] = useState<number>(0);
   const [legendaryCount, setLegendaryCount] = useState<number>(0);
 
+  const activeHero = useMemo(() => HEROES.find((h) => h.id === activeHeroId) ?? HEROES[0], [activeHeroId]);
+
   const filteredWeapons = useMemo(() => {
     const q = search.trim().toLowerCase();
     return CONFIRMED_WEAPONS.filter((w) => {
+      const matchesHero = !onlyMyHero || w.heroId === activeHeroId;
       const matchesRarity = rarityFilter === 'ALL' || w.rarity === rarityFilter;
       const matchesQuery =
         !q || w.name.toLowerCase().includes(q) || w.subType.toLowerCase().includes(q) || w.heroId.includes(q);
-      return matchesRarity && matchesQuery;
+      return matchesHero && matchesRarity && matchesQuery;
     });
-  }, [search, rarityFilter]);
+  }, [search, rarityFilter, onlyMyHero, activeHeroId]);
 
   function simulateChest(rarity: WeaponRarity) {
     const modCount = rarity === 'Common' ? 0 : rarity === 'Uncommon' ? 1 : 2;
@@ -136,7 +145,18 @@ export function WeaponSynergyLab() {
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-bold text-white">Armas Lendárias & Vintage Confirmadas</h3>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setOnlyMyHero((prev) => !prev)}
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  onlyMyHero
+                    ? 'border-purple-500 bg-purple-600/20 text-purple-200'
+                    : 'border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white'
+                }`}
+              >
+                Apenas {activeHero.name}
+              </button>
               <div className="relative">
                 <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500" />
                 <input

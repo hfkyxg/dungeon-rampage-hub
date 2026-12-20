@@ -2,20 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import { Bell, Package, ShoppingBag } from 'lucide-react';
-import { HEROES } from '@/data/heroes';
+import { HEROES, type HeroId } from '@/data/heroes';
 import { CONSUMABLES, CONSUMABLE_RULES } from '@/data/consumables';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import type { DailyShopRotation } from '@/services/shopRotation';
 import { eventBus } from '@/events/eventBus';
 
-export function DailyShopTracker() {
+interface DailyShopTrackerProps {
+  quickSlots: (string | null)[];
+  onQuickSlotsChange: (slots: (string | null)[]) => void;
+  activeHeroId: HeroId;
+}
+
+export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId }: DailyShopTrackerProps) {
   const [rotation, setRotation] = useState<DailyShopRotation | null>(null);
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const [quickSlots, setQuickSlots] = useState<(string | null)[]>([
-    'health-bomb',
-    'party-power-ups',
-    'buster-potion',
-  ]);
   const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
 
   useEffect(() => {
@@ -89,7 +90,9 @@ export function DailyShopTracker() {
                       </button>
                     </div>
                     <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1.5 text-[11px] text-amber-200">
-                      Dica: busque 4★–5★ + Mod Lendário se for seu herói principal.
+                      {w.heroId === activeHeroId
+                        ? '★ Combina com seu Herói Ativo! Busque 4★–5★ + Mod Lendário.'
+                        : 'Dica: busque 4★–5★ + Mod Lendário se for seu herói principal.'}
                     </div>
                   </div>
                 );
@@ -172,7 +175,7 @@ export function DailyShopTracker() {
                   onChange={(e) => {
                     const next = [...quickSlots];
                     next[idx] = e.target.value || null;
-                    setQuickSlots(next);
+                    onQuickSlotsChange(next);
                   }}
                   className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
                 >
@@ -200,7 +203,7 @@ export function DailyShopTracker() {
                 onClick={() => {
                   const next = [...quickSlots];
                   next[activeSlotIdx] = c.id;
-                  setQuickSlots(next);
+                  onQuickSlotsChange(next);
                 }}
                 className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-left text-xs transition hover:-translate-y-0.5 hover:border-amber-500/50"
               >

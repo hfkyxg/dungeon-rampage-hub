@@ -1,8 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Swords, ShieldAlert, PawPrint, ShoppingBag, Users, Globe } from 'lucide-react';
+import { HEROES, type HeroId } from '@/data/heroes';
+import { PETS } from '@/data/pets';
+import { CONSUMABLES } from '@/data/consumables';
 import { LiveTelemetryBar } from '@/components/LiveTelemetryBar';
+import { GameAssetImage } from '@/components/GameAssetImage';
 import { HeroBuildCalculator } from '@/components/HeroBuildCalculator';
 import { WeaponSynergyLab } from '@/components/WeaponSynergyLab';
 import { PetCompendium } from '@/components/PetCompendium';
@@ -12,87 +16,184 @@ import { CommunityMediaHub } from '@/components/CommunityMediaHub';
 
 type TabId = 'heroes' | 'weapons' | 'pets' | 'shop' | 'squad' | 'community';
 
-const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'heroes', label: 'Heróis & Builds', icon: ShieldAlert },
-  { id: 'weapons', label: 'Armas & Forja', icon: Swords },
-  { id: 'pets', label: 'Pets', icon: PawPrint },
-  { id: 'shop', label: 'Loja & Poções', icon: ShoppingBag },
-  { id: 'squad', label: 'Esquadrão & Rampage', icon: Users },
-  { id: 'community', label: 'Comunidade & Vídeos', icon: Globe },
+const TABS: { id: TabId; label: string; subtitle: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'heroes', label: 'Heróis & Builds', subtitle: 'Skills, Ascensão & Cap', icon: ShieldAlert },
+  { id: 'weapons', label: 'Armas & Forja', subtitle: '689 Armas & Baús', icon: Swords },
+  { id: 'pets', label: 'Pets', subtitle: 'Companheiros & Bônus', icon: PawPrint },
+  { id: 'shop', label: 'Loja & Power-Ups', subtitle: 'Reset 09:00 UTC', icon: ShoppingBag },
+  { id: 'squad', label: 'Esquadrão & Rampage', subtitle: 'Co-op & Kill Switches', icon: Users },
+  { id: 'community', label: 'Comunidade & Vídeos', subtitle: 'Steam News, LFG & Clipes', icon: Globe },
 ];
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabId>('heroes');
+  const [selectedHeroId, setSelectedHeroId] = useState<HeroId>('berserker');
+  const [heroLevel, setHeroLevel] = useState<number>(100);
+  const [isAscended, setIsAscended] = useState<boolean>(false);
+  const [equippedPetId, setEquippedPetId] = useState<string>('war-rhino');
+  const [quickSlots, setQuickSlots] = useState<(string | null)[]>([
+    'health-bomb',
+    'party-power-ups',
+    'buster-potion',
+  ]);
+
+  const activeHero = useMemo(() => HEROES.find((h) => h.id === selectedHeroId) ?? HEROES[0], [selectedHeroId]);
+  const activePet = useMemo(() => PETS.find((p) => p.id === equippedPetId) ?? PETS[0], [equippedPetId]);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <LiveTelemetryBar />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 space-y-8">
-        <section className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 space-y-6">
+        {/* Compact Atmospheric Header */}
+        <section className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 px-6 py-5">
           <img
             src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/fbaba7766f2a8cfed0a87fc21c51e0884b16a861/header.jpg"
             alt="Dungeon Rampage Oficial"
             referrerPolicy="no-referrer"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/90 to-purple-950/40" />
-          <div className="relative z-10 max-w-3xl space-y-3">
-            <span className="inline-block rounded-full border border-purple-500/40 bg-purple-500/10 px-3 py-0.5 text-xs font-semibold text-purple-300">
-              Steam AppID 3053950 • Central Oficial da Comunidade
-            </span>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Dungeon Rampage Hub
-            </h1>
-            <p className="text-sm text-zinc-300 sm:text-base">
-              Calculadora de Training Points e Defense Cap, Laboratório de 689 Armas & Modificadores Lendários,
-              Compêndio de Pets, Rotação Diária (09:00 UTC), Notícias da Steam, Taverna LFG e Central de Vídeos.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-zinc-300">
-              <button onClick={() => setActiveTab('heroes')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
-                8 Heróis • Nível 100 → 150 (Ascensão)
-              </button>
-              <button onClick={() => setActiveTab('weapons')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
-                689 Armas • 12 Mods Lendários
-              </button>
-              <button onClick={() => setActiveTab('squad')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
-                105 Masmorras • 18 Kill Switches
-              </button>
-              <button onClick={() => setActiveTab('community')} className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-2.5 py-1 text-purple-200 hover:bg-purple-500/20">
-                Vídeos, Steam News & Taverna LFG
-              </button>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/90 to-purple-950/35" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="inline-block rounded-full border border-purple-500/40 bg-purple-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-purple-300">
+                Steam AppID 3053950 • Central Oficial da Comunidade
+              </span>
+              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Dungeon Rampage Hub
+              </h1>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs text-zinc-300">
+              <span className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1">8 Heróis • Nível 150</span>
+              <span className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1">689 Armas</span>
+              <span className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1">105 Masmorras</span>
             </div>
           </div>
-
-          <nav className="mt-6 flex flex-wrap gap-2">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition sm:text-sm ${
-                    active
-                      ? 'border-purple-500 bg-purple-600 text-white shadow-lg shadow-purple-500/20'
-                      : 'border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-700 hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </nav>
         </section>
 
-        {activeTab === 'heroes' && <HeroBuildCalculator />}
-        {activeTab === 'weapons' && <WeaponSynergyLab />}
-        {activeTab === 'pets' && <PetCompendium />}
-        {activeTab === 'shop' && <DailyShopTracker />}
-        {activeTab === 'squad' && <SquadSynergyBuilder />}
-        {activeTab === 'community' && <CommunityMediaHub />}
-      </main>
+        {/* Unified 2-Column Command Center */}
+        <div className="grid gap-6 lg:grid-cols-[270px_1fr] lg:items-start">
+          {/* Left Sticky Sidebar: Active Loadout + Navigation */}
+          <aside className="space-y-4 lg:sticky lg:top-16">
+            <div className="rpg-card rounded-2xl p-4 space-y-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                Seu Loadout Ativo
+              </div>
+              <div className="flex items-center gap-3">
+                <GameAssetImage
+                  src={activeHero.imageUrl}
+                  alt={activeHero.name}
+                  fallbackLabel={activeHero.name}
+                  className="h-12 w-12 rounded-xl border border-purple-500/50 bg-zinc-900 object-cover object-top"
+                />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold text-white">{activeHero.name}</div>
+                  <div className="text-xs text-amber-300">
+                    Nível {heroLevel} {isAscended ? '• Ascendido' : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2">
+                <GameAssetImage
+                  src={activePet.imageUrl}
+                  alt={activePet.name}
+                  fallbackLabel={activePet.name}
+                  className="h-8 w-8 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                />
+                <div className="min-w-0 text-xs">
+                  <div className="text-[10px] text-zinc-400">Pet Equipado</div>
+                  <div className="truncate font-semibold text-white">{activePet.name}</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                {quickSlots.map((slotId, idx) => {
+                  const item = CONSUMABLES.find((c) => c.id === slotId);
+                  return (
+                    <div
+                      key={idx}
+                      title={item?.name ?? 'Vazio'}
+                      className="flex flex-col items-center rounded-lg border border-zinc-800 bg-zinc-950/80 p-1.5"
+                    >
+                      {item ? (
+                        <GameAssetImage
+                          src={item.imageUrl}
+                          alt={item.name}
+                          fallbackLabel={item.name}
+                          className="h-7 w-7 rounded object-contain"
+                        />
+                      ) : (
+                        <span className="text-[10px] text-zinc-600">—</span>
+                      )}
+                      <span className="mt-0.5 text-[9px] text-zinc-400">[{idx + 1}]</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <nav className="rpg-card rounded-2xl p-2 space-y-1">
+              {TABS.map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                      active
+                        ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20'
+                        : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-bold">{tab.label}</div>
+                      <div className={`truncate text-[10px] ${active ? 'text-purple-200' : 'text-zinc-500'}`}>
+                        {tab.subtitle}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          {/* Main Workspace */}
+          <main className="min-w-0">
+            {activeTab === 'heroes' && (
+              <HeroBuildCalculator
+                selectedHeroId={selectedHeroId}
+                onSelectHero={setSelectedHeroId}
+                level={heroLevel}
+                onLevelChange={setHeroLevel}
+                isAscended={isAscended}
+                onAscendedChange={setIsAscended}
+              />
+            )}
+            {activeTab === 'weapons' && (
+              <WeaponSynergyLab activeHeroId={selectedHeroId} activeLevel={heroLevel} />
+            )}
+            {activeTab === 'pets' && (
+              <PetCompendium
+                equippedPetId={equippedPetId}
+                onEquipPet={setEquippedPetId}
+                activeLevel={heroLevel}
+              />
+            )}
+            {activeTab === 'shop' && (
+              <DailyShopTracker
+                quickSlots={quickSlots}
+                onQuickSlotsChange={setQuickSlots}
+                activeHeroId={selectedHeroId}
+              />
+            )}
+            {activeTab === 'squad' && <SquadSynergyBuilder activeHeroId={selectedHeroId} />}
+            {activeTab === 'community' && <CommunityMediaHub />}
+          </main>
+        </div>
+      </div>
 
       <footer className="mt-12 border-t border-zinc-800/80 bg-zinc-950/90 py-6 text-center text-xs text-zinc-500">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4">

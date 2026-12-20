@@ -11,8 +11,12 @@ import {
 } from '@/data/killSwitches';
 import { eventBus } from '@/events/eventBus';
 
-export function SquadSynergyBuilder() {
-  const [squad, setSquad] = useState<HeroId[]>(['berserker', 'ranger', 'sorcerer', 'battle_chef']);
+interface SquadSynergyBuilderProps {
+  activeHeroId: HeroId;
+}
+
+export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) {
+  const [squad, setSquad] = useState<HeroId[]>([activeHeroId, 'ranger', 'sorcerer', 'battle_chef']);
   const [floor, setFloor] = useState<number>(25);
   const [activeSwitches, setActiveSwitches] = useState<string[]>(['no-regen', 'iron-armor']);
 
