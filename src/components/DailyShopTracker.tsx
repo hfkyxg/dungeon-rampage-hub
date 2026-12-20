@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Bell, Package, ShoppingBag } from 'lucide-react';
+import { HEROES } from '@/data/heroes';
 import { CONSUMABLES, CONSUMABLE_RULES } from '@/data/consumables';
 import type { DailyShopRotation } from '@/services/shopRotation';
 import { eventBus } from '@/events/eventBus';
@@ -53,15 +54,27 @@ export function DailyShopTracker() {
             <div className="grid gap-4 md:grid-cols-3">
               {rotation.featuredWeapons.map((w) => {
                 const wished = wishlist.includes(w.name);
+                const owner = HEROES.find((h) => h.id === w.heroId);
                 return (
                   <div key={w.id} className="rounded-xl border border-purple-500/40 bg-zinc-950/80 p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[11px] font-semibold uppercase text-purple-300">{w.rarity}</span>
-                        <h3 className="text-sm font-bold text-white">{w.name}</h3>
-                        <p className="text-xs text-zinc-400">
-                          {w.subType} • {w.category}
-                        </p>
+                      <div className="flex items-center gap-2.5">
+                        {owner && (
+                          <img
+                            src={owner.imageUrl}
+                            alt={owner.name}
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            className="h-10 w-10 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                          />
+                        )}
+                        <div>
+                          <span className="text-[11px] font-semibold uppercase text-purple-300">{w.rarity}</span>
+                          <h3 className="text-sm font-bold text-white">{w.name}</h3>
+                          <p className="text-xs text-zinc-400">
+                            {w.subType} • {w.category}
+                          </p>
+                        </div>
                       </div>
                       <button
                         onClick={() => toggleWishlist(w.name)}
@@ -85,8 +98,17 @@ export function DailyShopTracker() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-xl border border-amber-500/30 bg-zinc-950/80 p-4">
                 <span className="text-[11px] font-semibold uppercase text-amber-300">Pet em Destaque Hoje</span>
-                <div className="mt-1 flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-white">{rotation.featuredPet.name}</h4>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={rotation.featuredPet.imageUrl}
+                      alt={rotation.featuredPet.name}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                    />
+                    <h4 className="text-sm font-bold text-white">{rotation.featuredPet.name}</h4>
+                  </div>
                   <span className="text-xs font-semibold text-amber-300">{rotation.featuredPet.shopPrice}</span>
                 </div>
                 <p className="mt-1 text-xs text-zinc-400">{rotation.featuredPet.ability}</p>

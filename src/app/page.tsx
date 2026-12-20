@@ -29,8 +29,15 @@ export default function Home() {
       <LiveTelemetryBar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 space-y-8">
-        <section className="rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-950 to-purple-950/30 p-6 sm:p-8">
-          <div className="max-w-3xl space-y-3">
+        <section className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
+          <img
+            src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/fbaba7766f2a8cfed0a87fc21c51e0884b16a861/header.jpg"
+            alt="Dungeon Rampage Oficial"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/90 to-purple-950/40" />
+          <div className="relative z-10 max-w-3xl space-y-3">
             <span className="inline-block rounded-full border border-purple-500/40 bg-purple-500/10 px-3 py-0.5 text-xs font-semibold text-purple-300">
               Steam AppID 3053950 • Central Oficial da Comunidade
             </span>

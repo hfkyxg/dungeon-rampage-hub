@@ -69,7 +69,16 @@ export function SquadSynergyBuilder() {
             const h = squadHeroes[idx];
             return (
               <div key={idx} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 space-y-2">
-                <div className="text-xs font-semibold text-zinc-400">Slot {idx + 1}</div>
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src={h.imageUrl}
+                    alt={h.name}
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                  />
+                  <div className="text-xs font-semibold text-zinc-400">Slot {idx + 1}</div>
+                </div>
                 <select
                   value={heroId}
                   onChange={(e) => updateSlot(idx, e.target.value as HeroId)}

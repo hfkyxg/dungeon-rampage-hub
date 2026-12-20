@@ -103,14 +103,21 @@ export function HeroBuildCalculator() {
             <button
               key={h.id}
               onClick={() => handleSelectHero(h.id)}
-              className={`rounded-xl border px-3 py-2.5 text-left transition ${
+              className={`group flex flex-col items-center rounded-xl border p-2.5 text-center transition ${
                 active
-                  ? 'border-purple-500 bg-purple-500/15 text-white shadow-lg shadow-purple-500/10'
-                  : 'border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900'
+                  ? 'border-purple-500 bg-purple-500/15 text-white shadow-lg shadow-purple-500/15'
+                  : 'border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:-translate-y-0.5 hover:border-zinc-700 hover:bg-zinc-900'
               }`}
             >
-              <div className="text-sm font-semibold">{h.name}</div>
-              <div className="mt-0.5 text-[11px] text-zinc-400">{h.damageTypes.join(' / ')}</div>
+              <img
+                src={h.imageUrl}
+                alt={h.name}
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="h-14 w-14 rounded-lg border border-zinc-700/80 bg-zinc-950 object-cover object-top"
+              />
+              <div className="mt-1.5 text-xs font-semibold">{h.name}</div>
+              <div className="text-[10px] text-zinc-400">{h.damageTypes.join(' / ')}</div>
             </button>
           );
         })}
@@ -119,11 +126,19 @@ export function HeroBuildCalculator() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
-            <div>
-              <h2 className="text-xl font-bold text-white">{hero.name}</h2>
-              <p className="text-xs text-zinc-400">
-                {hero.role} • Armas: {hero.weaponCategories.join(', ')}
-              </p>
+            <div className="flex items-center gap-3">
+              <img
+                src={hero.imageUrl}
+                alt={hero.name}
+                referrerPolicy="no-referrer"
+                className="h-16 w-16 rounded-xl border border-purple-500/40 bg-zinc-950 object-cover object-top"
+              />
+              <div>
+                <h2 className="text-xl font-bold text-white">{hero.name}</h2>
+                <p className="text-xs text-zinc-400">
+                  {hero.role} • Armas: {hero.weaponCategories.join(', ')}
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <span

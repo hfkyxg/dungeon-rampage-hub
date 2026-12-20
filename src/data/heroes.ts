@@ -37,6 +37,7 @@ export interface HeroDefinition {
   id: HeroId;
   name: string;
   role: string;
+  imageUrl: string;
   recruitCost: string;
   damageTypes: DamageType[];
   weaponCategories: string[];
@@ -72,6 +73,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'berserker',
     name: 'Berserker',
     role: 'Frontline Bruiser & Zone Control',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/d/d8/DR-BerserkerCard.png/revision/latest',
     recruitCost: 'Inicial / Gratuito (ou Moedas na Taverna)',
     damageTypes: ['Melee'],
     weaponCategories: ['Axes', 'Hammers', 'Heavy Throwing Weapons'],
@@ -153,6 +155,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'ranger',
     name: 'Ranger',
     role: 'Ranged DPS & Scroll Support',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/6e/Classic_Ranger.jpg/revision/latest/scale-to-width-down/273',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Shooting', 'Melee'],
     weaponCategories: ['Bow Weapons (Long, Regular, Short)', 'Sword Weapons', 'Scroll Weapons'],
@@ -209,6 +212,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'sorcerer',
     name: 'Sorcerer',
     role: 'Arcane AoE & Utility Support',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/57/DR-SorcererCard.png/revision/latest',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Magic'],
     weaponCategories: ['Lightning Staves (Blast, Arc, Nova)', 'Lightning Magic Weapons', 'Scroll Weapons'],
@@ -268,6 +272,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'battle_chef',
     name: 'Battle Chef',
     role: 'Melee Sustain & Party Buffer',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/a/a1/Untitled.png/revision/latest/scale-to-width-down/300',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: [
@@ -319,6 +324,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'vampire_hunter',
     name: 'Vampire Hunter',
     role: 'Tactical Ranged & Trap Control',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/f/fd/DR-VampireHunterCard.png/revision/latest',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Shooting', 'Melee'],
     weaponCategories: [
@@ -370,6 +376,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'ghost_samurai',
     name: 'Ghost Samurai',
     role: 'High-Mobility Melee Assassin',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/53/DR-InfernoSamuraiCard.png/revision/latest',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: ['Katana Blades (Teleport, AoE, Ground Strike)', 'Sword Weapons', 'Light Throwing Weapons'],
@@ -416,6 +423,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'pyromancer',
     name: 'Pyromancer',
     role: 'Fire DoT & Burst Caster',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/6a/Pyro.PNG/revision/latest/scale-to-width-down/227',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Magic'],
     weaponCategories: [
@@ -466,6 +474,7 @@ export const HEROES: HeroDefinition[] = [
     id: 'dragon_knight',
     name: 'Dragon Knight',
     role: 'Spear Bruiser & Team Aura',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/c7/Fv2.png/revision/latest',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: [

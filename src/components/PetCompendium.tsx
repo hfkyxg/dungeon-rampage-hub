@@ -51,10 +51,19 @@ export function PetCompendium() {
               pet.isLimited ? 'border-amber-500/40' : 'border-zinc-800'
             }`}
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-base font-bold text-white">{pet.name}</h3>
-                <span className="text-xs text-zinc-400">{pet.type}</span>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <img
+                  src={pet.imageUrl}
+                  alt={pet.name}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="h-12 w-12 rounded-xl border border-zinc-700 bg-zinc-950 object-contain p-1"
+                />
+                <div>
+                  <h3 className="text-base font-bold text-white">{pet.name}</h3>
+                  <span className="text-xs text-zinc-400">{pet.type}</span>
+                </div>
               </div>
               <span className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] font-semibold text-amber-300">
                 {pet.shopPrice}

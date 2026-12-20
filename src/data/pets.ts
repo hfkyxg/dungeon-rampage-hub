@@ -2,6 +2,7 @@ export interface PetDefinition {
   id: string;
   name: string;
   type: string;
+  imageUrl: string;
   powerStars: number;
   defenseStars: number;
   speedStars: number;
@@ -20,6 +21,7 @@ export const PETS: PetDefinition[] = [
     id: 'war-rhino',
     name: 'War Rhino',
     type: 'Melee Tanker',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/f/f4/DR-ImprovedWarRhino.png/revision/latest/scale-to-width-down/200',
     powerStars: 3,
     defenseStars: 5,
     speedStars: 1,
@@ -31,6 +33,7 @@ export const PETS: PetDefinition[] = [
     id: 'red-dragon',
     name: 'Red Dragon',
     type: 'Ranged DPS',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/9/9d/DR-ImprovedRedDragon.png/revision/latest/scale-to-width-down/200',
     powerStars: 2,
     defenseStars: 5,
     speedStars: 5,
@@ -42,6 +45,7 @@ export const PETS: PetDefinition[] = [
     id: 'night-wolf',
     name: 'Night Wolf',
     type: 'Melee / Coleta',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/6b/DR-ImprovedNightWolf.png/revision/latest/scale-to-width-down/200',
     powerStars: 3,
     defenseStars: 2,
     speedStars: 4,
@@ -53,6 +57,7 @@ export const PETS: PetDefinition[] = [
     id: 'vorpal-bunny',
     name: 'Vorpal Bunny',
     type: 'Melee Burst',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/b/b6/DR_VORPBUN_1.png/revision/latest/scale-to-width-down/200',
     powerStars: 5,
     defenseStars: 5,
     speedStars: 1,
@@ -64,6 +69,7 @@ export const PETS: PetDefinition[] = [
     id: 'shadow-wolf',
     name: 'Shadow Wolf',
     type: 'Edição Limitada',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/6b/DR-ImprovedNightWolf.png/revision/latest/scale-to-width-down/200',
     powerStars: 4,
     defenseStars: 3,
     speedStars: 5,
@@ -75,6 +81,7 @@ export const PETS: PetDefinition[] = [
     id: 'dark-dragon',
     name: 'Dark Dragon',
     type: 'Edição Limitada',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/9/9d/DR-ImprovedRedDragon.png/revision/latest/scale-to-width-down/200',
     powerStars: 5,
     defenseStars: 4,
     speedStars: 4,
@@ -86,6 +93,7 @@ export const PETS: PetDefinition[] = [
     id: 'venom-dragon',
     name: 'Venom Dragon',
     type: 'Edição Limitada',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/9/9d/DR-ImprovedRedDragon.png/revision/latest/scale-to-width-down/200',
     powerStars: 5,
     defenseStars: 3,
     speedStars: 4,

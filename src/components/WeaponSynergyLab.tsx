@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Dices, Search, Sparkles } from 'lucide-react';
+import { HEROES } from '@/data/heroes';
 import {
   CHEST_TIERS,
   CONFIRMED_WEAPONS,
@@ -140,19 +141,33 @@ export function WeaponSynergyLab() {
           </div>
 
           <div className="grid max-h-80 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-            {filteredWeapons.map((w) => (
-              <div
-                key={w.id}
-                className={`rounded-xl border bg-zinc-950/80 p-3 ${
-                  w.rarity === 'Legendary' ? 'rarity-legendary' : 'rarity-vintage'
-                }`}
-              >
-                <div className="text-sm font-semibold text-white">{w.name}</div>
-                <div className="text-[11px] text-zinc-400">
-                  {w.subType} • {w.category}
+            {filteredWeapons.map((w) => {
+              const owner = HEROES.find((h) => h.id === w.heroId);
+              return (
+                <div
+                  key={w.id}
+                  className={`flex items-center gap-3 rounded-xl border bg-zinc-950/80 p-3 ${
+                    w.rarity === 'Legendary' ? 'rarity-legendary' : 'rarity-vintage'
+                  }`}
+                >
+                  {owner && (
+                    <img
+                      src={owner.imageUrl}
+                      alt={owner.name}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-10 w-10 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-white">{w.name}</div>
+                    <div className="truncate text-[11px] text-zinc-400">
+                      {owner?.name} • {w.subType}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
