@@ -19,6 +19,8 @@ import { eventBus } from '@/events/eventBus';
 interface HeroBuildCalculatorProps {
   selectedHeroId: HeroDefinition['id'];
   onSelectHero: (id: HeroDefinition['id']) => void;
+  activeSkinUrl?: string | null;
+  onSelectSkin?: (url: string | null) => void;
   level: number;
   onLevelChange: (lvl: number) => void;
   isAscended: boolean;
@@ -29,6 +31,8 @@ interface HeroBuildCalculatorProps {
 export function HeroBuildCalculator({
   selectedHeroId,
   onSelectHero,
+  activeSkinUrl,
+  onSelectSkin,
   level,
   onLevelChange,
   isAscended,
@@ -146,7 +150,7 @@ export function HeroBuildCalculator({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
               <GameAssetImage
-                src={hero.imageUrl}
+                src={activeSkinUrl ?? hero.imageUrl}
                 alt={hero.name}
                 fallbackLabel={hero.name}
                 className="h-16 w-16 rounded-xl border border-purple-500/40 bg-zinc-950 object-cover object-top"
@@ -377,24 +381,50 @@ export function HeroBuildCalculator({
           </div>
 
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Skins Oficiais ({hero.skinGallery.length})</h3>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              {hero.skinGallery.map((skin) => (
-                <div
-                  key={skin.name}
-                  className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/80 p-1.5"
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                Skins Oficiais ({hero.skinGallery.length})
+              </h3>
+              {activeSkinUrl && onSelectSkin && (
+                <button
+                  type="button"
+                  onClick={() => onSelectSkin(null)}
+                  className="text-[10px] font-semibold text-purple-300 hover:underline"
                 >
-                  <GameAssetImage
-                    src={skin.imageUrl ?? hero.imageUrl}
-                    alt={skin.name}
-                    fallbackLabel={skin.name}
-                    className="h-9 w-9 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
-                  />
-                  <span className="truncate text-[11px] font-medium text-zinc-200" title={skin.name}>
-                    {skin.name}
-                  </span>
-                </div>
-              ))}
+                  Restaurar Padrão
+                </button>
+              )}
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              {hero.skinGallery.map((skin) => {
+                const skinSrc = skin.imageUrl ?? hero.imageUrl;
+                const isSelected = activeSkinUrl === skinSrc && Boolean(skin.imageUrl);
+                return (
+                  <button
+                    type="button"
+                    key={skin.name}
+                    onClick={() => onSelectSkin?.(isSelected ? null : skinSrc)}
+                    className={`flex items-center gap-2 rounded-xl border p-1.5 text-left transition ${
+                      isSelected
+                        ? 'border-purple-500 bg-purple-500/15 ring-1 ring-purple-400/50'
+                        : 'border-zinc-800 bg-zinc-950/80 hover:border-zinc-600'
+                    }`}
+                  >
+                    <GameAssetImage
+                      src={skinSrc}
+                      alt={skin.name}
+                      fallbackLabel={skin.name}
+                      className="h-9 w-9 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-[11px] font-medium text-zinc-200" title={skin.name}>
+                        {skin.name}
+                      </div>
+                      {isSelected && <div className="text-[9px] font-bold text-purple-300">Ativa</div>}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

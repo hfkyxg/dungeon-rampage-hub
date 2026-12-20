@@ -60,7 +60,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   battle_chef: {
     weaponLoadout: [
       "Porky's Revenge / Eviscerator (Epicure + Unyielding + Midas Touch)",
-      'Cooking Pot — Brown Stew (+50% Defesa para o time)',
+      'Cooking Pot — Brown Stew (+25% Defesa Steam 1.0 para o time)',
       'Cooking Pot — Red/Green Stew (Berserk ou Speed Up)',
     ],
     bestPetId: 'war-rhino',
@@ -128,7 +128,7 @@ export const TEAM_COMPOSITIONS: TeamComposition[] = [
     description:
       'A composição mais estável para vencer o Andar 25 e alcançar o Andar 26: controle de área com Battle Hammers, cura infinita do Chef, proteção elétrica do Sorcerer e DPS/Scrolls do Ranger.',
     busterRotation: '1º Volt Shield (Sorcerer) → 2º Berserk (Berserker) → 3º Meateors (Chef) → 4º Arrowstorm (Ranger).',
-    recommendedPowerUps: 'Royal Item Box (Party Power-Ups) + Health Bombs + Brown Stew (+50% Defesa).',
+    recommendedPowerUps: 'Royal Item Box (Party Power-Ups) + Health Bombs + Brown Stew (+25% Defesa Steam 1.0).',
     recommendedPets: '2x War Rhino (linha de frente) + 2x Night Wolf (coleta de estrelas de Buster).',
   },
   {
@@ -139,7 +139,7 @@ export const TEAM_COMPOSITIONS: TeamComposition[] = [
     description:
       'Focada em limpar salas em segundos com alta mobilidade (Teleport Katana, Dash Spear, Flame Vortex) e bônus de Midas Touch (+25% ouro) + Brain Trust (+25% XP).',
     busterRotation: 'Iron Legion + Dragon Hatchlings simultâneos nos chefes; Flame Vortex para agrupar hordas.',
-    recommendedPowerUps: 'Double Exp Booster (2x Exp) + Move Speed-Up + Attack Power-Up.',
+    recommendedPowerUps: 'Midas Touch (+25% Ouro) + Brain Trust (+25% XP) + Move Speed-Up + Attack Power-Up.',
     recommendedPets: 'Night Wolf + Red Dragon para limpar rápido sem parar para coletar.',
   },
   {
@@ -162,6 +162,6 @@ export const TEAM_COMPOSITIONS: TeamComposition[] = [
       'Ideal para quem está subindo do Nível 1 ao 100 economizando Gems e Coins antes da Ascensão.',
     busterRotation: 'Berserk + Meateors garantem que ninguém morra mesmo sem itens lendários.',
     recommendedPowerUps: 'Health Bombs + Food Pots do Battle Chef.',
-    recommendedPets: 'War Rhino (60 Gems) como primeiro investimento.',
+    recommendedPets: 'War Rhino (1.250 Gems Steam) como primeiro investimento.',
   },
 ];

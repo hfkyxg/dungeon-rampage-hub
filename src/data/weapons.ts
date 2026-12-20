@@ -53,24 +53,24 @@ export const WEAPON_CATALOG_STATS = {
 } as const;
 
 export const CHEST_TIERS = [
-  { rarity: 'Common' as WeaponRarity, name: 'Baú Comum', costCoins: '1.000 Coins', modCount: 0, starsRange: '0★', aura: 'Sem aura' },
-  { rarity: 'Uncommon' as WeaponRarity, name: 'Baú Incomum', costCoins: '4.000 Coins', modCount: 1, starsRange: '1★ a 2★', aura: 'Aura Azul' },
-  { rarity: 'Rare' as WeaponRarity, name: 'Baú Raro', costCoins: '20.000–25.000 Coins', modCount: 2, starsRange: '1★ a 4★', aura: 'Aura Dourada' },
-  { rarity: 'Legendary' as WeaponRarity, name: 'Baú Lendário', costCoins: '125.000 Coins', modCount: 2, starsRange: '4★ a 5★ + 1 Lendário', aura: 'Aura Roxa' },
+  { rarity: 'Common' as WeaponRarity, name: 'Baú Comum', costCoins: '1.000 Coins', modCount: 0, starsRange: '0★', aura: 'Sem aura', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f8/Common_Chest.png' },
+  { rarity: 'Uncommon' as WeaponRarity, name: 'Baú Incomum', costCoins: '4.000 Coins', modCount: 1, starsRange: '1★ a 2★', aura: 'Aura Azul', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/09/Uncommon_Chest.png' },
+  { rarity: 'Rare' as WeaponRarity, name: 'Baú Raro', costCoins: '20.000–25.000 Coins', modCount: 2, starsRange: '1★ a 4★', aura: 'Aura Dourada', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/95/Rare_Chest.png' },
+  { rarity: 'Legendary' as WeaponRarity, name: 'Baú Lendário', costCoins: '125.000 Coins', modCount: 2, starsRange: '4★ a 5★ + 1 Lendário', aura: 'Aura Roxa', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/7e/Legendary_Chest.png' },
 ] as const;
 
 export const LEGENDARY_MODIFIERS: LegendaryModifier[] = [
-  { name: 'Buster Gen', effect: 'Ganha +1 Buster Point por inimigo abatido', stacks: true, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/c5/Buster_gen.png/revision/latest' },
-  { name: 'Midas Touch', effect: 'Aumenta em +25% todo o ouro obtido (Steam) / +5% drop (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/d/de/Midas_touch.png/revision/latest' },
-  { name: 'Brain Trust', effect: 'Aumenta em +25% toda a experiência (XP) obtida (Steam) / +5% drop (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/4/4a/Brain_trust.png/revision/latest' },
-  { name: 'Barrier', effect: 'Reduz dano Melee recebido em 25% (Steam) / +50% Defesa Melee (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/cc/Barrier.png/revision/latest' },
-  { name: 'Cover', effect: 'Reduz dano Ranged recebido em 25% (Steam) / +50% Defesa Ranged (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/cc/Barrier.png/revision/latest' },
-  { name: 'Comprehend', effect: 'Reduz dano Magic recebido em 25% (Steam) / +50% Defesa Magic (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/56/Comprehend.png/revision/latest' },
+  { name: 'Buster Gen', effect: 'Ganha +1 Buster Point por inimigo abatido', stacks: true, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/66/Buster_Generator_Legendary_Modifier.png' },
+  { name: 'Midas Touch', effect: 'Aumenta em +25% todo o ouro obtido (Steam) / +5% drop (Clássico)', stacks: false, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5b/Midas_Touch_Legendary_Modifier.png' },
+  { name: 'Brain Trust', effect: 'Aumenta em +25% toda a experiência (XP) obtida (Steam) / +5% drop (Clássico)', stacks: false, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5e/Brain_Trust_Legendary_Modifier.png' },
+  { name: 'Barrier', effect: 'Reduz dano Melee recebido em 25% (Steam) / +50% Defesa Melee (Clássico)', stacks: false, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/61/Barrier_Legendary_Modifier.png' },
+  { name: 'Cover', effect: 'Reduz dano Ranged recebido em 25% (Steam) / +50% Defesa Ranged (Clássico)', stacks: false, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/30/Cover_Legendary_Modifier.png' },
+  { name: 'Comprehend', effect: 'Reduz dano Magic recebido em 25% (Steam) / +50% Defesa Magic (Clássico)', stacks: false, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/36/Comprehension_Legendary_Modifier.png' },
   {
     name: 'Stamina',
     effect: 'Aumenta HP do jogador em 10 + (Nível da Arma * 0.9)',
     stacks: true,
-    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/8/8d/Stamina.png/revision/latest',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b5/Stamina_Legendary_Modifier.png',
     scaleFormula: (lvl) => Math.round(10 + lvl * 0.9),
     scaleUnit: 'HP',
   },
@@ -78,16 +78,16 @@ export const LEGENDARY_MODIFIERS: LegendaryModifier[] = [
     name: 'Aptitude',
     effect: 'Aumenta Mana do jogador em 10 + (Nível da Arma * 0.4)',
     stacks: true,
-    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/9/9c/Aptitude.png/revision/latest',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b7/Aptitude_Legendary_Modifier.png',
     scaleFormula: (lvl) => Math.round(10 + lvl * 0.4),
     scaleUnit: 'Mana',
   },
-  { name: 'Acceleration', effect: 'Aumenta velocidade de movimento em +10%', stacks: true, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/5d/Acceleration.png/revision/latest' },
+  { name: 'Acceleration', effect: 'Aumenta velocidade de movimento em +10%', stacks: true, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/8c/Acceleration_Legendary_Modifier.png' },
   {
     name: 'Beast Master',
     effect: 'Aumenta HP do Pet em 10 + (Nível da Arma * 0.9)',
     stacks: true,
-    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/b/b0/Beast_master.png/revision/latest',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/13/Beast_Master_Legendary_Modifier.png',
     scaleFormula: (lvl) => Math.round(10 + lvl * 0.9),
     scaleUnit: 'Pet HP',
   },
@@ -95,11 +95,11 @@ export const LEGENDARY_MODIFIERS: LegendaryModifier[] = [
     name: 'Animal Fury',
     effect: 'Aumenta dano do Pet em 20 + (Nível da Arma * 1.8)',
     stacks: true,
-    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/f/f3/Animal_fury.png/revision/latest',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/61/Animal_Fury_Legendary_Modifier.png',
     scaleFormula: (lvl) => Math.round(20 + lvl * 1.8),
     scaleUnit: 'Pet Dano',
   },
-  { name: "Admiral's Luck", effect: 'Reduz dano recebido de armadilhas em 25%', stacks: true, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/3/3e/Admiral%27s_luck.png/revision/latest' },
+  { name: "Admiral's Luck", effect: 'Reduz dano recebido de armadilhas em 25%', stacks: true, iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/54/Admiral%27s_Wisdom_Legendary_Modifier.png' },
 ];
 
 export const STANDARD_MODIFIERS: StandardModifier[] = [

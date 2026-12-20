@@ -49,10 +49,10 @@ describe('Dungeon Rampage Real Data Integrity', () => {
     });
   });
 
-  it('calculates training totals, Ascension (100 -> 150), and defense caps', () => {
-    expect(calculateAvailableTrainingPoints(100, false)).toBe(200);
-    expect(calculateAvailableTrainingPoints(150, false)).toBe(200);
-    expect(calculateAvailableTrainingPoints(150, true)).toBe(310);
+  it('calculates training totals, Ascension (0-10 tiers -> 300 pts), and defense caps', () => {
+    expect(calculateAvailableTrainingPoints(100, 0)).toBe(200);
+    expect(calculateAvailableTrainingPoints(100, 5)).toBe(250);
+    expect(calculateAvailableTrainingPoints(150, 10)).toBe(300);
     expect(calculateTrainingTotal({ a: 75, b: 75, c: 50, d: 0 })).toBe(200);
 
     const steamCap = calculateDefenseCap({

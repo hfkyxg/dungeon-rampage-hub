@@ -28,6 +28,7 @@ const TABS: { id: TabId; label: string; subtitle: string; icon: React.ComponentT
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabId>('heroes');
   const [selectedHeroId, setSelectedHeroId] = useState<HeroId>('berserker');
+  const [selectedSkinUrl, setSelectedSkinUrl] = useState<string | null>(null);
   const [heroLevel, setHeroLevel] = useState<number>(100);
   const [isAscended, setIsAscended] = useState<boolean>(false);
   const [equippedPetId, setEquippedPetId] = useState<string>('war-rhino');
@@ -81,7 +82,7 @@ export default function Home() {
               </div>
               <div className="flex items-center gap-3">
                 <GameAssetImage
-                  src={activeHero.imageUrl}
+                  src={selectedSkinUrl ?? activeHero.imageUrl}
                   alt={activeHero.name}
                   fallbackLabel={activeHero.name}
                   className="h-12 w-12 rounded-xl border border-purple-500/50 bg-zinc-900 object-cover object-top"
@@ -165,7 +166,12 @@ export default function Home() {
             {activeTab === 'heroes' && (
               <HeroBuildCalculator
                 selectedHeroId={selectedHeroId}
-                onSelectHero={setSelectedHeroId}
+                onSelectHero={(id) => {
+                  setSelectedHeroId(id);
+                  setSelectedSkinUrl(null);
+                }}
+                activeSkinUrl={selectedSkinUrl}
+                onSelectSkin={setSelectedSkinUrl}
                 level={heroLevel}
                 onLevelChange={setHeroLevel}
                 isAscended={isAscended}

@@ -21,6 +21,7 @@ export const DUNGEON_PROGRESSION = {
     3: 'Small Item Box',
     7: 'Royal Item Box',
     11: 'Rare Chest',
+    15: 'Legendary Chest',
   } as Record<number, string>,
 } as const;
 

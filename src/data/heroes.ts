@@ -165,8 +165,8 @@ export const HEROES: HeroDefinition[] = [
       { name: 'Bravescar Berserker', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9f/DR-BravescarBerserker.webp' },
       { name: 'Amazon Berserker', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/DR-AmazonBerserker.webp' },
       { name: 'Chieftain Berserker', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/04/Cheiftain.webp' },
-      { name: 'Iron Lion' },
-      { name: 'The Great Khan' },
+      { name: 'Iron Lion', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/DR-Iron_Lion.png' },
+      { name: 'The Great Khan', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/25/DR-The_Great_Khan.png' },
     ],
   },
   {
@@ -326,9 +326,15 @@ export const HEROES: HeroDefinition[] = [
     ],
     metaBuilds: [
       {
-        name: 'Party Sustain & Stew Buffer',
-        mode: 'Support',
-        allocation: { 'Melee Power': 50, Cooking: 75, 'Max Health': 75, 'Mana Regen': 0 },
+        name: 'Ultimate Rampage Sustain & Stew',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Melee Power': 0, Cooking: 75, 'Max Health': 75, 'Mana Regen': 50 },
+        notes: 'Variante Support: Cooking 50 / Mana Regen 75. Cooking 59–75 desbloqueia Peru (100% HP).',
+      },
+      {
+        name: 'Melee Cleaver',
+        mode: 'Campaign',
+        allocation: { 'Melee Power': 75, Cooking: 0, 'Max Health': 75, 'Mana Regen': 50 },
       },
     ],
     progressionGuide: {
@@ -342,7 +348,7 @@ export const HEROES: HeroDefinition[] = [
         {
           weapon: "Porky's Revenge / The Eviscerator / Dragon Dicer",
           targetMods: 'Epicure (Culinária 5★) + Unyielding + Midas Touch ou Brain Trust',
-          chestTip: 'Combine com Brown Stew (+50% Defesa) para o time atingir o Defense Cap.',
+          chestTip: 'Combine com Brown Stew (+25% Defesa na Steam 1.0) para o time atingir o Defense Cap (75%).',
         },
       ],
       proTips: [
@@ -350,10 +356,11 @@ export const HEROES: HeroDefinition[] = [
         'Red Stew concede Berserk e Green Stew concede Speed Up ao esquadrão.',
       ],
     },
-    skins: ['Tetsujin Chef', 'Biker Chef'],
+    skins: ['Tetsujin Chef', 'Biker Chef', 'Sushi Chef (DLC 1.0)'],
     skinGallery: [
       { name: 'Tetsujin Chef', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/0f/Tetsujin-chef.webp' },
       { name: 'Biker Chef', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b9/BikerChefSplash.png' },
+      { name: 'Sushi Chef (DLC 1.0)' },
     ],
   },
   {
@@ -364,11 +371,10 @@ export const HEROES: HeroDefinition[] = [
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/92/TrainingHunter.png',
     busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5c/VampireHunterUlt.gif',
     recruitCost: 'Taverna (Moedas / Gems)',
-    damageTypes: ['Shooting', 'Melee'],
+    damageTypes: ['Shooting'],
     weaponCategories: [
       'Crossbows (Dual, Repeating, Heavy, Seeker)',
       'Hunter Traps (Minas e Bombas de Alho)',
-      'Sword Weapons',
       'Light Throwing Weapons',
     ],
     dungeonBuster: {
@@ -379,15 +385,15 @@ export const HEROES: HeroDefinition[] = [
     trainableStats: [
       { statName: 'Shooting Power', maxPoints: 75, perPointEffect: '+3 dano de disparo por ponto' },
       { statName: 'Mana Regen', maxPoints: 75, perPointEffect: 'Regeneração acelerada de mana para armadilhas' },
-      { statName: 'Shooting Defense', maxPoints: 75, perPointEffect: 'Redução de dano de projéteis' },
+      { statName: 'Trap Power', maxPoints: 75, perPointEffect: '+0.33% dano de armadilhas por ponto (+25% no 75/75 — Rework Steam 1.0)' },
       { statName: 'Max Health', maxPoints: 75, perPointEffect: '+5 HP por ponto' },
     ],
     metaBuilds: [
       {
-        name: 'Ultimate Rampage',
+        name: 'Ultimate Rampage (Steam 1.0)',
         mode: 'Ultimate Rampage',
-        allocation: { 'Shooting Power': 50, 'Mana Regen': 75, 'Max Health': 75, 'Shooting Defense': 0 },
-        notes: 'Defesa de projéteis suprida pelo modificador Cover ou Brown Stew do Battle Chef.',
+        allocation: { 'Shooting Power': 50, 'Mana Regen': 75, 'Trap Power': 75, 'Max Health': 0 },
+        notes: 'Variante Crossbow: Shooting Power 75 / Mana Regen 50 / Trap Power 75 / Max Health 0.',
       },
     ],
     progressionGuide: {
@@ -494,9 +500,10 @@ export const HEROES: HeroDefinition[] = [
     ],
     metaBuilds: [
       {
-        name: 'Ultimate Rampage Burn',
+        name: 'Ultimate Rampage (Steam 1.0)',
         mode: 'Ultimate Rampage',
-        allocation: { 'Burning Damage': 75, 'Fire Burst Damage': 0, 'Mana Upgrade': 50, 'Max Health': 75 },
+        allocation: { 'Burning Damage': 0, 'Fire Burst Damage': 50, 'Mana Upgrade': 75, 'Max Health': 75 },
+        notes: 'Variante Full DPS: Burning 50 / Fire Burst 75 / Mana Upgrade 75 / Max Health 0.',
       },
     ],
     progressionGuide: {
@@ -549,10 +556,10 @@ export const HEROES: HeroDefinition[] = [
     ],
     metaBuilds: [
       {
-        name: 'Ultimate Rampage',
+        name: 'Ultimate Rampage (Steam 1.0)',
         mode: 'Ultimate Rampage',
-        allocation: { 'Melee Power': 75, 'Super Speed': 75, 'Max Health': 50, 'Max Mana': 0 },
-        notes: 'Variante: Super Speed 50/75 e Max Health 75/75.',
+        allocation: { 'Melee Power': 0, 'Super Speed': 75, 'Max Health': 75, 'Max Mana': 50 },
+        notes: 'Variante Range Casting: Melee 0 / Super Speed 75 / Max Health 50 / Max Mana 75.',
       },
     ],
     progressionGuide: {
@@ -580,10 +587,10 @@ export const HEROES: HeroDefinition[] = [
   },
 ];
 
-export function calculateAvailableTrainingPoints(level: number, isAscended: boolean): number {
-  const maxLvl = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
-  const clamped = Math.max(1, Math.min(maxLvl, Math.floor(level)));
-  return clamped * PROGRESSION_RULES.pointsPerLevel + (isAscended ? PROGRESSION_RULES.ascensionBonusPoints : 0);
+export function calculateAvailableTrainingPoints(level: number, ascensions: number | boolean): number {
+  const ascCount = typeof ascensions === 'boolean' ? (ascensions ? 10 : 0) : Math.max(0, Math.min(10, Math.floor(ascensions)));
+  const baseLvl = Math.max(1, Math.min(PROGRESSION_RULES.maxBaseLevel, Math.floor(level)));
+  return Math.min(300, baseLvl * PROGRESSION_RULES.pointsPerLevel + ascCount * PROGRESSION_RULES.ascensionBonusPoints);
 }
 
 export function calculateTrainingTotal(allocation: Record<string, number>): number {
@@ -608,7 +615,7 @@ export function calculateDefenseCap(params: {
   const cap = params.mode === 'steam' ? PROGRESSION_RULES.defenseCapSteam : PROGRESSION_RULES.defenseCapClassic;
   const fromTraining = Math.max(0, Math.min(75, params.trainingDefensePoints)) * 0.66;
   const fromLegendary = params.hasLegendaryDefenseMod ? (params.mode === 'steam' ? 25 : 50) : 0;
-  const fromStew = params.hasChefBrownStew ? 50 : 0;
+  const fromStew = params.hasChefBrownStew ? (params.mode === 'steam' ? 25 : 50) : 0;
   const fromPotion = params.hasDefensePotion ? 25 : 0;
 
   const rawTotal = Number((fromTraining + fromLegendary + fromStew + fromPotion).toFixed(1));

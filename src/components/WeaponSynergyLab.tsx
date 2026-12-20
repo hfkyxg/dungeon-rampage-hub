@@ -10,6 +10,7 @@ import {
   LEGENDARY_MODIFIERS,
   STANDARD_MODIFIERS,
   WEAPON_CATALOG_STATS,
+  type WeaponItem,
   type WeaponRarity,
 } from '@/data/weapons';
 
@@ -30,6 +31,7 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
   const [onlyMyHero, setOnlyMyHero] = useState<boolean>(false);
   const [weaponLevel, setWeaponLevel] = useState<number>(activeLevel);
   const [rolled, setRolled] = useState<ForgedRoll | null>(null);
+  const [selectedWeapon, setSelectedWeapon] = useState<WeaponItem | null>(CONFIRMED_WEAPONS[0]);
   const [coinsSpent, setCoinsSpent] = useState<number>(0);
   const [legendaryCount, setLegendaryCount] = useState<number>(0);
 
@@ -93,15 +95,32 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
               </p>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {CHEST_TIERS.map((chest) => (
               <button
                 key={chest.rarity}
                 onClick={() => simulateChest(chest.rarity)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-semibold text-zinc-100 transition hover:border-purple-500/60"
+                className={`group flex items-center gap-3 rounded-xl border bg-zinc-950/90 p-3 text-left transition hover:-translate-y-0.5 ${
+                  chest.rarity === 'Legendary'
+                    ? 'rarity-legendary'
+                    : chest.rarity === 'Rare'
+                      ? 'rarity-rare'
+                      : chest.rarity === 'Uncommon'
+                        ? 'rarity-uncommon'
+                        : 'border-zinc-700 hover:border-zinc-500'
+                }`}
               >
-                <Dices className="h-3.5 w-3.5 text-amber-400" />
-                {chest.name} ({chest.costCoins})
+                <GameAssetImage
+                  src={chest.imageUrl}
+                  alt={chest.name}
+                  fallbackLabel={chest.name}
+                  className="h-12 w-12 shrink-0 rounded-lg bg-zinc-900 object-contain p-1"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white">{chest.name}</div>
+                  <div className="text-[11px] font-semibold text-amber-300">{chest.costCoins}</div>
+                  <div className="truncate text-[10px] text-zinc-400">{chest.starsRange}</div>
+                </div>
               </button>
             ))}
           </div>
@@ -186,14 +205,47 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
             </div>
           </div>
 
+          {selectedWeapon && (
+            <div className="rounded-xl border border-purple-500/40 bg-zinc-950/90 p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <GameAssetImage
+                  src={selectedWeapon.imageUrl}
+                  alt={selectedWeapon.name}
+                  fallbackLabel={selectedWeapon.name}
+                  className="h-12 w-12 rounded-xl border border-purple-500/40 bg-zinc-900 object-contain p-1"
+                />
+                <div>
+                  <div className="text-sm font-bold text-white">{selectedWeapon.name}</div>
+                  <div className="text-[11px] text-zinc-400">
+                    {HEROES.find((h) => h.id === selectedWeapon.heroId)?.name} • {selectedWeapon.category} ({selectedWeapon.subType}) • {selectedWeapon.rarity}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => simulateChest(selectedWeapon.rarity === 'Vintage' ? 'Legendary' : selectedWeapon.rarity)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-purple-500"
+              >
+                <Dices className="h-3.5 w-3.5" /> Roletar Mods
+              </button>
+            </div>
+          )}
+
           <div className="grid max-h-80 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
             {filteredWeapons.map((w) => {
               const owner = HEROES.find((h) => h.id === w.heroId);
+              const isSelected = selectedWeapon?.id === w.id;
               return (
-                <div
+                <button
+                  type="button"
                   key={w.id}
-                  className={`flex items-center gap-3 rounded-xl border bg-zinc-950/80 p-3 ${
-                    w.rarity === 'Legendary' ? 'rarity-legendary' : 'rarity-vintage'
+                  onClick={() => setSelectedWeapon(w)}
+                  className={`flex items-center gap-3 rounded-xl border bg-zinc-950/80 p-3 text-left transition ${
+                    isSelected
+                      ? 'border-purple-400 ring-1 ring-purple-400/50'
+                      : w.rarity === 'Legendary'
+                        ? 'rarity-legendary'
+                        : 'rarity-vintage'
                   }`}
                 >
                   {(w.imageUrl || owner) && (
@@ -210,7 +262,7 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
                       {owner?.name} • {w.subType}
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
