@@ -5,30 +5,137 @@ import {
   calculateAvailableTrainingPoints,
   calculateDefenseCap,
   calculateTrainingTotal,
+  type HeroId,
 } from '../heroes';
-import { LEGENDARY_MODIFIERS, STANDARD_MODIFIERS, CONFIRMED_WEAPONS } from '../weapons';
+import {
+  CHEST_TIERS,
+  CONFIRMED_WEAPONS,
+  LEGENDARY_MODIFIERS,
+  STANDARD_MODIFIERS,
+} from '../weapons';
 import { PETS } from '../pets';
 import { CONSUMABLES } from '../consumables';
 import { KILL_SWITCHES, calculateUltimateRampageFloorReward } from '../killSwitches';
+import { HERO_META_COMBOS, PARTY_SIZE_GUIDES, TEAM_COMPOSITIONS } from '../metaGuides';
+import { BEST_FARMING_MAPS, GLOBAL_FARMING_TIPS, HERO_FARMING_GUIDES } from '../farmingGuides';
+import { CURATED_TX_LUCDR_VIDEOS, COMMUNITY_CHANNELS } from '../community';
+
+const HERO_IDS = new Set<HeroId>(HEROES.map((h) => h.id));
+const PET_IDS = new Set(PETS.map((p) => p.id));
+const CONSUMABLE_IDS = new Set(CONSUMABLES.map((c) => c.id));
 
 describe('Dungeon Rampage Real Data Integrity', () => {
-  it('contains all 8 official heroes with 4 trainable stats each', () => {
+  it('contains all 8 official heroes with 4 trainable stats and valid builds', () => {
     expect(HEROES).toHaveLength(PROGRESSION_RULES.totalHeroes);
     for (const hero of HEROES) {
       expect(hero.trainableStats).toHaveLength(4);
-      expect(hero.metaBuilds.length).toBeGreaterThanOrEqual(1);
+      expect(hero.metaBuilds.length).toBeGreaterThanOrEqual(2);
+      const validStats = new Set(hero.trainableStats.map((s) => s.statName));
+
+      for (const build of hero.metaBuilds) {
+        let sum = 0;
+        for (const [statName, value] of Object.entries(build.allocation)) {
+          expect(validStats.has(statName), `${hero.id} build "${build.name}" uses invalid stat "${statName}"`).toBe(true);
+          expect(value).toBeGreaterThanOrEqual(0);
+          expect(value).toBeLessThanOrEqual(PROGRESSION_RULES.maxPointsPerStat);
+          sum += value;
+        }
+        expect(sum, `${hero.id} build "${build.name}" exceeds 200 base training points`).toBeLessThanOrEqual(200);
+      }
     }
   });
 
-  it('contains all 12 legendary modifiers and 21 standard modifiers', () => {
+  it('contains all 12 legendary modifiers, 21 standard modifiers, 4 chests, and valid weapon references', () => {
     expect(LEGENDARY_MODIFIERS).toHaveLength(12);
     expect(STANDARD_MODIFIERS).toHaveLength(21);
-    expect(CONFIRMED_WEAPONS.length).toBeGreaterThanOrEqual(20);
+    expect(CHEST_TIERS).toHaveLength(4);
+    expect(CONFIRMED_WEAPONS.length).toBeGreaterThanOrEqual(40);
+
+    for (const weapon of CONFIRMED_WEAPONS) {
+      expect(HERO_IDS.has(weapon.heroId), `Weapon ${weapon.id} references unknown hero ${weapon.heroId}`).toBe(true);
+    }
   });
 
   it('contains all 8 pets and 12 consumables', () => {
     expect(PETS).toHaveLength(8);
     expect(CONSUMABLES).toHaveLength(12);
+  });
+
+  it('cross-references HERO_META_COMBOS, variants, pets, quick slots, and allocation indices cleanly', () => {
+    for (const hero of HEROES) {
+      const combo = HERO_META_COMBOS[hero.id];
+      expect(combo, `Missing HERO_META_COMBOS entry for ${hero.id}`).toBeDefined();
+      expect(PET_IDS.has(combo.bestPetId), `${hero.id} bestPetId "${combo.bestPetId}" not in PETS`).toBe(true);
+      for (const slotId of combo.bestQuickSlots) {
+        expect(CONSUMABLE_IDS.has(slotId), `${hero.id} quickSlot "${slotId}" not in CONSUMABLES`).toBe(true);
+      }
+      expect(combo.variants.length).toBeGreaterThanOrEqual(2);
+
+      for (const variant of combo.variants) {
+        expect(
+          variant.allocationIndex >= 0 && variant.allocationIndex < hero.metaBuilds.length,
+          `${hero.id} variant "${variant.id}" has out-of-bounds allocationIndex ${variant.allocationIndex}`
+        ).toBe(true);
+        expect(variant.whenToUse.trim().length).toBeGreaterThan(10);
+        expect(variant.weaponLoadout.length).toBeGreaterThanOrEqual(3);
+        expect(PET_IDS.has(variant.bestPetId), `${hero.id} variant "${variant.id}" pet "${variant.bestPetId}" invalid`).toBe(true);
+        for (const slotId of variant.bestQuickSlots) {
+          expect(CONSUMABLE_IDS.has(slotId), `${hero.id} variant "${variant.id}" slot "${slotId}" invalid`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('cross-references TEAM_COMPOSITIONS, PARTY_SIZE_GUIDES, and HERO_FARMING_GUIDES cleanly', () => {
+    expect(TEAM_COMPOSITIONS.length).toBeGreaterThanOrEqual(4);
+    for (const comp of TEAM_COMPOSITIONS) {
+      expect(comp.heroes).toHaveLength(4);
+      for (const hid of comp.heroes) {
+        expect(HERO_IDS.has(hid), `Team comp "${comp.id}" references unknown hero "${hid}"`).toBe(true);
+      }
+    }
+
+    expect(PARTY_SIZE_GUIDES).toHaveLength(4);
+    for (const guide of PARTY_SIZE_GUIDES) {
+      expect(guide.bestCombos.length).toBeGreaterThanOrEqual(2);
+      for (const combo of guide.bestCombos) {
+        for (const hid of combo.heroes) {
+          expect(HERO_IDS.has(hid), `Party guide "${guide.id}" references unknown hero "${hid}"`).toBe(true);
+        }
+      }
+    }
+
+    expect(GLOBAL_FARMING_TIPS.length).toBeGreaterThanOrEqual(4);
+    expect(BEST_FARMING_MAPS.ultimateBiomes.length).toBeGreaterThanOrEqual(10);
+    expect(BEST_FARMING_MAPS.bossGems.length).toBe(9);
+    for (const hero of HEROES) {
+      const farm = HERO_FARMING_GUIDES[hero.id];
+      expect(farm, `Missing HERO_FARMING_GUIDES entry for ${hero.id}`).toBeDefined();
+      expect(farm.goldTip.length).toBeGreaterThan(10);
+      expect(farm.xpTip.length).toBeGreaterThan(10);
+      expect(farm.gemChestTip.length).toBeGreaterThan(10);
+    }
+  });
+
+  it('uses privacy-enhanced YouTube embeds and zero banned wikia CDN URLs across all datasets', () => {
+    expect(CURATED_TX_LUCDR_VIDEOS.length).toBeGreaterThanOrEqual(14);
+    for (const video of CURATED_TX_LUCDR_VIDEOS) {
+      expect(video.embedUrl?.startsWith('https://www.youtube-nocookie.com/embed/')).toBe(true);
+    }
+    expect(COMMUNITY_CHANNELS.length).toBeGreaterThanOrEqual(3);
+
+    const serializedAllData = JSON.stringify({
+      HEROES,
+      CONFIRMED_WEAPONS,
+      STANDARD_MODIFIERS,
+      LEGENDARY_MODIFIERS,
+      CHEST_TIERS,
+      PETS,
+      CONSUMABLES,
+      KILL_SWITCHES,
+      HERO_META_COMBOS,
+    });
+    expect(serializedAllData).not.toContain('static.wikia.nocookie.net');
   });
 
   it('contains all 30 kill switches and computes Ultimate Rampage floor rewards accurately', () => {
