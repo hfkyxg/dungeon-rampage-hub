@@ -14,6 +14,15 @@ export interface TrainableStat {
   statName: string;
   maxPoints: 75;
   perPointEffect: string;
+  maxEffectAt75?: string;
+}
+
+export interface HeroBaseStats {
+  hp: number;
+  hpPerLevel: number;
+  mp: number;
+  hpRegen: number;
+  mpRegen: number;
 }
 
 export interface MetaBuild {
@@ -54,6 +63,9 @@ export interface HeroDefinition {
     description: string;
   };
   trainableStats: TrainableStat[];
+  baseStats?: HeroBaseStats;
+  pros?: string[];
+  cons?: string[];
   metaBuilds: MetaBuild[];
   progressionGuide: HeroProgressionGuide;
   skins: string[];
@@ -97,24 +109,31 @@ export const HEROES: HeroDefinition[] = [
       {
         statName: 'Melee Power',
         maxPoints: 75,
-        perPointEffect: '+3 de poder base por ponto (não afeta impacto no chão de Battle Hammers/Monster Axes)',
+        perPointEffect: '+3 poder base/pt (não afeta impacto no chão de Battle Hammers/Monster Axes)',
+        maxEffectAt75: '+225 Melee Power no 75/75',
       },
       {
         statName: 'Fury',
         maxPoints: 75,
-        perPointEffect: 'Aumenta velocidade de ataque e concede até +45 HP regen no máximo (75/75)',
+        perPointEffect: '+0.6 HP Regen & +0.33% Vel. Ataque/pt',
+        maxEffectAt75: '+44 HP Regen & +24.98% Vel. Ataque no 75/75',
       },
       {
         statName: 'Max Health',
         maxPoints: 75,
-        perPointEffect: '+5 HP por ponto',
+        perPointEffect: '+5 HP/pt',
+        maxEffectAt75: '+375 HP no 75/75',
       },
       {
         statName: 'Ultimate Defense',
         maxPoints: 75,
-        perPointEffect: '+0.66% redução de dano (Melee, Shooting e Magic) por ponto',
+        perPointEffect: '+0.66% redução de dano (Melee, Shooting e Magic)/pt',
+        maxEffectAt75: '+49.5% Redução Global no 75/75',
       },
     ],
+    baseStats: { hp: 200, hpPerLevel: 5, mp: 60, hpRegen: 5, mpRegen: 3 },
+    pros: ['Maior HP base do jogo (200 + 5/nível)', 'Único com redução global de dano (Ultimate Defense)', 'Berserk impede morte (HP ≥ 10%) por 12s'],
+    cons: ['Curto alcance sem armas de arremesso', 'Melee Power não escala o golpe no chão dos Battle Hammers'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage (Zone Control)',
@@ -191,21 +210,25 @@ export const HEROES: HeroDefinition[] = [
         'Dispara 3 ondas de flechas perfurantes em cone amplo; cada onda pode ser mirada separadamente.',
     },
     trainableStats: [
-      { statName: 'Shooting Power', maxPoints: 75, perPointEffect: '+3 dano base de disparo por ponto' },
-      { statName: 'Shooting Speed', maxPoints: 75, perPointEffect: '+1% velocidade de disparo por ponto' },
-      { statName: 'Movement Speed', maxPoints: 75, perPointEffect: '+1% velocidade de movimento por ponto' },
+      { statName: 'Shooting Power', maxPoints: 75, perPointEffect: '+3 dano de disparo/pt', maxEffectAt75: '+225 Shooting Power no 75/75' },
+      { statName: 'Shooting Speed', maxPoints: 75, perPointEffect: '+0.44% vel. disparo/pt', maxEffectAt75: '+33% Vel. Disparo no 75/75' },
+      { statName: 'Movement Speed', maxPoints: 75, perPointEffect: '+0.67% vel. movimento/pt', maxEffectAt75: '+50.03% Vel. Movimento no 75/75' },
       {
         statName: 'Max Mana',
         maxPoints: 75,
-        perPointEffect: '+1 mana por ponto (crucial para Healing Scrolls e Speed Scrolls)',
+        perPointEffect: '+1 mana/pt (essencial para Healing e Speed Scrolls)',
+        maxEffectAt75: '+75 Max Mana no 75/75',
       },
     ],
+    baseStats: { hp: 120, hpPerLevel: 3, mp: 70, hpRegen: 3, mpRegen: 3 },
+    pros: ['Alto DPS à distância sem cooldown', 'Alta mobilidade e builds flexíveis', 'Cura e buff de velocidade via Scrolls'],
+    cons: ['HP baixo (120 + 3/nível na Steam 1.0)', 'Baixa regeneração de mana', 'AoE cai nos andares finais'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage Support/DPS',
         mode: 'Ultimate Rampage',
         allocation: { 'Shooting Power': 75, 'Shooting Speed': 75, 'Movement Speed': 0, 'Max Mana': 50 },
-        notes: 'Variante: Movement Speed 25/75 e Max Mana 25/75.',
+        notes: 'Build padrão mais recomendada para Ultimate Rampage.',
       },
       {
         name: 'Support (2 Scrolls)',
@@ -218,6 +241,12 @@ export const HEROES: HeroDefinition[] = [
         mode: 'Campaign',
         allocation: { 'Shooting Power': 75, 'Shooting Speed': 0, 'Movement Speed': 75, 'Max Mana': 50 },
         notes: 'Máxima velocidade de movimento (+50%) para kiting com Short Bow (Onyx Bow).',
+      },
+      {
+        name: 'Rush Build (Speedrun)',
+        mode: 'Campaign',
+        allocation: { 'Shooting Power': 0, 'Shooting Speed': 75, 'Movement Speed': 75, 'Max Mana': 50 },
+        notes: 'Ideal para correr direto até a saída limpando inimigos fracos rapidamente.',
       },
     ],
     progressionGuide: {
@@ -271,16 +300,21 @@ export const HEROES: HeroDefinition[] = [
       {
         statName: 'Magic Power',
         maxPoints: 75,
-        perPointEffect: '+3 dano mágico por ponto (também aumenta a cura de Scrolls)',
+        perPointEffect: '+3 dano mágico/pt (também aumenta cura de Scrolls)',
+        maxEffectAt75: '+225 Magic Power no 75/75',
       },
-      { statName: 'Mana Regen', maxPoints: 75, perPointEffect: 'Regeneração acelerada de mana' },
+      { statName: 'Mana Regen', maxPoints: 75, perPointEffect: '+0.2 MP Regen/pt', maxEffectAt75: '+15 MP Regen no 75/75' },
       {
         statName: 'Clockwork',
         maxPoints: 75,
-        perPointEffect: 'Redução de recarga (Steam) / Magic Defense (Clássico)',
+        perPointEffect: '+0.44% Vel. Ataque & -0.33% Cooldown/pt',
+        maxEffectAt75: '+33% Vel. Ataque & -24.75% Cooldown no 75/75',
       },
-      { statName: 'Max Mana', maxPoints: 75, perPointEffect: '+1 mana por ponto' },
+      { statName: 'Max Mana', maxPoints: 75, perPointEffect: '+1 mana/pt', maxEffectAt75: '+75 Max Mana no 75/75' },
     ],
+    baseStats: { hp: 120, hpPerLevel: 3, mp: 100, hpRegen: 3, mpRegen: 6 },
+    pros: ['Dano 100% mágico (raro no jogo)', 'Maior cura explosiva com Heal Scroll', 'Excelente CC elétrico + Volt Shield'],
+    cons: ['HP e defesa muito baixos (120 + 3/nível)', 'Baixa mobilidade', 'Depende de equipe em andares altos'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage Default',
@@ -338,11 +372,14 @@ export const HEROES: HeroDefinition[] = [
         'Faz chover vacas e meteoros de carne do céu que esmagam inimigos e geram Hambúrgueres de cura para todo o time.',
     },
     trainableStats: [
-      { statName: 'Melee Power', maxPoints: 75, perPointEffect: '+3 dano base por ponto' },
-      { statName: 'Cooking', maxPoints: 75, perPointEffect: 'Melhora qualidade e frequência da comida/buffs' },
-      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+5 HP por ponto' },
-      { statName: 'Mana Regen', maxPoints: 75, perPointEffect: 'Regeneração acelerada de mana para panelas' },
+      { statName: 'Melee Power', maxPoints: 75, perPointEffect: '+3 dano melee/pt', maxEffectAt75: '+225 Melee Power no 75/75' },
+      { statName: 'Cooking', maxPoints: 75, perPointEffect: '+0.2% chance comida/pt; desbloqueia Peru (100% HP) em 59–75', maxEffectAt75: '+15% chance comida & Buffs até 26.75s' },
+      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+5 HP/pt', maxEffectAt75: '+375 HP no 75/75' },
+      { statName: 'Mana Regen', maxPoints: 75, perPointEffect: 'Regeneração acelerada de mana para panelas', maxEffectAt75: 'Sustenta 2 Cooking Pots simultâneas' },
     ],
+    baseStats: { hp: 180, hpPerLevel: 4.5, mp: 70, hpRegen: 4, mpRegen: 4 },
+    pros: ['Cura a si mesmo e toda a equipe (Meateors + Food Pots)', 'Buffs de Defesa, Berserk e Velocidade via Stews', 'Causa dano Melee e Ranged'],
+    cons: ['DPS individual menor que classes puras de dano', 'Depende de posicionamento para o time pegar as comidas'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage Sustain & Stew',
@@ -409,11 +446,14 @@ export const HEROES: HeroDefinition[] = [
         'Espalha 6 minas explosivas de alho ao redor da heroína formando um anel defensivo que explode e atordoa chefes e hordas.',
     },
     trainableStats: [
-      { statName: 'Shooting Power', maxPoints: 75, perPointEffect: '+3 dano de disparo por ponto' },
-      { statName: 'Mana Regen', maxPoints: 75, perPointEffect: 'Regeneração acelerada de mana para armadilhas' },
-      { statName: 'Trap Power', maxPoints: 75, perPointEffect: '+0.33% dano de armadilhas por ponto (+25% no 75/75 — Rework Steam 1.0)' },
-      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+5 HP por ponto' },
+      { statName: 'Shooting Power', maxPoints: 75, perPointEffect: '+3 dano de disparo/pt', maxEffectAt75: '+225 Shooting Power no 75/75' },
+      { statName: 'Mana Regen', maxPoints: 75, perPointEffect: 'Regeneração acelerada de mana para armadilhas', maxEffectAt75: 'Spam contínuo de Garlic Bombs & Minas' },
+      { statName: 'Trap Power', maxPoints: 75, perPointEffect: '+0.33% dano de armadilhas/pt (Rework Steam 1.0)', maxEffectAt75: '+25% Dano de Armadilhas no 75/75' },
+      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+5 HP/pt (essencial pela baixa regeneração)', maxEffectAt75: '+375 HP no 75/75' },
     ],
+    baseStats: { hp: 150, hpPerLevel: 4, mp: 80, hpRegen: 1, mpRegen: 4 },
+    pros: ['Considerada a melhor heroína solo em Ultimate Rampage', 'Altíssimo DPS contínuo com Crossbows + Stun de Garlic Bombs'],
+    cons: ['Quase nenhuma regeneração natural de HP', 'Depende de comida ou curandeiros para se manter viva'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage (Sobrevivência + Traps)',
@@ -481,11 +521,14 @@ export const HEROES: HeroDefinition[] = [
         'Invoca 3 Clones de Armadura que lutam ao seu lado por 30 segundos (em versões clássicas, Iron Legion pertencia ao Ghost Samurai).',
     },
     trainableStats: [
-      { statName: 'Melee Power', maxPoints: 75, perPointEffect: '+3 dano corpo a corpo por ponto' },
-      { statName: 'Spirit Energy', maxPoints: 75, perPointEffect: 'Velocidade de ataque + regeneração de mana' },
-      { statName: 'Movement Speed', maxPoints: 75, perPointEffect: '+1% velocidade de movimento por ponto' },
-      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+5 HP por ponto' },
+      { statName: 'Melee Power', maxPoints: 75, perPointEffect: '+3 dano corpo a corpo/pt', maxEffectAt75: '+225 Melee Power no 75/75' },
+      { statName: 'Spirit Energy', maxPoints: 75, perPointEffect: '+0.33% Vel. Ataque & +0.1 MP Regen/pt', maxEffectAt75: '+25% Vel. Ataque & +7 MP Regen no 75/75' },
+      { statName: 'Movement Speed', maxPoints: 75, perPointEffect: '+0.67% vel. movimento/pt', maxEffectAt75: '+50% Vel. Movimento no 75/75' },
+      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+5 HP/pt', maxEffectAt75: '+375 HP no 75/75' },
     ],
+    baseStats: { hp: 160, hpPerLevel: 4, mp: 70, hpRegen: 3, mpRegen: 3 },
+    pros: ['Maior poder físico bruto do jogo + Shadow Strike após 5 cortes', 'Iron Legion invoca 3 clones (488–635 dano/hit por 30s)'],
+    cons: ['Defesa frágil — morre rápido se entrar sem Barrier/Stamina ou tanque'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage',
@@ -547,11 +590,14 @@ export const HEROES: HeroDefinition[] = [
         'Consome o Pyromancer em uma forma demoníaca de fogo que puxa inimigos para o centro, explode e derruba meteoros sobre eles.',
     },
     trainableStats: [
-      { statName: 'Burning Damage', maxPoints: 75, perPointEffect: '+3 dano contínuo por ponto' },
-      { statName: 'Fire Burst Damage', maxPoints: 75, perPointEffect: '+3 dano de explosão por ponto' },
-      { statName: 'Mana Upgrade', maxPoints: 75, perPointEffect: 'Aumenta reserva e eficiência de mana' },
-      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+2 HP por ponto' },
+      { statName: 'Burning Damage', maxPoints: 75, perPointEffect: '+3 dano contínuo/pt', maxEffectAt75: '+225 Burning Damage no 75/75' },
+      { statName: 'Fire Burst Damage', maxPoints: 75, perPointEffect: '+1 dano de ataque base/pt', maxEffectAt75: '+75 Fire Burst Damage no 75/75' },
+      { statName: 'Mana Upgrade', maxPoints: 75, perPointEffect: '+1 Max Mana & +0.25 Mana Regen/pt', maxEffectAt75: '+75 Max Mana & +18.75 Mana Regen no 75/75' },
+      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+2 HP/pt', maxEffectAt75: '+150 HP no 75/75' },
     ],
+    baseStats: { hp: 120, hpPerLevel: 3, mp: 100, hpRegen: 2, mpRegen: 6 },
+    pros: ['Altíssimo DPS mágico de curto e longo alcance', 'Alta mana e regeneração + Imune a armadilhas de fogo'],
+    cons: ['HP muito baixo (120 + 3/nível) e apenas +2 HP por ponto', 'Baixa mobilidade'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage (Steam 1.0)',
@@ -611,11 +657,14 @@ export const HEROES: HeroDefinition[] = [
       description: 'Invoca 4 dragões elementais filhotes que atacam inimigos ao seu lado por 30 segundos.',
     },
     trainableStats: [
-      { statName: 'Melee Power', maxPoints: 75, perPointEffect: '+4 dano corpo a corpo por ponto' },
-      { statName: 'Super Speed', maxPoints: 75, perPointEffect: 'Velocidade de movimento e ataque' },
-      { statName: 'Max Health', maxPoints: 75, perPointEffect: 'Aumenta vida máxima' },
-      { statName: 'Max Mana', maxPoints: 75, perPointEffect: '+1 mana por ponto' },
+      { statName: 'Melee Power', maxPoints: 75, perPointEffect: '+3 dano melee/pt (Steam 1.0)', maxEffectAt75: '+225 Melee Power no 75/75' },
+      { statName: 'Super Speed', maxPoints: 75, perPointEffect: '+0.44% Vel. Ataque & +0.67% Move Speed/pt', maxEffectAt75: '+33% Vel. Ataque & +50.25% Move Speed no 75/75' },
+      { statName: 'Max Health', maxPoints: 75, perPointEffect: '+3 HP/pt', maxEffectAt75: '+225 HP no 75/75' },
+      { statName: 'Max Mana', maxPoints: 75, perPointEffect: '+1 mana/pt', maxEffectAt75: '+75 Max Mana no 75/75' },
     ],
+    baseStats: { hp: 180, hpPerLevel: 4.5, mp: 70, hpRegen: 3, mpRegen: 4 },
+    pros: ['Alto poder de arma (9 Melee base), mobilidade e CC', 'Dragon Charms buffam todo o grupo (inclui Horn Charm 1.0)'],
+    cons: ['Baixa mana máxima e quase todas as armas usam mana', 'Glass Cannon: sem redução de dano própria e AoE pequeno'],
     metaBuilds: [
       {
         name: 'Ultimate Rampage (Steam 1.0)',

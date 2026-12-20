@@ -254,6 +254,9 @@ export function HeroBuildCalculator({
                     className="mt-2 w-full accent-purple-500"
                   />
                   <p className="mt-1.5 text-[11px] text-zinc-400">{stat.perPointEffect}</p>
+                  {stat.maxEffectAt75 && (
+                    <p className="mt-0.5 text-[10px] font-semibold text-amber-300/90">{stat.maxEffectAt75}</p>
+                  )}
                 </div>
               );
             })}
@@ -562,11 +565,29 @@ export function HeroBuildCalculator({
         <div className="rounded-2xl border border-emerald-500/30 bg-zinc-900/60 p-5 space-y-3">
           <div className="flex items-center gap-2 text-emerald-300">
             <Lightbulb className="h-4 w-4" />
-            <h3 className="text-sm font-bold text-white">Dicas Práticas</h3>
+            <h3 className="text-sm font-bold text-white">Status Base, Prós/Contras & Dicas</h3>
           </div>
-          <ul className="space-y-2 text-xs text-zinc-300">
+          {hero.baseStats && (
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-[11px]">
+              <div className="text-zinc-300">HP Base: <strong className="text-white">{hero.baseStats.hp}</strong> (+{hero.baseStats.hpPerLevel}/lvl)</div>
+              <div className="text-zinc-300">MP Base: <strong className="text-sky-300">{hero.baseStats.mp}</strong></div>
+              <div className="text-zinc-300">HP Regen: <strong className="text-emerald-300">{hero.baseStats.hpRegen}</strong></div>
+              <div className="text-zinc-300">MP Regen: <strong className="text-purple-300">{hero.baseStats.mpRegen}</strong></div>
+            </div>
+          )}
+          {hero.pros && hero.cons && (
+            <div className="grid gap-1.5 text-[11px]">
+              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-emerald-200">
+                <strong>Prós:</strong> {hero.pros.join(' • ')}
+              </div>
+              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-2 text-red-200">
+                <strong>Contras:</strong> {hero.cons.join(' • ')}
+              </div>
+            </div>
+          )}
+          <ul className="space-y-1.5 text-xs text-zinc-300">
             {hero.progressionGuide.proTips.map((tip, i) => (
-              <li key={i} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-2.5 leading-relaxed">
+              <li key={i} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-2 leading-relaxed">
                 {tip}
               </li>
             ))}
