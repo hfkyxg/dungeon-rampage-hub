@@ -10,8 +10,8 @@
 [![Discord Oficial](https://img.shields.io/badge/Discord-Oficial-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/dungeonrampage)
 [![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vitest](https://img.shields.io/badge/Tests-15%2F15%20Passing-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
-[![Wiki Fiel](https://img.shields.io/badge/Matriz-65%20Subtipos%20%7C%2023%20Mods-8A2BE2?style=for-the-badge)](https://dungeonrampage.miraheze.org/wiki/Modifiers_List)
+[![Vitest](https://img.shields.io/badge/Tests-18%2F18%20Passing-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Wiki Fiel](https://img.shields.io/badge/Matriz-66%20Subtipos%20%7C%2023%20Mods-8A2BE2?style=for-the-badge)](https://dungeonrampage.miraheze.org/wiki/Modifiers_List)
 
 </div>
 
@@ -33,7 +33,7 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 
 ## 🛡️ Os 8 Heróis, Ordem de Skills & Builds Meta
 
-![Dungeon Rampage Gameplay](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/6ed756b7292856d0ff6d80fe3e5269eed6bec873/ss_6ed756b7292856d0ff6d80fe3e5269eed6bec873.600x338.jpg)
+![Árvore de Treinamento Oficial — Dungeon Rampage Hub](https://static.wikitide.net/dungeonrampagewiki/4/4d/TrainingSamurai.png)
 
 <p align="center">
   <img src="https://static.wikitide.net/dungeonrampagewiki/7/76/DR-BerserkerCard.webp" width="90" alt="Berserker" />
