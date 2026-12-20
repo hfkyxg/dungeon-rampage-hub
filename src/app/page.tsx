@@ -190,6 +190,7 @@ export default function Home() {
                 equippedPetId={equippedPetId}
                 onEquipPet={setEquippedPetId}
                 activeLevel={heroLevel}
+                activeHeroId={selectedHeroId}
               />
             )}
             {activeTab === 'shop' && (

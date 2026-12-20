@@ -9,6 +9,7 @@ export interface PetDefinition {
   shopPrice: string;
   isLimited: boolean;
   ability: string;
+  bestForHeroes: string[];
 }
 
 export const PET_MECHANICS = {
@@ -25,21 +26,23 @@ export const PETS: PetDefinition[] = [
     powerStars: 3,
     defenseStars: 5,
     speedStars: 1,
-    shopPrice: '60 Gems (ou 1.250 Steam)',
+    shopPrice: '1.250 Gems (Steam) / 60 (Clássico)',
     isLimited: false,
     ability: '1.100 HP, 50% redução Melee. Investida (Charge 5 hits com Slow) e cabeçada com Knockback.',
+    bestForHeroes: ['Ranger', 'Sorcerer', 'Vampire Hunter', 'Pyromancer'],
   },
   {
     id: 'red-dragon',
-    name: 'Red Dragon',
+    name: 'Flame Dragon (Red Dragon)',
     type: 'Ranged DPS',
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/77/DR-RedDragon-0.webp',
     powerStars: 2,
     defenseStars: 5,
     speedStars: 5,
-    shopPrice: '75 Gems',
+    shopPrice: '1.750 Gems (Steam) / 75 (Clássico)',
     isLimited: false,
     ability: 'Dispara rajadas de fogo à distância enquanto voa livremente.',
+    bestForHeroes: ['Pyromancer', 'Dragon Knight'],
   },
   {
     id: 'night-wolf',
@@ -52,6 +55,7 @@ export const PETS: PetDefinition[] = [
     shopPrice: '68 Gems',
     isLimited: false,
     ability: 'Lobo ágil que coleta automaticamente Star Items (pontos de Buster) no chão.',
+    bestForHeroes: ['Berserker', 'Battle Chef', 'Ghost Samurai', 'Sorcerer'],
   },
   {
     id: 'vorpal-bunny',
@@ -64,6 +68,7 @@ export const PETS: PetDefinition[] = [
     shopPrice: '100 Gems',
     isLimited: false,
     ability: 'Calmo até ser cercado; dano massivo de mordida crítica.',
+    bestForHeroes: ['Dragon Knight', 'Berserker', 'Battle Chef'],
   },
   {
     id: 'shadow-wolf',
@@ -76,6 +81,7 @@ export const PETS: PetDefinition[] = [
     shopPrice: 'Evento / Limitado',
     isLimited: true,
     ability: 'Variante sombria do Night Wolf.',
+    bestForHeroes: ['Ghost Samurai', 'Berserker'],
   },
   {
     id: 'dark-dragon',
@@ -87,7 +93,8 @@ export const PETS: PetDefinition[] = [
     speedStars: 4,
     shopPrice: 'Evento / Limitado',
     isLimited: true,
-    ability: 'Variante abissal rara do Red Dragon.',
+    ability: 'Variante abissal rara do Flame Dragon.',
+    bestForHeroes: ['Dragon Knight', 'Pyromancer'],
   },
   {
     id: 'venom-dragon',
@@ -99,6 +106,7 @@ export const PETS: PetDefinition[] = [
     speedStars: 4,
     shopPrice: 'Evento / Limitado',
     isLimited: true,
-    ability: 'Variante venenosa do Red Dragon.',
+    ability: 'Variante venenosa do Flame Dragon.',
+    bestForHeroes: ['Vampire Hunter', 'Pyromancer'],
   },
 ];

@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { HeartHandshake, RotateCw } from 'lucide-react';
+import { HEROES, type HeroId } from '@/data/heroes';
+import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { PETS, PET_MECHANICS } from '@/data/pets';
 import { GameAssetImage } from '@/components/GameAssetImage';
 
@@ -13,13 +15,16 @@ interface PetCompendiumProps {
   equippedPetId: string;
   onEquipPet: (id: string) => void;
   activeLevel: number;
+  activeHeroId: HeroId;
 }
 
-export function PetCompendium({ equippedPetId, onEquipPet, activeLevel }: PetCompendiumProps) {
+export function PetCompendium({ equippedPetId, onEquipPet, activeLevel, activeHeroId }: PetCompendiumProps) {
   const [weaponLevel, setWeaponLevel] = useState(activeLevel);
   const beastMasterBonus = Math.round(10 + weaponLevel * 0.9);
   const animalFuryBonus = Math.round(20 + weaponLevel * 1.8);
   const equippedPet = PETS.find((p) => p.id === equippedPetId) ?? PETS[0];
+  const activeHero = HEROES.find((h) => h.id === activeHeroId) ?? HEROES[0];
+  const recommendedPetId = HERO_META_COMBOS[activeHeroId]?.bestPetId;
 
   return (
     <section className="space-y-5">
@@ -66,6 +71,7 @@ export function PetCompendium({ equippedPetId, onEquipPet, activeLevel }: PetCom
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PETS.map((pet) => {
           const isEquipped = pet.id === equippedPetId;
+          const isBestForActive = pet.id === recommendedPetId;
           return (
           <div
             key={pet.id}
@@ -73,11 +79,18 @@ export function PetCompendium({ equippedPetId, onEquipPet, activeLevel }: PetCom
             className={`cursor-pointer rounded-2xl border bg-zinc-900/70 p-4 transition hover:-translate-y-0.5 hover:border-purple-500/60 ${
               isEquipped
                 ? 'border-purple-500 ring-1 ring-purple-500/40'
-                : pet.isLimited
-                  ? 'border-amber-500/40'
-                  : 'border-zinc-800'
+                : isBestForActive
+                  ? 'border-emerald-500/60 ring-1 ring-emerald-500/30'
+                  : pet.isLimited
+                    ? 'border-amber-500/40'
+                    : 'border-zinc-800'
             }`}
           >
+            {isBestForActive && (
+              <div className="mb-2 inline-block rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                ★ Melhor Pet para {activeHero.name}
+              </div>
+            )}
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
                 <GameAssetImage
@@ -112,6 +125,21 @@ export function PetCompendium({ equippedPetId, onEquipPet, activeLevel }: PetCom
             </div>
 
             <p className="mt-3 text-xs leading-relaxed text-zinc-300">{pet.ability}</p>
+
+            <div className="mt-2.5 flex flex-wrap gap-1">
+              {pet.bestForHeroes.map((heroName) => (
+                <span
+                  key={heroName}
+                  className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium ${
+                    heroName === activeHero.name
+                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400'
+                  }`}
+                >
+                  {heroName}
+                </span>
+              ))}
+            </div>
 
             <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-400">
               <span className="inline-flex items-center gap-1">
