@@ -462,30 +462,30 @@ export const HEROES: HeroDefinition[] = [
     cons: ['Quase nenhuma regeneração natural de HP', 'Depende de comida ou curandeiros para se manter viva'],
     metaBuilds: [
       {
-        name: 'Ultimate Rampage (Sobrevivência + Traps)',
+        name: 'Ultimate Rampage (Traps & Crossbow — Padrão Steam 1.0)',
         mode: 'Ultimate Rampage',
-        allocation: { 'Shooting Power': 50, 'Mana Regen': 75, 'Max Health': 75, 'Trap Power': 0 },
-        notes: 'Max Health 75/75 é obrigatório pois a Caçadora quase não tem regeneração de vida; use Cover ou Brown Stew para defesa.',
+        allocation: { 'Shooting Power': 50, 'Mana Regen': 75, 'Trap Power': 75, 'Max Health': 0 },
+        notes: 'Build oficial do rework Steam 1.0 (Wiki Miraheze): Trap Power 75/75 + Mana Regen 75/75 para spammar Garlic Bombs e Minas; use Cover ou Stamina nas armas.',
       },
       {
-        name: 'Crossbow DPS + HP',
+        name: 'Crossbow Main + Trap Side',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Shooting Power': 75, 'Mana Regen': 50, 'Trap Power': 75, 'Max Health': 0 },
+        notes: 'Foco principal em dano de Crossbows (Twin Executioners / Blitz) mantendo Trap Power no máximo (75/75) para chefes e controle.',
+      },
+      {
+        name: 'Sobrevivência Solo (HP Máximo)',
         mode: 'Campaign',
-        allocation: { 'Shooting Power': 75, 'Mana Regen': 50, 'Max Health': 75, 'Trap Power': 0 },
-        notes: 'Maximiza o dano das Crossbows regulares/pesadas mantendo Max Health no teto.',
-      },
-      {
-        name: 'Trap Specialist (Com Suporte de Cura)',
-        mode: 'Ultimate Rampage',
-        allocation: { 'Shooting Power': 0, 'Mana Regen': 75, 'Max Health': 50, 'Trap Power': 75 },
-        notes: 'Apenas em grupo fechado com Battle Chef/Ranger curando; maximiza dano de Garlic Bombs e Minas.',
+        allocation: { 'Shooting Power': 50, 'Mana Regen': 75, 'Trap Power': 0, 'Max Health': 75 },
+        notes: 'Variante defensiva solo para quem prefere +375 HP extras sem depender de healer; após Ascensão (300 pts), maximize os 4 atributos em 75/75.',
       },
     ],
     progressionGuide: {
       skillUpgradeOrder: [
-        '1º Max Health (até 75/75) — obrigatório pois a Caçadora quase não regenera HP naturalmente.',
-        '2º Mana Regen (até 75/75) — essencial para manter 1 Garlic Bomb (stun) + 1 Mina sempre ativos.',
-        '3º Shooting Power (50/75 ou 75/75) — escala o alto dano contínuo das Crossbows regulares/pesadas.',
-        '4º Trap Power (0/75 solo, ou 75/75 em grupo com healer) — +0.33% dano de armadilhas por ponto.',
+        '1º Mana Regen (até 75/75) — essencial para manter Garlic Bombs (stun) e Minas/Firebombs sempre ativos.',
+        '2º Trap Power (até 75/75) — atributo central do rework Steam 1.0 (+25% dano total de armadilhas no 75/75).',
+        '3º Shooting Power (50/75 na build Traps, ou 75/75 na build Crossbow Main) — escala Twin Executioners e Blitz Crossbows.',
+        '4º Max Health (0/75 nas builds ofensivas de UR, ou 75/75 na variante Solo HP; 75/75 em todos após 10 Ascensões).',
       ],
       weaponsToBuyAndRoll: [
         {
@@ -494,9 +494,9 @@ export const HEROES: HeroDefinition[] = [
           chestTip: 'Evite depender de Seeker Crossbows como arma principal — elas dão menos dano que Crossbows regulares/pesadas.',
         },
         {
-          weapon: '1 Garlic Bomb (Stun) + 1 Hunter Mine',
-          targetMods: 'Ergonomic (-60% Cooldown) + Brilliant (-60% Custo Mana)',
-          chestTip: 'Atraia chefes e hordas para a Garlic Bomb (stun) seguida da Mina.',
+          weapon: 'Nasal Buster Garlic Legendary + Everburner Mines / Firebomb',
+          targetMods: 'Ergonomic (-60% Cooldown) + Mammoth (+35% AoE) ou Brilliant (-60% Custo Mana)',
+          chestTip: 'Atraia chefes e hordas para a Garlic Bomb (stun) seguida da Mina/Firebomb.',
         },
       ],
       proTips: [
@@ -618,6 +618,12 @@ export const HEROES: HeroDefinition[] = [
         mode: 'Campaign',
         allocation: { 'Burning Damage': 50, 'Fire Burst Damage': 75, 'Mana Upgrade': 75, 'Max Health': 0 },
         notes: 'Máximo dano explosivo e contínuo; requer proteção de War Rhino ou tanque no grupo.',
+      },
+      {
+        name: 'Burning DoT Clássico (Fogo Contínuo)',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Burning Damage': 75, 'Fire Burst Damage': 0, 'Mana Upgrade': 50, 'Max Health': 75 },
+        notes: 'Foco em dano de queimadura prolongada (Burning 75/75 = +225 DoT) mantendo +150 HP de segurança.',
       },
     ],
     progressionGuide: {

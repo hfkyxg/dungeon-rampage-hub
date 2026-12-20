@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles, Maximize2, X, Coins, Play } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
@@ -43,7 +43,7 @@ export function HeroBuildCalculator({
   const hero = useMemo(() => HEROES.find((h) => h.id === selectedHeroId) ?? HEROES[0], [selectedHeroId]);
 
   const [allocation, setAllocation] = useState<Record<string, number>>(() => ({
-    ...HEROES[0].metaBuilds[0].allocation,
+    ...hero.metaBuilds[0].allocation,
   }));
   const [mode, setMode] = useState<'steam' | 'classic'>('steam');
   const [hasLegendaryDefenseMod, setHasLegendaryDefenseMod] = useState(true);
@@ -52,6 +52,12 @@ export function HeroBuildCalculator({
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState<number>(0);
   const [lightboxSkin, setLightboxSkin] = useState<{ name: string; imageUrl: string } | null>(null);
+
+  useEffect(() => {
+    setSelectedVariantIdx(0);
+    setAllocation({ ...hero.metaBuilds[0].allocation });
+    setShareStatus(null);
+  }, [hero]);
 
   const maxLevel = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
   const effectiveLevel = Math.min(level, maxLevel);
