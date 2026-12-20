@@ -20,6 +20,7 @@ export interface HeroWeaponBuildVariant {
   mode: 'Ultimate Rampage' | 'Speed Farm' | 'Support' | 'Boss DPS';
   allocationIndex: number;
   summary: string;
+  whenToUse: string;
   weaponLoadout: RecommendedWeaponSlot[];
   bestPetId: string;
   bestQuickSlots: [string, string, string];
@@ -122,6 +123,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: '2 Battle Hammers com Stun/Barrier + Boomerang para empurrar hordas.',
+        whenToUse: 'Ultimate Rampage F10–F25+, Miniboss Mayhem ou quando você precisa ser o tanque/CC do grupo.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Controle de Área',
@@ -166,6 +168,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Speed Farm',
         allocationIndex: 2,
         summary: 'Carnage Axe + Behemoth Axe + Tabarzin com Midas Touch e Brain Trust para farm rápido.',
+        whenToUse: 'Campanha (Rookie–Champion), The Grindhouse ou para farmar Ouro/XP antes da Ascensão.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Dano Bruto',
@@ -254,6 +257,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: "Artemis' Bow para perfuração máxima + Healing & Speed Scrolls.",
+        whenToUse: 'Ultimate Rampage em Duo/Trio/Squad onde aliados melee seguram a linha de frente.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • DPS Principal',
@@ -298,6 +302,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Speed Farm',
         allocationIndex: 2,
         summary: 'Onyx Bow + True Shot com máxima velocidade de movimento (+50%).',
+        whenToUse: 'Runs solo rápidas, salas com Poison Gas / Scary Speed ou Rush Build na Campanha.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Kiting Rápido',
@@ -386,6 +391,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Polaris Staff + Electromancer Staff + Healing Scroll.',
+        whenToUse: 'Andares com Iron Armor (resistência Melee) ou Thick Skin, quando o time precisa de dano mágico e CC.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Controle & AoE',
@@ -430,6 +436,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Support',
         allocationIndex: 1,
         summary: 'Lightning Grimoire para choque contínuo + 2 Scrolls para manter o time imortal.',
+        whenToUse: 'Squad Full (4 jogadores) no Andar 20–25+, especialmente com No Regen ou Health Scare.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Livro de Raio',
@@ -518,6 +525,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'The Eviscerator + Frying Pan + Cooking Pot com Brown Stew (+25% Steam 1.0).',
+        whenToUse: 'Duo/Trio/Squad em Ultimate Rampage F15–F25+, indispensável contra No Regen e Swift Attacks.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Cutelo Principal',
@@ -562,6 +570,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Boss DPS',
         allocationIndex: 2,
         summary: "Porky's Revenge + Dragon Dicer + The Eviscerator focados em dano bruto.",
+        whenToUse: 'Solo na Campanha ou Grindhouse quando você quer subir de nível rápido sem depender de time.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Burst Pesado',
@@ -650,6 +659,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Twin Executioners + Blitz Crossbows + Nasal Buster Garlic Legendary.',
+        whenToUse: 'Melhor opção Solo UR (F15–F25+) e contra chefes: Max Health 75/75 + Stun das Garlic Bombs.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • DPS Principal (Crossbow)',
@@ -694,6 +704,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Boss DPS',
         allocationIndex: 1,
         summary: 'The Needler + Bolt Storm Crossbows + Twin Executioners para máximo DPS físico.',
+        whenToUse: 'Quando já houver Battle Chef ou healer no grupo e o foco for derreter chefes rapidamente.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Burst Crítico',
@@ -782,6 +793,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Muramasa + Kusanagi + Shichiseiken com Barrier, Buster Gen e Stamina.',
+        whenToUse: 'Ultimate Rampage em grupo (com tanque/cura): maior dano físico bruto com proteção de Barrier/Stamina.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • AoE & Sobrevivência',
@@ -826,6 +838,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Speed Farm',
         allocationIndex: 1,
         summary: 'Alta mobilidade (+33% Move Speed) para farm rápido de Ouro e XP.',
+        whenToUse: 'The Grindhouse e farm solo de Coins/XP aproveitando o teleporte da Kusanagi + Midas Touch.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Teleporte & Ouro',
@@ -914,6 +927,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Drake Glove + Meteor Orb + Flame Staff com Max Health 75/75.',
+        whenToUse: 'Ultimate Rampage sem Flame Armor: sobrevive melhor com HP 75/75 enquanto agrupa hordas com Flame Vortex.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Explosão & Burn',
@@ -958,6 +972,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Boss DPS',
         allocationIndex: 1,
         summary: 'Blazing Glove + Arcane Flamediver Rune + Meteor Orb para máximo dano de fogo.',
+        whenToUse: 'Apenas com tanque/Battle Chef protegendo (HP baixo) ou em Speed Farm de Grindhouse.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Spread Shot',
@@ -1046,6 +1061,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Heavy Dragon Spear + Light Dragon Spear + Legendary Dragon Charm.',
+        whenToUse: 'Ultimate Rampage equilibrado: mobilidade com Dash Spear, Stun em chefes e buffs de Dragon Charm.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Controle & Pet DPS',
@@ -1090,6 +1106,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Support',
         allocationIndex: 1,
         summary: 'Baron Spear + Attack Charm + Legendary Dragon Charm com Max Mana 75/75.',
+        whenToUse: 'Trio/Squad Full para Boss Melt: empilha Attack Charm + Dragon Charm + Party Power-Ups.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Snare Spear',

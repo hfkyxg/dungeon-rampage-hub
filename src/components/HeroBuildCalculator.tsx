@@ -694,22 +694,29 @@ export function HeroBuildCalculator({
             </div>
 
             {combo.variants.length > 1 && (
-              <div className="flex flex-wrap gap-2">
-                {combo.variants.map((v, idx) => (
-                  <button
-                    type="button"
-                    key={v.id}
-                    onClick={() => setSelectedVariantIdx(idx)}
-                    className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                      idx === selectedVariantIdx
-                        ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                        : 'border-zinc-800 bg-zinc-950/80 text-zinc-400 hover:border-zinc-600 hover:text-white'
-                    }`}
-                  >
-                    <span className="mr-1.5 text-[10px] uppercase opacity-80">{v.mode}</span>
-                    {v.name}
-                  </button>
-                ))}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap gap-2">
+                  {combo.variants.map((v, idx) => (
+                    <button
+                      type="button"
+                      key={v.id}
+                      onClick={() => setSelectedVariantIdx(idx)}
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                        idx === selectedVariantIdx
+                          ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                          : 'border-zinc-800 bg-zinc-950/80 text-zinc-400 hover:border-zinc-600 hover:text-white'
+                      }`}
+                    >
+                      <span className="mr-1.5 text-[10px] uppercase opacity-80">{v.mode}</span>
+                      {v.name}
+                    </button>
+                  ))}
+                </div>
+                {variant?.whenToUse && (
+                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-200">
+                    <strong className="text-emerald-300">Quando utilizar esta build:</strong> {variant.whenToUse}
+                  </div>
+                )}
               </div>
             )}
 
