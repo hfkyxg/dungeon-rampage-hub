@@ -479,6 +479,7 @@ export const HEROES: HeroDefinition[] = [
     role: 'Fire DoT & Burst Caster',
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/8f/DR-PyromancerCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9b/DR-Training.webp',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/ef/Pyromancer.webp',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Magic'],
     weaponCategories: [
@@ -535,6 +536,7 @@ export const HEROES: HeroDefinition[] = [
     role: 'Spear Bruiser & Team Aura',
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/DR-DragonknightCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9b/DR-Training.webp',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b5/Fallen_Valkyrie_In-Game.webp',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: [

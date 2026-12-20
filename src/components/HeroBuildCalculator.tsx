@@ -289,12 +289,14 @@ export function HeroBuildCalculator({
               <h3 className="text-sm font-bold">Dungeon Buster: {hero.dungeonBuster.name}</h3>
             </div>
             {hero.busterGifUrl && (
-              <GameAssetImage
-                src={hero.busterGifUrl}
-                alt={`Dungeon Buster ${hero.dungeonBuster.name}`}
-                fallbackLabel={hero.dungeonBuster.name}
-                className="w-full rounded-xl border border-amber-500/20 bg-zinc-950 object-cover"
-              />
+              <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-xl border border-amber-500/20 bg-black/80 p-1">
+                <GameAssetImage
+                  src={hero.busterGifUrl}
+                  alt={`Dungeon Buster ${hero.dungeonBuster.name}`}
+                  fallbackLabel={hero.dungeonBuster.name}
+                  className="h-full w-full object-contain"
+                />
+              </div>
             )}
             <p className="text-xs leading-relaxed text-zinc-300">{hero.dungeonBuster.description}</p>
           </div>
@@ -511,13 +513,24 @@ export function HeroBuildCalculator({
             </div>
 
             <div className="grid gap-4 md:grid-cols-3 text-xs">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-1.5">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
                 <div className="font-bold text-amber-300">Armas Recomendadas (3 Slots)</div>
-                <ul className="space-y-1 text-zinc-300">
+                <div className="space-y-2">
                   {combo.weaponLoadout.map((w, idx) => (
-                    <li key={idx}>• {w}</li>
+                    <div key={idx} className="flex items-center gap-2.5 rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-1.5">
+                      <GameAssetImage
+                        src={w.imageUrl}
+                        alt={w.name}
+                        fallbackLabel={w.name}
+                        className="h-9 w-9 shrink-0 rounded-md border border-purple-500/30 bg-zinc-950 object-contain p-0.5"
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-white">{w.name}</div>
+                        <div className="truncate text-[10px] text-purple-300">{w.mods}</div>
+                      </div>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
 
               <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">

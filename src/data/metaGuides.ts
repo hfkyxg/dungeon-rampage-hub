@@ -1,7 +1,13 @@
 import type { HeroId } from './heroes';
 
+export interface RecommendedWeaponSlot {
+  name: string;
+  mods: string;
+  imageUrl: string;
+}
+
 export interface HeroMetaCombo {
-  weaponLoadout: string[];
+  weaponLoadout: RecommendedWeaponSlot[];
   bestPetId: string;
   petReason: string;
   bestQuickSlots: [string, string, string];
@@ -23,9 +29,21 @@ export interface TeamComposition {
 export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   berserker: {
     weaponLoadout: [
-      'Battle Hammer (Devastating Stun + Swift + Buster Gen)',
-      'Battle Hammer Secundário (Unyielding + Dire + Barrier)',
-      'Boomerang / Heavy Throwing (Blastback para controle de horda)',
+      {
+        name: 'Battle Hammer (Slot 1)',
+        mods: 'Devastating (Stun) + Swift + Buster Gen',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_hammer01_lvlLgnd01.png',
+      },
+      {
+        name: 'Battle Hammer Secundário (Slot 2)',
+        mods: 'Unyielding + Dire + Barrier',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3c/Wpn_hammer02_lvlLgnd01.png',
+      },
+      {
+        name: 'Heavy Throwing / Boomerang (Slot 3)',
+        mods: 'Blastback (Controle de Horda) + Stamina',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/36/Wpn_throwingHeavy_boulder_lvlLgnd01.png',
+      },
     ],
     bestPetId: 'war-rhino',
     petReason: '1.100 HP e 50% redução Melee — segura a linha de frente junto com o Berserk.',
@@ -35,9 +53,21 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   },
   ranger: {
     weaponLoadout: [
-      "Artemis' Bow (Uber-Piercing + Multi + Dire)",
-      'Healing Scroll (Ergonomic 60% Cooldown + Brilliant)',
-      'Speed Scroll (Ergonomic + Aptitude)',
+      {
+        name: "Artemis' Bow (Long Bow)",
+        mods: 'Uber-Piercing + Multi + Dire',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/47/Wpn_bow01_lvlLgnd01.png',
+      },
+      {
+        name: 'Legendary Healing Scroll',
+        mods: 'Ergonomic (60% Cooldown) + Brilliant',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
+      },
+      {
+        name: 'Legendary Speed Scroll',
+        mods: 'Ergonomic + Aptitude',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
+      },
     ],
     bestPetId: 'night-wolf',
     petReason: 'Coleta Star Items (Buster) automaticamente enquanto você mantém distância.',
@@ -47,9 +77,21 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   },
   sorcerer: {
     weaponLoadout: [
-      'Polaris Staff / Nova Staff (Uber-Chaining + Blasting + Buster Gen)',
-      'Electromancer Staff (Ergonomic + Brilliant)',
-      'Healing Scroll (Clockwork + Magic Power escalam a cura)',
+      {
+        name: 'Polaris Staff (Nova Staff)',
+        mods: 'Uber-Chaining + Blasting + Buster Gen',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/06/Wpn_boltStaff03_lvlLgnd01.png',
+      },
+      {
+        name: 'Electromancer Staff (Blast Staff)',
+        mods: 'Ergonomic + Brilliant + Comprehend',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c1/Wpn_boltStaff01_lvlLgnd01.png',
+      },
+      {
+        name: 'Legendary Healing Scroll',
+        mods: 'Clockwork + Magic Power escalam a cura',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
+      },
     ],
     bestPetId: 'night-wolf',
     petReason: 'Coleta estrelas de Buster para manter Volt Shield ativo quase 100% do tempo.',
@@ -59,33 +101,69 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   },
   battle_chef: {
     weaponLoadout: [
-      "Porky's Revenge / Eviscerator (Epicure + Unyielding + Midas Touch)",
-      'Cooking Pot — Brown Stew (+25% Defesa Steam 1.0 para o time)',
-      'Cooking Pot — Red/Green Stew (Berserk ou Speed Up)',
+      {
+        name: "Porky's Revenge / Eviscerator",
+        mods: 'Epicure + Unyielding + Midas Touch',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/Wpn_cleaver02_lvlLgnd01.png',
+      },
+      {
+        name: 'Frying Pan (Vintage / Lendária)',
+        mods: 'Devastating (Stun) + Barrier',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png',
+      },
+      {
+        name: 'Cooking Pot — Brown & Red Stew',
+        mods: '+25% Defesa (Steam 1.0) & Berserk em área',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/eb/Party_defense.webp',
+      },
     ],
     bestPetId: 'war-rhino',
     petReason: 'Tanque adicional enquanto você cozinha ensopados para o esquadrão.',
     bestQuickSlots: ['health-bomb', 'party-power-ups', 'brown-stew'],
-    powerUpReason: 'Brown Stew + Party Power-Ups levam o time inteiro ao Defense Cap (75% Steam).',
+    powerUpReason: 'Brown Stew (+25% Steam 1.0) + Party Power-Ups levam o time ao Defense Cap (75%).',
     rotationTip: 'Mantenha Brown Stew ativo em andares com Swift Attacks e use Meateors para curar em No Regen.',
   },
   vampire_hunter: {
     weaponLoadout: [
-      'Apex Crossbows / Seeker (Multi + Uber-Piercing + Cover)',
-      'The Needler (Swift + Dire + Buster Gen)',
-      'Hunter Traps / Garlic Mines (Ergonomic)',
+      {
+        name: 'Apex Crossbows (Seeker)',
+        mods: 'Multi + Uber-Piercing + Cover',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fd/Wpn_crossbow02_lvlLgnd01.png',
+      },
+      {
+        name: 'Blitz Crossbows (Repeating)',
+        mods: 'Swift + Dire + Buster Gen',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/99/Blitz-Crossbows.webp',
+      },
+      {
+        name: 'Twin Executioners / Hunter Traps',
+        mods: 'Trap Power (+25% Steam 1.0) + Ergonomic',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/Wpn_crossbow03_lvlLgnd01.png',
+      },
     ],
     bestPetId: 'red-dragon',
-    petReason: 'DPS aéreo constante enquanto você faz kiting com Crossbows.',
+    petReason: 'DPS aéreo constante enquanto você faz kiting com Crossbows e planta Traps.',
     bestQuickSlots: ['health-bomb', 'attack-speed-up', 'move-speed-up'],
     powerUpReason: 'Move Speed-Up (+50%) facilita desviar de Poison Gas e Dangerous Deaths.',
     rotationTip: 'Plante Garlic Nukes em anel ao redor do time quando hordas ou mini-chefes fecharem o cerco.',
   },
   ghost_samurai: {
     weaponLoadout: [
-      'Muramasa / AoE Katana (Swift + Dire + Buster Gen)',
-      'Kusanagi / Teleport Katana (Unyielding + Stamina)',
-      'Light Throwing (Puller/Grabber para agrupar)',
+      {
+        name: 'Muramasa (AoE Katana)',
+        mods: 'Swift + Dire + Buster Gen',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
+      },
+      {
+        name: 'Kusanagi (Teleport Katana)',
+        mods: 'Unyielding + Stamina + Midas Touch',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+      },
+      {
+        name: 'Light Throwing (Puller)',
+        mods: 'Snarer/Trapper para agrupar inimigos',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/82/Wpn_throwingLight01_lvlLgnd01.png',
+      },
     ],
     bestPetId: 'vorpal-bunny',
     petReason: 'Explosão de dano crítico quando cercado junto com seus 3 clones.',
@@ -95,9 +173,21 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   },
   pyromancer: {
     weaponLoadout: [
-      'Drake Glove / Giant Fire Blob (Blazing 15% + Mammoth AoE + Comprehend)',
-      'Meteor Orb (Ergonomic + Brilliant)',
-      'Flame Staff (Burning + Buster Gen)',
+      {
+        name: 'Drake Glove (Giant Fire Blob)',
+        mods: 'Blazing (15% Burn) + Mammoth AoE + Comprehend',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png',
+      },
+      {
+        name: 'Meteor Orb (Fire Orb)',
+        mods: 'Ergonomic (60% Cooldown) + Brilliant',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/Wpn_orbs01_lvlLgnd01.png',
+      },
+      {
+        name: 'Legendary Flame Staff',
+        mods: 'Unyielding + Buster Gen',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png',
+      },
     ],
     bestPetId: 'red-dragon',
     petReason: 'Sinergia temática e dano à distância contínuo em segurança.',
@@ -107,9 +197,21 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   },
   dragon_knight: {
     weaponLoadout: [
-      'Heavy Spear / Poleaxe (Unyielding + Devastating Stun + Animal Fury)',
-      'Light Spear / Dash (Swift + Stamina)',
-      'Dragon Charms (Buffs de Ataque, Defesa e Velocidade em área)',
+      {
+        name: 'Heavy Dragon Spear (Poleaxe)',
+        mods: 'Unyielding + Devastating (Stun) + Animal Fury',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Wpn_dragonSpear01_lvlLgnd01.png',
+      },
+      {
+        name: 'Light Dragon Spear (Dash)',
+        mods: 'Swift + Stamina + Buster Gen',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5d/Wpn_dragonSpear02_lvlLgnd01.png',
+      },
+      {
+        name: 'Legendary Dragon Charm',
+        mods: 'Buffs de Ataque, Defesa e Velocidade em área',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
+      },
     ],
     bestPetId: 'vorpal-bunny',
     petReason: 'Animal Fury na lança escala massivamente o dano do pet e dos Dragon Hatchlings.',

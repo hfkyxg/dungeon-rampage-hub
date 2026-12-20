@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Shield } from 'lucide-react';
 
 interface GameAssetImageProps {
@@ -18,6 +18,10 @@ export function GameAssetImage({
 }: GameAssetImageProps) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (!src || failed) {
     const initials = (fallbackLabel || alt).slice(0, 2).toUpperCase();
     return (
@@ -32,6 +36,7 @@ export function GameAssetImage({
 
   return (
     <img
+      key={src}
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
