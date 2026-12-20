@@ -26,8 +26,8 @@ describe('Dungeon Rampage Real Data Integrity', () => {
     expect(CONFIRMED_WEAPONS.length).toBeGreaterThanOrEqual(20);
   });
 
-  it('contains all 7 pets and 12 consumables', () => {
-    expect(PETS).toHaveLength(7);
+  it('contains all 8 pets and 12 consumables', () => {
+    expect(PETS).toHaveLength(8);
     expect(CONSUMABLES).toHaveLength(12);
   });
 

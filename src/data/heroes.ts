@@ -123,6 +123,12 @@ export const HEROES: HeroDefinition[] = [
         notes: '2 Battle Hammers + Boomerang CC. Alternativa: Fury 50/75 e Ultimate Defense 75/75.',
       },
       {
+        name: 'Ultimate Rampage (Tank Defense Cap)',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Melee Power': 0, Fury: 50, 'Max Health': 75, 'Ultimate Defense': 75 },
+        notes: '49.5% redução base + Barrier (25%) = 74.5% (quase no teto de 75% sem depender de poções).',
+      },
+      {
         name: 'Campanha / Speed Farm',
         mode: 'Campaign',
         allocation: { 'Melee Power': 50, Fury: 75, 'Max Health': 75, 'Ultimate Defense': 0 },
@@ -201,6 +207,18 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Shooting Power': 75, 'Shooting Speed': 75, 'Movement Speed': 0, 'Max Mana': 50 },
         notes: 'Variante: Movement Speed 25/75 e Max Mana 25/75.',
       },
+      {
+        name: 'Support (2 Scrolls)',
+        mode: 'Support',
+        allocation: { 'Shooting Power': 75, 'Shooting Speed': 50, 'Movement Speed': 25, 'Max Mana': 50 },
+        notes: 'Equilibra cadência, mobilidade e mana para manter Healing & Speed Scrolls ativos.',
+      },
+      {
+        name: 'Short Bow Speed',
+        mode: 'Campaign',
+        allocation: { 'Shooting Power': 75, 'Shooting Speed': 0, 'Movement Speed': 75, 'Max Mana': 50 },
+        notes: 'Máxima velocidade de movimento (+50%) para kiting com Short Bow (Onyx Bow).',
+      },
     ],
     progressionGuide: {
       skillUpgradeOrder: [
@@ -223,6 +241,7 @@ export const HEROES: HeroDefinition[] = [
       ],
       proTips: [
         'Mire cada uma das 3 ondas do Arrowstorm separadamente para cobrir toda a sala.',
+        'Na Steam 1.0, o Ranger possui HP base reduzido (120 HP + 3/nível, igual ao Sorcerer): use War Rhino para segurar o aggro.',
         'Mantenha distância de inimigos com Dangerous Deaths.',
       ],
     },
@@ -332,6 +351,12 @@ export const HEROES: HeroDefinition[] = [
         notes: 'Variante Support: Cooking 50 / Mana Regen 75. Cooking 59–75 desbloqueia Peru (100% HP).',
       },
       {
+        name: 'Full Support (2 Pots)',
+        mode: 'Support',
+        allocation: { 'Melee Power': 0, Cooking: 50, 'Max Health': 75, 'Mana Regen': 75 },
+        notes: 'Máxima regeneração de mana para manter Brown Stew e Red/Green Stew ativos continuamente.',
+      },
+      {
         name: 'Melee Cleaver',
         mode: 'Campaign',
         allocation: { 'Melee Power': 75, Cooking: 0, 'Max Health': 75, 'Mana Regen': 50 },
@@ -352,8 +377,9 @@ export const HEROES: HeroDefinition[] = [
         },
       ],
       proTips: [
+        'Cooking entre 59 e 75 desbloqueia o Peru (cura 100% do HP) e estende a duração dos ensopados até 26.75s.',
         'Use Meateors para curar todo o grupo em andares com Kill Switch No Regen.',
-        'Red Stew concede Berserk e Green Stew concede Speed Up ao esquadrão.',
+        'Red Stew concede Berserk, Green Stew concede Speed Up e Brown Stew concede +25% Defesa (Steam 1.0).',
       ],
     },
     skins: ['Tetsujin Chef', 'Biker Chef', 'Sushi Chef (DLC 1.0)'],
@@ -393,7 +419,13 @@ export const HEROES: HeroDefinition[] = [
         name: 'Ultimate Rampage (Steam 1.0)',
         mode: 'Ultimate Rampage',
         allocation: { 'Shooting Power': 50, 'Mana Regen': 75, 'Trap Power': 75, 'Max Health': 0 },
-        notes: 'Variante Crossbow: Shooting Power 75 / Mana Regen 50 / Trap Power 75 / Max Health 0.',
+        notes: 'Foco máximo em Garlic Nukes e Hunter Traps (+25% dano de armadilhas no 75/75).',
+      },
+      {
+        name: 'Crossbow DPS (Steam 1.0)',
+        mode: 'Campaign',
+        allocation: { 'Shooting Power': 75, 'Mana Regen': 50, 'Trap Power': 75, 'Max Health': 0 },
+        notes: 'Maximiza o dano das Crossbows mantendo Trap Power no teto.',
       },
     ],
     progressionGuide: {
@@ -446,6 +478,12 @@ export const HEROES: HeroDefinition[] = [
         name: 'Ultimate Rampage',
         mode: 'Ultimate Rampage',
         allocation: { 'Melee Power': 50, 'Spirit Energy': 75, 'Max Health': 75, 'Movement Speed': 0 },
+      },
+      {
+        name: 'Quick Speed Build',
+        mode: 'Campaign',
+        allocation: { 'Melee Power': 0, 'Spirit Energy': 75, 'Movement Speed': 50, 'Max Health': 75 },
+        notes: 'Alta velocidade de movimento (+33%) para Speed Farm com Kusanagi e Muramasa.',
       },
     ],
     progressionGuide: {
@@ -504,7 +542,13 @@ export const HEROES: HeroDefinition[] = [
         name: 'Ultimate Rampage (Steam 1.0)',
         mode: 'Ultimate Rampage',
         allocation: { 'Burning Damage': 0, 'Fire Burst Damage': 50, 'Mana Upgrade': 75, 'Max Health': 75 },
-        notes: 'Variante Full DPS: Burning 50 / Fire Burst 75 / Mana Upgrade 75 / Max Health 0.',
+        notes: 'Sobrevivência e mana alta para spammar Drake Glove e Meteor Orb.',
+      },
+      {
+        name: 'Full DPS Burn + Burst',
+        mode: 'Campaign',
+        allocation: { 'Burning Damage': 50, 'Fire Burst Damage': 75, 'Mana Upgrade': 75, 'Max Health': 0 },
+        notes: 'Máximo dano explosivo e contínuo; requer proteção de War Rhino ou tanque no grupo.',
       },
     ],
     progressionGuide: {
@@ -522,6 +566,7 @@ export const HEROES: HeroDefinition[] = [
         },
       ],
       proTips: [
+        'Passiva exclusiva: Pyromancer é imune a armadilhas de fogo no chão.',
         'Flame Vortex puxa inimigos para o centro — combine com Battle Hammers ou Arrowstorm do time.',
       ],
     },
@@ -561,7 +606,18 @@ export const HEROES: HeroDefinition[] = [
         name: 'Ultimate Rampage (Steam 1.0)',
         mode: 'Ultimate Rampage',
         allocation: { 'Melee Power': 0, 'Super Speed': 75, 'Max Health': 75, 'Max Mana': 50 },
-        notes: 'Variante Range Casting: Melee 0 / Super Speed 75 / Max Health 50 / Max Mana 75.',
+        notes: 'Foco em velocidade, vida e buffs de Dragon Charms para o time.',
+      },
+      {
+        name: 'Range Casting / Charms',
+        mode: 'Support',
+        allocation: { 'Melee Power': 0, 'Super Speed': 75, 'Max Health': 50, 'Max Mana': 75 },
+        notes: 'Maximiza Mana para spammar Throwing Spears e Dragon Charms (inclui Horn Charm 1.0).',
+      },
+      {
+        name: 'Campanha Melee Burst',
+        mode: 'Campaign',
+        allocation: { 'Melee Power': 75, 'Super Speed': 75, 'Max Health': 50, 'Max Mana': 0 },
       },
     ],
     progressionGuide: {
