@@ -310,7 +310,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_bow03_lvlLgnd01.png',
             whyUse: 'Disparos rápidos em movimento para cruzar salas sem parar.',
             modBadges: [
-              { label: '5★ Multi (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
+              { label: '5★ Plethora (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
               { label: '5★ Swift (+40% Vel)', iconUrl: MOD_ICONS.attackSpeed },
               { label: 'Midas Touch (+25% Ouro)', isLegendary: true, iconUrl: MOD_ICONS.midas },
             ],
@@ -524,7 +524,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Suporte & Stews (Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'The Eviscerator + Frying Pan + Cooking Pot com Brown Stew (+25% Steam 1.0).',
+        summary: 'The Eviscerator + Battle Pan + Power-Up Bistro Pot com Brown Stew (+25% Steam 1.0).',
         whenToUse: 'Duo/Trio/Squad em Ultimate Rampage F15–F25+, indispensável contra No Regen e Swift Attacks.',
         weaponLoadout: [
           {
@@ -1025,7 +1025,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png',
             whyUse: 'Múltiplos projéteis de fogo que derretem chefes de perto.',
             modBadges: [
-              { label: '5★ Multi (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
+              { label: '5★ Plethora (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
               { label: '5★ Blazing (15%/5s)', iconUrl: MOD_ICONS.burning },
               { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
             ],
@@ -1105,7 +1105,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Spears + Charm (Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Heavy Dragon Spear + Light Dragon Spear + Horn of Draco Rex.',
+        summary: 'Valkyrie Glaive + Gungnir + Horn of Draco Rex.',
         whenToUse: 'Ultimate Rampage equilibrado: mobilidade com Dash Spear, Stun em chefes e buffs de Dragon Charm.',
         weaponLoadout: [
           {

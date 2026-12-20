@@ -136,6 +136,19 @@ describe('Dungeon Rampage Real Data Integrity', () => {
       HERO_META_COMBOS,
     });
     expect(serializedAllData).not.toContain('static.wikia.nocookie.net');
+    const forbiddenPlaceholders = [
+      'Legendary Battle Hammer',
+      'Battle Hammer Secundário',
+      'Heavy Throwing / Boomerang',
+      'Legendary Frying Pan',
+      'Legendary Flame Staff',
+      'Heavy Dragon Spear',
+      'Light Dragon Spear',
+      'Legendary Dragon Charm',
+    ];
+    for (const placeholder of forbiddenPlaceholders) {
+      expect(serializedAllData).not.toContain(placeholder);
+    }
   });
 
   it('contains all 30 kill switches and computes Ultimate Rampage floor rewards accurately', () => {
