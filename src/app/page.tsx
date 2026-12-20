@@ -170,6 +170,10 @@ export default function Home() {
                 onLevelChange={setHeroLevel}
                 isAscended={isAscended}
                 onAscendedChange={setIsAscended}
+                onApplyFullCombo={(petId, slots) => {
+                  setEquippedPetId(petId);
+                  setQuickSlots(slots);
+                }}
               />
             )}
             {activeTab === 'weapons' && (

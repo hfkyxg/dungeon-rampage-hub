@@ -1,8 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb } from 'lucide-react';
+import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
+import { HERO_META_COMBOS } from '@/data/metaGuides';
+import { PETS } from '@/data/pets';
+import { CONSUMABLES } from '@/data/consumables';
 import {
   HEROES,
   PROGRESSION_RULES,
@@ -20,6 +23,7 @@ interface HeroBuildCalculatorProps {
   onLevelChange: (lvl: number) => void;
   isAscended: boolean;
   onAscendedChange: (ascended: boolean) => void;
+  onApplyFullCombo?: (petId: string, quickSlots: (string | null)[]) => void;
 }
 
 export function HeroBuildCalculator({
@@ -29,6 +33,7 @@ export function HeroBuildCalculator({
   onLevelChange,
   isAscended,
   onAscendedChange,
+  onApplyFullCombo,
 }: HeroBuildCalculatorProps) {
   const hero = useMemo(() => HEROES.find((h) => h.id === selectedHeroId) ?? HEROES[0], [selectedHeroId]);
 
@@ -412,6 +417,80 @@ export function HeroBuildCalculator({
           </ul>
         </div>
       </div>
+
+      {/* Combo Meta Completo: Armas + Pet + Power-Ups */}
+      {(() => {
+        const combo = HERO_META_COMBOS[hero.id];
+        const bestPet = PETS.find((p) => p.id === combo.bestPetId) ?? PETS[0];
+        const bestItems = combo.bestQuickSlots.map((id) => CONSUMABLES.find((c) => c.id === id)).filter(Boolean);
+        return (
+          <div className="rpg-card rounded-2xl p-5 space-y-4 border-purple-500/35">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-purple-400" />
+                <div>
+                  <h3 className="text-sm font-bold text-white">Combo Meta Completo — {hero.name}</h3>
+                  <p className="text-[11px] text-zinc-400">{combo.rotationTip}</p>
+                </div>
+              </div>
+              {onApplyFullCombo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onLevelChange(100);
+                    setAllocation({ ...hero.metaBuilds[0].allocation });
+                    onApplyFullCombo(combo.bestPetId, [...combo.bestQuickSlots]);
+                    eventBus.emit('BUILD_SAVED', { heroName: hero.name, buildName: 'Combo Meta Completo' });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-purple-500"
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> Equipar Combo Completo no Loadout
+                </button>
+              )}
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3 text-xs">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-1.5">
+                <div className="font-bold text-amber-300">Armas Recomendadas (3 Slots)</div>
+                <ul className="space-y-1 text-zinc-300">
+                  {combo.weaponLoadout.map((w, idx) => (
+                    <li key={idx}>• {w}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
+                <div className="font-bold text-purple-300">Melhor Pet: {bestPet.name}</div>
+                <div className="flex items-center gap-2.5">
+                  <GameAssetImage
+                    src={bestPet.imageUrl}
+                    alt={bestPet.name}
+                    fallbackLabel={bestPet.name}
+                    className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                  />
+                  <p className="text-[11px] text-zinc-300">{combo.petReason}</p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
+                <div className="font-bold text-emerald-300">Melhores Power-Ups (Slots 1–3)</div>
+                <div className="flex items-center gap-2">
+                  {bestItems.map((item) => (
+                    <GameAssetImage
+                      key={item!.id}
+                      src={item!.imageUrl}
+                      alt={item!.name}
+                      fallbackLabel={item!.name}
+                      className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                    />
+                  ))}
+                </div>
+                <p className="text-[11px] text-zinc-300">{combo.powerUpReason}</p>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 }

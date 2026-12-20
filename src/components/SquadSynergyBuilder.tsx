@@ -1,8 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Crown, Skull, Users } from 'lucide-react';
+import { Crown, Skull, Users, Sparkles } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
+import { TEAM_COMPOSITIONS } from '@/data/metaGuides';
 import { HEROES, type HeroId } from '@/data/heroes';
 import {
   DUNGEON_PROGRESSION,
@@ -53,6 +54,61 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
 
   return (
     <section className="space-y-6">
+      {/* Guias de Composições de Time (Meta 4-Player) */}
+      <div className="rpg-card rounded-2xl p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-amber-400" />
+          <div>
+            <h2 className="text-base font-bold text-white">Guias de Composições de Time (Meta 4 Jogadores)</h2>
+            <p className="text-xs text-zinc-400">Clique em &quot;Aplicar Composição&quot; para carregar o time completo nos slots abaixo</p>
+          </div>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {TEAM_COMPOSITIONS.map((comp) => (
+            <div key={comp.id} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4 space-y-2.5 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-purple-300">{comp.mode}</span>
+                  <h3 className="text-sm font-bold text-white">{comp.name}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSquad([...comp.heroes]);
+                    eventBus.emit('TEAM_UPDATE', { squadSize: 4, synergyScore: 100 });
+                  }}
+                  className="shrink-0 rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-purple-500"
+                >
+                  Aplicar Composição
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                {comp.heroes.map((hid, i) => {
+                  const h = HEROES.find((x) => x.id === hid) ?? HEROES[0];
+                  return (
+                    <GameAssetImage
+                      key={`${comp.id}-${i}`}
+                      src={h.imageUrl}
+                      alt={h.name}
+                      fallbackLabel={h.name}
+                      className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                    />
+                  );
+                })}
+              </div>
+              <p className="text-zinc-300">{comp.description}</p>
+              <div className="text-[11px] text-amber-300">
+                <strong>Rotação de Busters:</strong> {comp.busterRotation}
+              </div>
+              <div className="text-[11px] text-emerald-300">
+                <strong>Power-Ups & Pets:</strong> {comp.recommendedPowerUps} • {comp.recommendedPets}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
