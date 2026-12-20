@@ -233,13 +233,13 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   vampire_hunter: {
     weaponLoadout: [
       {
-        slotLabel: 'Slot 1 • Kiting Seguro',
-        name: 'Apex Crossbows (Seeker)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fd/Wpn_crossbow02_lvlLgnd01.png',
-        whyUse: 'Virotes teleguiados permitem desviar de Poison Gas e bombas sem perder DPS.',
+        slotLabel: 'Slot 1 • DPS Principal (Crossbow)',
+        name: 'Twin Executioners (Heavy Crossbows)',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/Wpn_crossbow03_lvlLgnd01.png',
+        whyUse: 'Dano físico à distância muito superior às Seeker Crossbows — derrete hordas e chefes de longe.',
         modBadges: [
-          { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
           { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+          { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
           { label: 'Cover (-25% Ranged)', isLegendary: true, iconUrl: MOD_ICONS.cover },
         ],
       },
@@ -247,7 +247,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         slotLabel: 'Slot 2 • Cadência & Buster',
         name: 'Blitz Crossbows (Repeating)',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/99/Blitz-Crossbows.webp',
-        whyUse: 'Alta cadência para gerar pontos de Buster rapidamente e spammar Garlic Nukes.',
+        whyUse: 'Disparo contínuo veloz para recarregar Garlic Nukes rapidamente.',
         modBadges: [
           { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
           { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
@@ -255,13 +255,13 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         ],
       },
       {
-        slotLabel: 'Slot 3 • Armadilhas (Rework 1.0)',
-        name: 'Twin Executioners / Traps',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/Wpn_crossbow03_lvlLgnd01.png',
-        whyUse: 'Aproveita Trap Power 75/75 (+25% dano) e burst crítico pesado contra chefes.',
+        slotLabel: 'Slot 3 • Controle (Garlic Bomb + Mina)',
+        name: 'Hunter Traps (Garlic Bomb / Mine)',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_crossbow01_lvlLgnd01.png',
+        whyUse: 'Atordoa chefes no contato com Garlic Bomb e atrai inimigos para Minas de alto dano.',
         modBadges: [
-          { label: '5★ Monstrous (400% Crit)', iconUrl: MOD_ICONS.critDamage },
           { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+          { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
           { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
         ],
       },
@@ -275,34 +275,34 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   ghost_samurai: {
     weaponLoadout: [
       {
-        slotLabel: 'Slot 1 • Limpeza AoE',
+        slotLabel: 'Slot 1 • AoE & Sobrevivência',
         name: 'Muramasa (AoE Katana)',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
-        whyUse: 'Cortes amplos que destroem hordas rapidamente e ignoram Thick Skin.',
+        whyUse: 'Cortes em área com Stun para travar hordas e Barrier (-25% Melee) para compensar a defesa baixa do Samurai.',
         modBadges: [
+          { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+          { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+          { label: 'Barrier (-25% Melee)', isLegendary: true, iconUrl: MOD_ICONS.barrier },
+        ],
+      },
+      {
+        slotLabel: 'Slot 2 • Teleporte & Iron Legion',
+        name: 'Kusanagi (Teleport Katana)',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+        whyUse: 'Teleporte + Shadow Strike (após 5 cortes) com Buster Gen para manter os 3 clones (488–635 dano/hit) sempre ativos.',
+        modBadges: [
+          { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
           { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
-          { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
           { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
         ],
       },
       {
-        slotLabel: 'Slot 2 • Mobilidade & Burst',
-        name: 'Kusanagi (Teleport Katana)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
-        whyUse: 'Teleporte instantâneo para cruzar salas em Speed Farm e escapar de cercos.',
+        slotLabel: 'Slot 3 • Controle de Chão & HP',
+        name: 'Shichiseiken (Ground Strike Katana)',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/97/Wpn_katana02_lvlLgnd01.png',
+        whyUse: 'Impacto em área no chão com Mammoth AoE e Stamina (+HP) para aguentar chefes no Ultimate Rampage.',
         modBadges: [
-          { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
-          { label: '5★ Monstrous (400% Crit)', iconUrl: MOD_ICONS.critDamage },
-          { label: 'Midas Touch (+25% Ouro)', isLegendary: true, iconUrl: MOD_ICONS.midas },
-        ],
-      },
-      {
-        slotLabel: 'Slot 3 • Agrupamento',
-        name: 'Light Throwing (Puller)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/82/Wpn_throwingLight01_lvlLgnd01.png',
-        whyUse: 'Puxa inimigos distantes para o alcance da Muramasa e dos 3 clones.',
-        modBadges: [
-          { label: '5★ Trapper (Pull 300")', iconUrl: MOD_ICONS.pull },
+          { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
           { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
           { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
         ],

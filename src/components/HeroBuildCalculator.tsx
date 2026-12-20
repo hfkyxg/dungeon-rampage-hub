@@ -371,16 +371,48 @@ export function HeroBuildCalculator({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Árvore de Treinamento — {hero.name} (In-Game)
-            </h3>
-            <GameAssetImage
-              src={hero.trainingTreeImageUrl}
-              alt={`Árvore de Treinamento de ${hero.name}`}
-              fallbackLabel={hero.name}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 object-contain"
-            />
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-purple-300">
+                Árvore de Skills — {hero.name}
+              </h3>
+              <span className="text-[10px] text-zinc-400">{usedPoints} / {availablePoints} pts</span>
+            </div>
+            <div className="space-y-2">
+              {hero.trainableStats.map((stat, idx) => {
+                const val = allocation[stat.statName] ?? 0;
+                const pct = Math.round((val / 75) * 100);
+                return (
+                  <div key={stat.statName} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-white">
+                        {idx + 1}. {stat.statName}
+                      </span>
+                      <span className="font-bold text-purple-300">{val}/75</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-purple-500 to-amber-400 transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <details className="pt-1">
+              <summary className="cursor-pointer text-[11px] font-semibold text-zinc-400 hover:text-zinc-200">
+                Ver print original da Wiki ({hero.name})
+              </summary>
+              <div className="mt-2">
+                <GameAssetImage
+                  src={hero.trainingTreeImageUrl}
+                  alt={`Árvore de Treinamento de ${hero.name}`}
+                  fallbackLabel={hero.name}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 object-contain"
+                />
+              </div>
+            </details>
           </div>
         </div>
       </div>
