@@ -259,7 +259,7 @@ export function HeroBuildCalculator({
               const active = idx === selectedVariantIdx;
               const targetMeta = hero.metaBuilds[v.allocationIndex] ?? hero.metaBuilds[0];
               const statLine = hero.trainableStats
-                .map((st) => `${st.statName.split(' ')[0]}: ${targetMeta.allocation[st.statName] ?? 0}`)
+                .map((st) => `${st.statName}: ${targetMeta.allocation[st.statName] ?? 0}`)
                 .join(' • ');
               return (
                 <button

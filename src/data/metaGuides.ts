@@ -129,7 +129,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Zone Control (2 Martelos + Boomerang)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Melee 0 / Fury 75 / Max Health 75 / Ultimate Defense 50 — Build oficial da Wiki para Ultimate Rampage.',
+        summary: 'Melee Power 0 / Fury 75 / Max Health 75 / Ultimate Defense 50 — Build oficial da Wiki para Ultimate Rampage.',
         whenToUse: 'Ultimate Rampage F10–F25+: controla salas inteiras e protege aliados ranged (Melee Power 0 pois Battle Hammer e War Mallet não escalam com Melee Power).',
         weaponLoadout: [
           {
@@ -177,7 +177,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Tank Defense Cap (74.5% Redução)',
         mode: 'Ultimate Rampage',
         allocationIndex: 1,
-        summary: 'Melee 0 / Fury 50 / Max Health 75 / Ultimate Defense 75 — Tanque máximo para F20–F25+.',
+        summary: 'Melee Power 0 / Fury 50 / Max Health 75 / Ultimate Defense 75 — Tanque máximo para F20–F25+.',
         whenToUse: 'Andares altos com Swift Attacks, Dangerous Deaths ou Miniboss Mayhem: 49.5% Ultimate Defense + 25% Barrier = 74.5% fixo.',
         weaponLoadout: [
           {
@@ -225,7 +225,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Campanha & Speed Farm (Machados)',
         mode: 'Speed Farm',
         allocationIndex: 2,
-        summary: "Melee 50 / Fury 75 / Max Health 75 / Ult Def 0 — Tabarzin + Olaf's Justice + War Scythe.",
+        summary: "Melee Power 50 / Fury 75 / Max Health 75 / Ultimate Defense 0 — Tabarzin + Olaf's Justice + War Scythe.",
         whenToUse: 'Campanha (Rookie → Champion) e The Grindhouse para limpar salas rápido e farmar Ouro/XP.',
         weaponLoadout: [
           {
@@ -321,7 +321,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Default DPS & Cura (Ultimate Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: "Shooting Power 75 / Shooting Speed 75 / Move Speed 0 / Max Mana 50 — Artemis' Bow + True Shot + Heal Scroll.",
+        summary: "Shooting Power 75 / Shooting Speed 75 / Movement Speed 0 / Max Mana 50 — Artemis' Bow + True Shot + Heal Scroll.",
         whenToUse: 'Build padrão recomendada pela Wiki para Ultimate Rampage solo ou em grupo.',
         weaponLoadout: [
           {
@@ -369,7 +369,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Support (2 Scrolls)',
         mode: 'Support',
         allocationIndex: 1,
-        summary: "Shooting Power 75 / Shooting Speed 50 / Move Speed 25 / Max Mana 50 — Artemis' Bow + Heal & Speed Scrolls.",
+        summary: "Shooting Power 75 / Shooting Speed 50 / Movement Speed 25 / Max Mana 50 — Artemis' Bow + Heal & Speed Scrolls.",
         whenToUse: 'Trio/Squad Full: os 25 pts em Movement Speed permitem alcançar aliados rapidamente para curar e dar Speed Boost (40s).',
         weaponLoadout: [
           {
@@ -417,14 +417,14 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Short Bow Burst & Escape',
         mode: 'Speed Farm',
         allocationIndex: 2,
-        summary: 'Shooting Power 75 / Shooting Speed 0 / Move Speed 75 / Max Mana 50 — Onyx Bow + Claidheamh Mor + Speed Scroll.',
+        summary: 'Shooting Power 75 / Shooting Speed 0 / Movement Speed 75 / Max Mana 50 — Onyx Bow + Claidheamh Mor + Speed Scroll.',
         whenToUse: 'Build oficial de Short Bow da Wiki: Short Bow já tem velocidade base máxima (0 Shooting Speed), usando Long Sword para saltar para trás!',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 (Z) • Short Bow',
             name: 'Onyx Bow',
             subType: 'Short Bow',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/1e/Wpn_bow01_lvl50.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/47/Wpn_bow01_lvlLgnd01.png',
             whyUse: 'Dispara leque largo com +5 flechas extras (Plethora) para derreter alvos grandes de perto.',
             modBadges: [
               { label: '5★ Plethora (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
@@ -657,7 +657,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Default Sustain & Stews (Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Melee 0 / Cooking 75 / Max Health 75 / Mana Regen 50 — The Eviscerator + Hot Rod Fryer + Power-Up Pot.',
+        summary: 'Melee Power 0 / Cooking 75 / Max Health 75 / Mana Regen 50 — The Eviscerator + Hot Rod Fryer + Power-Up Pot.',
         whenToUse: 'Build padrão oficial de Ultimate Rampage: máxima qualidade/quantidade de comida e buffs de ensopado.',
         weaponLoadout: [
           {
@@ -705,7 +705,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Full Support (2 Panelas + Heavy Pan)',
         mode: 'Support',
         allocationIndex: 1,
-        summary: 'Melee 0 / Cooking 50 / Max Health 75 / Mana Regen 75 — Food Pot + Buff Pot + Hot Rod Fryer.',
+        summary: 'Melee Power 0 / Cooking 50 / Max Health 75 / Mana Regen 75 — Food Pot + Buff Pot + Hot Rod Fryer.',
         whenToUse: 'Squad Full F20–F25+ com Health Scare e No Regen: garante comida e ensopados mesmo sem bater de perto.',
         weaponLoadout: [
           {
@@ -753,7 +753,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Melee Cleaver & Ranged Knives',
         mode: 'Boss DPS',
         allocationIndex: 2,
-        summary: 'Melee 75 / Cooking 0 / Max Health 75 / Mana Regen 50 — Dragon Dicer + Frying Pan Legendary + Iron Rain.',
+        summary: 'Melee Power 75 / Cooking 0 / Max Health 75 / Mana Regen 50 — Dragon Dicer + Frying Pan Legendary + Iron Rain.',
         whenToUse: 'Solo na Campanha ou Grindhouse: combina dano Melee 75/75 com facas de arremesso perfurantes (Melee + Ranged).',
         weaponLoadout: [
           {
@@ -849,7 +849,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Default Traps & Crossbow (Padrão Steam 1.0)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Shooting 50 / Mana Regen 75 / Trap Power 75 / Max Health 0 — 1 Crossbow + 1 Garlic + 1 Mine.',
+        summary: 'Shooting Power 50 / Mana Regen 75 / Trap Power 75 / Max Health 0 — 1 Crossbow + 1 Garlic + 1 Mine.',
         whenToUse: 'Build oficial nº 1 da Wiki para Ultimate Rampage: melhor heroína do modo infinito dominando corredores.',
         weaponLoadout: [
           {
@@ -897,7 +897,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Crossbow Main + Trap Side',
         mode: 'Boss DPS',
         allocationIndex: 1,
-        summary: 'Shooting 75 / Mana Regen 50 / Trap Power 75 / Max Health 0 — Blitz Crossbows + The Needler + Napalm Mines.',
+        summary: 'Shooting Power 75 / Mana Regen 50 / Trap Power 75 / Max Health 0 — Blitz Crossbows + The Needler + Napalm Mines.',
         whenToUse: 'Quando você quer maximizar o DPS direto dos virotes (Shooting 75/75) mantendo Minas no teto de dano (Trap Power 75/75).',
         weaponLoadout: [
           {
@@ -945,7 +945,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Sobrevivência Solo (Max Health 75)',
         mode: 'Ultimate Rampage',
         allocationIndex: 2,
-        summary: 'Shooting 50 / Mana Regen 75 / Trap Power 0 / Max Health 75 — Foco defensivo antes da Ascensão.',
+        summary: 'Shooting Power 50 / Mana Regen 75 / Trap Power 0 / Max Health 75 — Foco defensivo antes da Ascensão.',
         whenToUse: 'Jogadores solo sem curandeiro que preferem +375 HP extras usando armadilhas apenas para controle (Stun + Root).',
         weaponLoadout: [
           {
@@ -1041,7 +1041,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Default Triple Katana (Ultimate Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Melee 50 / Spirit Energy 75 / Move Speed 0 / Max Health 75 — Muramasa + Kusanagi + Shichiseiken.',
+        summary: 'Melee Power 50 / Spirit Energy 75 / Movement Speed 0 / Max Health 75 — Muramasa + Kusanagi + Shichiseiken.',
         whenToUse: 'Build padrão oficial de Ultimate Rampage: máximo DPS corpo a corpo com proteção de Max Health 75/75, Barrier e Stamina.',
         weaponLoadout: [
           {
@@ -1089,7 +1089,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Quick Build (Speed Farm & Hit-and-Run)',
         mode: 'Speed Farm',
         allocationIndex: 1,
-        summary: "Melee 0 / Spirit Energy 75 / Move Speed 50 / Max Health 75 — Kusanagi + Muramasa + Death's Stars.",
+        summary: "Melee Power 0 / Spirit Energy 75 / Movement Speed 50 / Max Health 75 — Kusanagi + Muramasa + Death's Stars.",
         whenToUse: 'Build rápida oficial da Wiki (+33.35% Move Speed + 25% Attack Speed): ideal para Speed Farm e hit-and-run seguro.',
         weaponLoadout: [
           {
@@ -1124,7 +1124,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
             whyUse: 'Finaliza inimigos explosivos à distância acumulando Veneno (Toxic 20%/8s).',
             modBadges: [
               { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
-              { label: '5★ Toxic (Veneno 20%)', iconUrl: MOD_ICONS.poison },
+              { label: '5★ Toxic (Veneno 20% / 8s)', iconUrl: MOD_ICONS.poison },
               { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
             ],
           },
@@ -1185,7 +1185,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Default Burst & Controle (Ultimate Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Burning 0 / Fire Burst 50 / Mana Upgrade 75 / Max Health 75 — Drake Glove + Apophis + Ignis Impulsio.',
+        summary: 'Burning Damage 0 / Fire Burst Damage 50 / Mana Upgrade 75 / Max Health 75 — Drake Glove + Apophis + Ignis Impulsio.',
         whenToUse: 'Build padrão oficial de Ultimate Rampage: equilibra HP máximo (+150 HP), mana alta e Stun em área.',
         weaponLoadout: [
           {
@@ -1233,7 +1233,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Full DPS (Spread Glove + Staff + Dive Rune)',
         mode: 'Boss DPS',
         allocationIndex: 1,
-        summary: 'Burning 50 / Fire Burst 75 / Mana Upgrade 75 / Max Health 0 — Dragon Glove + Inferno Staff + Ignis Ictus.',
+        summary: 'Burning Damage 50 / Fire Burst Damage 75 / Mana Upgrade 75 / Max Health 0 — Dragon Glove + Inferno Staff + Ignis Ictus.',
         whenToUse: 'Com tanque/Battle Chef na frente: maior explosão mágica do jogo somando Fire Burst 75 + Burning 50.',
         weaponLoadout: [
           {
@@ -1281,7 +1281,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Burning DoT Clássico (Fogo Contínuo)',
         mode: 'Ultimate Rampage',
         allocationIndex: 2,
-        summary: 'Burning 75 / Fire Burst 0 / Mana Upgrade 50 / Max Health 75 — Drake Glove + Ignis Moirus + Apophis.',
+        summary: 'Burning Damage 75 / Fire Burst Damage 0 / Mana Upgrade 50 / Max Health 75 — Drake Glove + Ignis Moirus + Apophis.',
         whenToUse: 'Para kitar chefes e hordas grandes deixando paredes de fogo e queimadura contínua (+225 DoT).',
         weaponLoadout: [
           {
@@ -1377,7 +1377,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Semi-Ofensivo / Semi-Suporte (Padrão Wiki)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: "Melee 0 / Super Speed 75 / Max Health 75 / Max Mana 50 — Dash Spear + Snare Spear + Defense Charm.",
+        summary: "Melee Power 0 / Super Speed 75 / Max Health 75 / Max Mana 50 — Dash Spear + Snare Spear + Defense Charm.",
         whenToUse: 'Loadout mais efetivo da Wiki para Ultimate Rampage: combina investida de 5 hits, puxão com stun nativo e buff de Defesa.',
         weaponLoadout: [
           {
@@ -1425,7 +1425,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Full Support (Dash Spear + 2 Dragon Charms)',
         mode: 'Support',
         allocationIndex: 1,
-        summary: "Melee 0 / Super Speed 75 / Max Health 50 / Max Mana 75 — Dash Spear + Scale Charm + Claw Charm.",
+        summary: "Melee Power 0 / Super Speed 75 / Max Health 50 / Max Mana 75 — Dash Spear + Scale Charm + Claw Charm.",
         whenToUse: 'Estilo oficial "Fully Support" da Wiki para Trio/Squad: mantém buffs de Defesa e Ataque ativos o tempo inteiro.',
         weaponLoadout: [
           {
@@ -1473,7 +1473,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Full Ofensivo (Halberd + Strike Spear + Claw Charm)',
         mode: 'Boss DPS',
         allocationIndex: 2,
-        summary: "Melee 75 / Super Speed 75 / Max Health 50 / Max Mana 0 — Gunnar's Atgeir + Strike Spear + Claw Charm.",
+        summary: "Melee Power 75 / Super Speed 75 / Max Health 50 / Max Mana 0 — Gunnar's Atgeir + Strike Spear + Claw Charm.",
         whenToUse: 'Estilo oficial "Fully Offensive" da Wiki: cobre dano Melee e Ranged (contra Iron Armor) com buff de Ataque.',
         weaponLoadout: [
           {
