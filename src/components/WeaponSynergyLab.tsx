@@ -16,7 +16,7 @@ import {
 
 interface ForgedRoll {
   rarity: WeaponRarity;
-  standardMods: { name: string; label: string; value: string; stars: number }[];
+  standardMods: { name: string; label: string; value: string; stars: number; iconUrl?: string }[];
   legendaryMod?: { name: string; effect: string; iconUrl?: string };
 }
 
@@ -32,6 +32,7 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
   const [weaponLevel, setWeaponLevel] = useState<number>(activeLevel);
   const [rolled, setRolled] = useState<ForgedRoll | null>(null);
   const [selectedWeapon, setSelectedWeapon] = useState<WeaponItem | null>(CONFIRMED_WEAPONS[0]);
+  const [modTab, setModTab] = useState<'legendary' | 'standard'>('standard');
   const [coinsSpent, setCoinsSpent] = useState<number>(0);
   const [legendaryCount, setLegendaryCount] = useState<number>(0);
 
@@ -58,7 +59,7 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
       const mod = STANDARD_MODIFIERS[Math.floor(Math.random() * STANDARD_MODIFIERS.length)];
       const star = Math.floor(Math.random() * (maxStar - minStar + 1)) + minStar;
       const tier = mod.tiers.find((t) => t.stars === star) ?? mod.tiers[0];
-      picked.push({ name: mod.name, label: tier.label, value: tier.value, stars: tier.stars });
+      picked.push({ name: mod.name, label: tier.label, value: tier.value, stars: tier.stars, iconUrl: mod.iconUrl });
     }
 
     const legendaryMod =
@@ -142,10 +143,18 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
             {rolled.standardMods.length === 0 ? (
               <p className="mt-1 text-xs text-zinc-400">0 modificadores (Item Comum).</p>
             ) : (
-              <ul className="mt-2 space-y-1 text-xs text-zinc-200">
+              <ul className="mt-2 space-y-1.5 text-xs text-zinc-200">
                 {rolled.standardMods.map((m, idx) => (
-                  <li key={`${m.name}-${idx}`}>
-                    {'★'.repeat(m.stars)} <strong>{m.label}</strong> — {m.name} ({m.value})
+                  <li key={`${m.name}-${idx}`} className="flex items-center gap-2">
+                    <GameAssetImage
+                      src={m.iconUrl}
+                      alt={m.name}
+                      fallbackLabel={m.label}
+                      className="h-5 w-5 shrink-0 rounded bg-zinc-900 object-contain"
+                    />
+                    <span>
+                      {'★'.repeat(m.stars)} <strong>{m.label}</strong> — {m.name} ({m.value})
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -219,6 +228,11 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
                   <div className="text-[11px] text-zinc-400">
                     {HEROES.find((h) => h.id === selectedWeapon.heroId)?.name} • {selectedWeapon.category} ({selectedWeapon.subType}) • {selectedWeapon.rarity}
                   </div>
+                  {selectedWeapon.recommendedRoll && (
+                    <div className="mt-1 text-[11px] text-amber-300">
+                      <strong>Atributos Ideais:</strong> {selectedWeapon.recommendedRoll}
+                    </div>
+                  )}
                 </div>
               </div>
               <button
@@ -269,44 +283,97 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
         </div>
 
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-white">12 Modificadores Lendários</h3>
-            <span className="text-xs text-purple-300">Nível da Arma: {weaponLevel}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setModTab('standard')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  modTab === 'standard' ? 'bg-amber-500/20 text-amber-200 border border-amber-500/50' : 'bg-zinc-950 text-zinc-400 border border-zinc-800'
+                }`}
+              >
+                21 Atributos Padrão (1★–5★)
+              </button>
+              <button
+                type="button"
+                onClick={() => setModTab('legendary')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  modTab === 'legendary' ? 'bg-purple-500/20 text-purple-200 border border-purple-500/50' : 'bg-zinc-950 text-zinc-400 border border-zinc-800'
+                }`}
+              >
+                12 Mods Lendários
+              </button>
+            </div>
+            {modTab === 'legendary' && <span className="text-xs text-purple-300">Nível da Arma: {weaponLevel}</span>}
           </div>
-          <input
-            type="range"
-            min={1}
-            max={150}
-            value={weaponLevel}
-            onChange={(e) => setWeaponLevel(Number(e.target.value))}
-            className="w-full accent-purple-500"
-          />
-          <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
-            {LEGENDARY_MODIFIERS.map((mod) => (
-              <div key={mod.name} className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
-                <GameAssetImage
-                  src={mod.iconUrl}
-                  alt={mod.name}
-                  fallbackLabel={mod.name}
-                  className="h-8 w-8 shrink-0 rounded-lg border border-purple-500/30 bg-zinc-900 object-contain p-0.5"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-purple-300">{mod.name}</span>
-                    <span className="text-[11px] text-zinc-400">
-                      {mod.stacks ? 'Acumula' : 'Não acumula'}
-                    </span>
+
+          {modTab === 'legendary' ? (
+            <>
+              <input
+                type="range"
+                min={1}
+                max={150}
+                value={weaponLevel}
+                onChange={(e) => setWeaponLevel(Number(e.target.value))}
+                className="w-full accent-purple-500"
+              />
+              <div className="grid max-h-80 gap-2 overflow-y-auto pr-1">
+                {LEGENDARY_MODIFIERS.map((mod) => (
+                  <div key={mod.name} className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
+                    <GameAssetImage
+                      src={mod.iconUrl}
+                      alt={mod.name}
+                      fallbackLabel={mod.name}
+                      className="h-8 w-8 shrink-0 rounded-lg border border-purple-500/30 bg-zinc-900 object-contain p-0.5"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-purple-300">{mod.name}</span>
+                        <span className="text-[11px] text-zinc-400">
+                          {mod.stacks ? 'Acumula' : 'Não acumula'}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-zinc-300">{mod.effect}</p>
+                      {mod.scaleFormula && (
+                        <p className="mt-1 font-semibold text-amber-300">
+                          Bônus no Nível {weaponLevel}: +{mod.scaleFormula(weaponLevel)} {mod.scaleUnit}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <p className="mt-0.5 text-zinc-300">{mod.effect}</p>
-                  {mod.scaleFormula && (
-                    <p className="mt-1 font-semibold text-amber-300">
-                      Bônus no Nível {weaponLevel}: +{mod.scaleFormula(weaponLevel)} {mod.scaleUnit}
-                    </p>
-                  )}
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          ) : (
+            <div className="grid max-h-96 gap-2 overflow-y-auto pr-1">
+              {STANDARD_MODIFIERS.map((mod) => (
+                <div key={mod.id} className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
+                  <GameAssetImage
+                    src={mod.iconUrl}
+                    alt={mod.name}
+                    fallbackLabel={mod.name}
+                    className="h-8 w-8 shrink-0 rounded-lg border border-amber-500/30 bg-zinc-900 object-contain p-0.5"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-white">{mod.name}</span>
+                      <span className="rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-400">{mod.category}</span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {mod.tiers.map((t) => (
+                        <span
+                          key={t.stars}
+                          className="rounded border border-zinc-800 bg-zinc-900/90 px-1.5 py-0.5 text-[10px] text-amber-200"
+                        >
+                          {t.stars}★ {t.label} ({t.value})
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

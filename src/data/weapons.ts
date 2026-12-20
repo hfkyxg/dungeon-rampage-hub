@@ -6,6 +6,7 @@ export interface StandardModifier {
   id: number;
   name: string;
   category: string;
+  iconUrl?: string;
   tiers: { stars: 1 | 2 | 3 | 4 | 5; label: string; value: string }[];
 }
 
@@ -40,6 +41,7 @@ export interface WeaponItem {
   subType: string;
   rarity: WeaponRarity;
   imageUrl?: string;
+  recommendedRoll?: string;
   minLevel: number;
   maxLevel: 100;
   modifiers: { name: string; stars: 1 | 2 | 3 | 4 | 5; effect: string }[];
@@ -107,6 +109,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 1,
     name: 'Dano Extra',
     category: 'Ofensivo',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d1/Damage_Modifier.png',
     tiers: [
       { stars: 1, label: 'Sturdy', value: '+10%' },
       { stars: 2, label: 'Beefy', value: '+20%' },
@@ -119,6 +122,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 2,
     name: 'Chance Crítica (+100% dano)',
     category: 'Ofensivo',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/53/Crit-Chance_Modifier.png',
     tiers: [
       { stars: 1, label: 'Critical', value: '10%' },
       { stars: 2, label: 'Crucial', value: '12.5%' },
@@ -131,6 +135,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 3,
     name: 'Multiplicador Crítico (+5% chance)',
     category: 'Ofensivo',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e6/Crit-Damage_Modifier.png',
     tiers: [
       { stars: 1, label: 'Vicious', value: '200%' },
       { stars: 2, label: 'Barbaric', value: '250%' },
@@ -143,6 +148,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 4,
     name: 'Velocidade de Ataque',
     category: 'Cadência',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/dc/AttackSpeed_Modifier.png',
     tiers: [
       { stars: 1, label: 'Speedy', value: '+10%' },
       { stars: 2, label: 'Fast', value: '+20%' },
@@ -155,6 +161,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 5,
     name: 'Redução de Recarga (Cooldown)',
     category: 'Utilidade',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/ca/Cooldown-Reduction_Modifier.png',
     tiers: [
       { stars: 1, label: 'Snappy', value: '10%' },
       { stars: 2, label: 'Hasty', value: '20%' },
@@ -167,6 +174,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 6,
     name: 'Redução de Custo de Mana',
     category: 'Utilidade',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/be/Mana-Cost_Modifier.png',
     tiers: [
       { stars: 1, label: 'Clever', value: '10%' },
       { stars: 2, label: 'Studious', value: '20%' },
@@ -179,6 +187,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 7,
     name: 'Tamanho de Área (AoE)',
     category: 'Área',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/87/CollisionSize_Modifier.png',
     tiers: [
       { stars: 1, label: "Brute's", value: '+15%' },
       { stars: 2, label: "Giant's", value: '+20%' },
@@ -191,6 +200,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 8,
     name: 'Perfuração (Ranged)',
     category: 'Projétil',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/40/Piercing_Modifier.png',
     tiers: [
       { stars: 1, label: 'Piercing', value: '1 alvo' },
       { stars: 2, label: 'Double', value: '2 alvos' },
@@ -203,6 +213,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 9,
     name: 'Corrente Elétrica (Sorcerer)',
     category: 'Elemental',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a9/Chain_Modifier.png',
     tiers: [
       { stars: 1, label: 'Chaining', value: '1 salto' },
       { stars: 2, label: 'Double', value: '2 saltos' },
@@ -215,6 +226,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 10,
     name: 'Tiros Extras',
     category: 'Projétil',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/40/Piercing_Modifier.png',
     tiers: [
       { stars: 1, label: 'Multi', value: '+1 projétil' },
       { stars: 2, label: 'Multi', value: '+2 projéteis' },
@@ -227,6 +239,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 11,
     name: 'Atordoamento (Stun)',
     category: 'Controle',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/62/Stun_Modifier.png',
     tiers: [
       { stars: 1, label: 'Stunning', value: '1s' },
       { stars: 2, label: 'Dazing', value: '1.5s' },
@@ -239,6 +252,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 12,
     name: 'Queimadura (Pyro/Chef/VH)',
     category: 'Elemental',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b7/Burning_Modifier.png',
     tiers: [
       { stars: 1, label: 'Burning', value: '5% dmg' },
       { stars: 2, label: 'Sizzling', value: '7.5% dmg' },
@@ -251,6 +265,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 13,
     name: 'Veneno (8s acumulável)',
     category: 'Elemental',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/25/Poison_Modifier.png',
     tiers: [
       { stars: 1, label: 'Noxious', value: '1%' },
       { stars: 2, label: 'Sickening', value: '2%' },
@@ -263,6 +278,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 14,
     name: 'Choque Elétrico (Sorcerer)',
     category: 'Elemental',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f6/Shock_Modifier.png',
     tiers: [
       { stars: 1, label: 'Zapping', value: '0.5s' },
       { stars: 2, label: 'Electrifying', value: '1s' },
@@ -275,6 +291,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 15,
     name: 'Gelo (Slow movimento + ataque)',
     category: 'Controle',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/Chilling_Modifier.png',
     tiers: [
       { stars: 1, label: 'Cooling', value: '2s' },
       { stars: 2, label: 'Chilling', value: '3s' },
@@ -287,6 +304,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 16,
     name: 'Lentidão de Movimento',
     category: 'Controle',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/10/Slow_Modifier.png',
     tiers: [
       { stars: 1, label: 'Slowing', value: '2s' },
       { stars: 2, label: 'Stalling', value: '3s' },
@@ -299,6 +317,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 17,
     name: 'Lentidão de Ataque',
     category: 'Controle',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fe/Cripple_Modifier.png',
     tiers: [
       { stars: 1, label: 'Binding', value: 'Tier 1' },
       { stars: 2, label: 'Hampering', value: 'Tier 2' },
@@ -311,6 +330,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 18,
     name: 'Enraizamento (Root)',
     category: 'Controle',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Stop_Modifier.png',
     tiers: [
       { stars: 1, label: 'Sticky', value: 'Tier 1' },
       { stars: 2, label: 'Stopping', value: 'Tier 2' },
@@ -323,6 +343,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 19,
     name: 'Repulsão (Knockback)',
     category: 'Controle',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a7/Knockback_Modifier.png',
     tiers: [
       { stars: 1, label: 'Hitback', value: '50"' },
       { stars: 2, label: 'Knockback', value: '100"' },
@@ -335,6 +356,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 20,
     name: 'Puxão (Pull)',
     category: 'Controle',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/30/Pull_Modifier.png',
     tiers: [
       { stars: 1, label: 'Grabber', value: '100"' },
       { stars: 2, label: 'Puller', value: '150"' },
@@ -347,6 +369,7 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
     id: 21,
     name: 'Culinária (Battle Chef)',
     category: 'Suporte',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fc/SpawnFood_Modifier.png',
     tiers: [
       { stars: 1, label: 'Saucier', value: 'Comida ao acertar' },
       { stars: 2, label: 'Sous-Chef', value: 'Chance aumentada' },
@@ -358,30 +381,30 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
 ];
 
 export const CONFIRMED_WEAPONS: WeaponItem[] = [
-  { id: 'kusanagi', name: 'Kusanagi', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Teleport Katana', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'shichiseiken', name: 'Shichiseiken', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Ground Strike Katana', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/97/Wpn_katana02_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'muramasa', name: 'Muramasa', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'AoE Katana', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'electromancer-staff', name: 'Electromancer Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Blast Staff', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c1/Wpn_boltStaff01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'warlock-staff', name: 'Warlock Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Arc Staff', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_boltStaff02_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'polaris-staff', name: 'Polaris Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Nova Staff', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/06/Wpn_boltStaff03_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'artemis-bow', name: "Artemis' Bow", heroId: 'ranger', category: 'Bow Weapons', subType: 'Long Bow', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/47/Wpn_bow01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'true-shot', name: 'True Shot', heroId: 'ranger', category: 'Bow Weapons', subType: 'Regular Bow', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_bow02_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'onyx-bow', name: 'Onyx Bow', heroId: 'ranger', category: 'Bow Weapons', subType: 'Short Bow', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_bow03_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'healing-scroll', name: 'Legendary Healing Scroll', heroId: 'ranger', category: 'Scroll Weapons', subType: 'Healing Scroll', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'the-needler', name: 'The Needler', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Dual Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_crossbow01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'blitz-crossbows', name: 'Blitz Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Repeating Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/99/Blitz-Crossbows.webp', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'apex-crossbows', name: 'Apex Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Seeker Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fd/Wpn_crossbow02_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'twin-executioners', name: 'Twin Executioners', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Heavy Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/Wpn_crossbow03_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'porkys-revenge', name: "Porky's Revenge", heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Normal Cleaver', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_cleaver01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'the-eviscerator', name: 'The Eviscerator', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Heavy Cleaver', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/Wpn_cleaver02_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'dragon-dicer', name: 'Dragon Dicer', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Light Cleaver', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f5/Wpn_cleaver03_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'drake-glove', name: 'Drake Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Giant Fire Blob Glove', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'dragon-glove', name: 'Dragon Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Spread Shot Glove', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'meteor-orb', name: 'Meteor Orb', heroId: 'pyromancer', category: 'Fire Orbs', subType: 'Fire Orb', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/Wpn_orbs01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'tabarzin', name: 'Tabarzin', heroId: 'berserker', category: 'Axes', subType: 'Hand Axe', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/ad/Wpn_axe01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'battle-hammer-lgnd', name: 'Legendary Battle Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Battle Hammer', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_hammer01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'dragon-spear-lgnd', name: 'Legendary Dragon Spear', heroId: 'dragon_knight', category: 'Heavy Spears', subType: 'Poleaxe / Snare Spear', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Wpn_dragonSpear01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'dragon-charm-lgnd', name: 'Legendary Dragon Charm', heroId: 'dragon_knight', category: 'Dragon Charms', subType: 'Team Buff Charm', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'vintage-bacon-beater', name: 'Vintage Bacon Beater', heroId: 'battle_chef', category: 'Frying Pan Weapons', subType: 'Beta Exclusive', rarity: 'Vintage', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'vintage-ground-pound-hammer', name: 'Vintage Ground Pound Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Beta Exclusive', rarity: 'Vintage', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3c/Wpn_hammer02_lvlLgnd01.png', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'kusanagi', name: 'Kusanagi', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Teleport Katana', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png', recommendedRoll: 'Unyielding (+50% Dano) + Dire (25% Crit) + Buster Gen ou Stamina', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'shichiseiken', name: 'Shichiseiken', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Ground Strike Katana', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/97/Wpn_katana02_lvlLgnd01.png', recommendedRoll: 'Devastating (Stun 4s) + Swift (+40% Vel) + Barrier', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'muramasa', name: 'Muramasa', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'AoE Katana', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png', recommendedRoll: 'Swift/Speedy + Dire (Crit) + Buster Gen', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'electromancer-staff', name: 'Electromancer Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Blast Staff', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c1/Wpn_boltStaff01_lvlLgnd01.png', recommendedRoll: 'Ergonomic (60% CD) + Brilliant (60% Mana) + Buster Gen', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'warlock-staff', name: 'Warlock Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Arc Staff', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_boltStaff02_lvlLgnd01.png', recommendedRoll: 'Uber-Chaining (5 saltos) + Blasting (Choque 2.5s) + Comprehend', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'polaris-staff', name: 'Polaris Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Nova Staff', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/06/Wpn_boltStaff03_lvlLgnd01.png', recommendedRoll: 'Uber-Chaining + Blasting + Buster Gen (ótima vs Thick Skin)', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'artemis-bow', name: "Artemis' Bow", heroId: 'ranger', category: 'Bow Weapons', subType: 'Long Bow', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/47/Wpn_bow01_lvlLgnd01.png', recommendedRoll: 'Uber-Piercing (5 alvos) + Multi (+projéteis) + Dire / Aptitude', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'true-shot', name: 'True Shot', heroId: 'ranger', category: 'Bow Weapons', subType: 'Regular Bow', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_bow02_lvlLgnd01.png', recommendedRoll: 'Unyielding (+50% Dano) + Uber-Piercing + Cover', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'onyx-bow', name: 'Onyx Bow', heroId: 'ranger', category: 'Bow Weapons', subType: 'Short Bow', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_bow03_lvlLgnd01.png', recommendedRoll: 'Multi + Swift (+40% Vel) + Acceleration', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'healing-scroll', name: 'Legendary Healing Scroll', heroId: 'ranger', category: 'Scroll Weapons', subType: 'Healing Scroll', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png', recommendedRoll: 'Ergonomic (60% CD) + Brilliant (60% Custo Mana) + Aptitude', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'the-needler', name: 'The Needler', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Dual Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_crossbow01_lvlLgnd01.png', recommendedRoll: 'Swift + Dire (25% Crit) + Buster Gen', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'blitz-crossbows', name: 'Blitz Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Repeating Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/99/Blitz-Crossbows.webp', recommendedRoll: 'Multi + Uber-Piercing + Cover', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'apex-crossbows', name: 'Apex Crossbows', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Seeker Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fd/Wpn_crossbow02_lvlLgnd01.png', recommendedRoll: 'Multi + Unyielding + Cover (melhor kiting)', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'twin-executioners', name: 'Twin Executioners', heroId: 'vampire_hunter', category: 'Crossbows', subType: 'Heavy Crossbows', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/Wpn_crossbow03_lvlLgnd01.png', recommendedRoll: 'Monstrous (400% Crit) + Dire + Buster Gen', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'porkys-revenge', name: "Porky's Revenge", heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Normal Cleaver', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_cleaver01_lvlLgnd01.png', recommendedRoll: 'Epicure (5★ Comida) + Unyielding + Midas Touch', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'the-eviscerator', name: 'The Eviscerator', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Heavy Cleaver', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/Wpn_cleaver02_lvlLgnd01.png', recommendedRoll: 'Epicure + Devastating (Stun) + Barrier', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'dragon-dicer', name: 'Dragon Dicer', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Light Cleaver', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f5/Wpn_cleaver03_lvlLgnd01.png', recommendedRoll: 'Swift + Epicure + Brain Trust', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'drake-glove', name: 'Drake Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Giant Fire Blob Glove', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png', recommendedRoll: "Blazing (15% Burn) + Mammoth's (+35% AoE) + Comprehend", minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'dragon-glove', name: 'Dragon Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Spread Shot Glove', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png', recommendedRoll: 'Multi + Blazing + Buster Gen', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'meteor-orb', name: 'Meteor Orb', heroId: 'pyromancer', category: 'Fire Orbs', subType: 'Fire Orb', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/Wpn_orbs01_lvlLgnd01.png', recommendedRoll: 'Ergonomic (60% CD) + Brilliant (60% Mana) + Aptitude', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'tabarzin', name: 'Tabarzin', heroId: 'berserker', category: 'Axes', subType: 'Hand Axe', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/ad/Wpn_axe01_lvlLgnd01.png', recommendedRoll: 'Unyielding (+50% Dano) + Dire (25% Crit) + Midas Touch', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'battle-hammer-lgnd', name: 'Legendary Battle Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Battle Hammer', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_hammer01_lvlLgnd01.png', recommendedRoll: 'Devastating (Stun 4s) + Swift + Buster Gen ou Barrier', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'dragon-spear-lgnd', name: 'Legendary Dragon Spear', heroId: 'dragon_knight', category: 'Heavy Spears', subType: 'Poleaxe / Snare Spear', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Wpn_dragonSpear01_lvlLgnd01.png', recommendedRoll: 'Unyielding + Devastating (Stun) + Animal Fury', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'dragon-charm-lgnd', name: 'Legendary Dragon Charm', heroId: 'dragon_knight', category: 'Dragon Charms', subType: 'Team Buff Charm', rarity: 'Legendary', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png', recommendedRoll: 'Ergonomic (60% CD) + Brilliant (60% Mana) + Buster Gen', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'vintage-bacon-beater', name: 'Vintage Bacon Beater', heroId: 'battle_chef', category: 'Frying Pan Weapons', subType: 'Beta Exclusive', rarity: 'Vintage', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png', recommendedRoll: 'Item exclusivo do Beta (0 modificadores — colecionável)', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'vintage-ground-pound-hammer', name: 'Vintage Ground Pound Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Beta Exclusive', rarity: 'Vintage', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3c/Wpn_hammer02_lvlLgnd01.png', recommendedRoll: 'Item exclusivo do Beta (0 modificadores — colecionável)', minLevel: 1, maxLevel: 100, modifiers: [] },
 ];
