@@ -27,6 +27,7 @@ export interface LegendaryModifier {
   name: LegendaryModifierName;
   effect: string;
   stacks: boolean;
+  iconUrl?: string;
   scaleFormula?: (weaponLevel: number) => number;
   scaleUnit?: string;
 }
@@ -59,16 +60,17 @@ export const CHEST_TIERS = [
 ] as const;
 
 export const LEGENDARY_MODIFIERS: LegendaryModifier[] = [
-  { name: 'Buster Gen', effect: 'Ganha +1 Buster Point por inimigo abatido', stacks: true },
-  { name: 'Midas Touch', effect: 'Aumenta em +25% todo o ouro obtido (Steam) / +5% drop (Clássico)', stacks: false },
-  { name: 'Brain Trust', effect: 'Aumenta em +25% toda a experiência (XP) obtida (Steam) / +5% drop (Clássico)', stacks: false },
-  { name: 'Barrier', effect: 'Reduz dano Melee recebido em 25% (Steam) / +50% Defesa Melee (Clássico)', stacks: false },
-  { name: 'Cover', effect: 'Reduz dano Ranged recebido em 25% (Steam) / +50% Defesa Ranged (Clássico)', stacks: false },
-  { name: 'Comprehend', effect: 'Reduz dano Magic recebido em 25% (Steam) / +50% Defesa Magic (Clássico)', stacks: false },
+  { name: 'Buster Gen', effect: 'Ganha +1 Buster Point por inimigo abatido', stacks: true, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/c5/Buster_gen.png/revision/latest' },
+  { name: 'Midas Touch', effect: 'Aumenta em +25% todo o ouro obtido (Steam) / +5% drop (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/d/de/Midas_touch.png/revision/latest' },
+  { name: 'Brain Trust', effect: 'Aumenta em +25% toda a experiência (XP) obtida (Steam) / +5% drop (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/4/4a/Brain_trust.png/revision/latest' },
+  { name: 'Barrier', effect: 'Reduz dano Melee recebido em 25% (Steam) / +50% Defesa Melee (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/cc/Barrier.png/revision/latest' },
+  { name: 'Cover', effect: 'Reduz dano Ranged recebido em 25% (Steam) / +50% Defesa Ranged (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/cc/Barrier.png/revision/latest' },
+  { name: 'Comprehend', effect: 'Reduz dano Magic recebido em 25% (Steam) / +50% Defesa Magic (Clássico)', stacks: false, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/56/Comprehend.png/revision/latest' },
   {
     name: 'Stamina',
     effect: 'Aumenta HP do jogador em 10 + (Nível da Arma * 0.9)',
     stacks: true,
+    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/8/8d/Stamina.png/revision/latest',
     scaleFormula: (lvl) => Math.round(10 + lvl * 0.9),
     scaleUnit: 'HP',
   },
@@ -76,14 +78,16 @@ export const LEGENDARY_MODIFIERS: LegendaryModifier[] = [
     name: 'Aptitude',
     effect: 'Aumenta Mana do jogador em 10 + (Nível da Arma * 0.4)',
     stacks: true,
+    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/9/9c/Aptitude.png/revision/latest',
     scaleFormula: (lvl) => Math.round(10 + lvl * 0.4),
     scaleUnit: 'Mana',
   },
-  { name: 'Acceleration', effect: 'Aumenta velocidade de movimento em +10%', stacks: true },
+  { name: 'Acceleration', effect: 'Aumenta velocidade de movimento em +10%', stacks: true, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/5d/Acceleration.png/revision/latest' },
   {
     name: 'Beast Master',
     effect: 'Aumenta HP do Pet em 10 + (Nível da Arma * 0.9)',
     stacks: true,
+    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/b/b0/Beast_master.png/revision/latest',
     scaleFormula: (lvl) => Math.round(10 + lvl * 0.9),
     scaleUnit: 'Pet HP',
   },
@@ -91,10 +95,11 @@ export const LEGENDARY_MODIFIERS: LegendaryModifier[] = [
     name: 'Animal Fury',
     effect: 'Aumenta dano do Pet em 20 + (Nível da Arma * 1.8)',
     stacks: true,
+    iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/f/f3/Animal_fury.png/revision/latest',
     scaleFormula: (lvl) => Math.round(20 + lvl * 1.8),
     scaleUnit: 'Pet Dano',
   },
-  { name: "Admiral's Luck", effect: 'Reduz dano recebido de armadilhas em 25%', stacks: true },
+  { name: "Admiral's Luck", effect: 'Reduz dano recebido de armadilhas em 25%', stacks: true, iconUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/3/3e/Admiral%27s_luck.png/revision/latest' },
 ];
 
 export const STANDARD_MODIFIERS: StandardModifier[] = [
@@ -353,9 +358,9 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
 ];
 
 export const CONFIRMED_WEAPONS: WeaponItem[] = [
-  { id: 'kusanagi', name: 'Kusanagi', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Teleport Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'shichiseiken', name: 'Shichiseiken', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Ground Strike Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'muramasa', name: 'Muramasa', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'AoE Katana', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'kusanagi', name: 'Kusanagi', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Teleport Katana', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/4/49/DR_SWORD.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'shichiseiken', name: 'Shichiseiken', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'Ground Strike Katana', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/4/49/DR_SWORD.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'muramasa', name: 'Muramasa', heroId: 'ghost_samurai', category: 'Katana Blades', subType: 'AoE Katana', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/4/49/DR_SWORD.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'electromancer-staff', name: 'Electromancer Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Blast Staff', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/50/Clever_Megavolt_Caster_Staff.jpg/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'warlock-staff', name: 'Warlock Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Arc Staff', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/50/Clever_Megavolt_Caster_Staff.jpg/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'polaris-staff', name: 'Polaris Staff', heroId: 'sorcerer', category: 'Lightning Staves', subType: 'Nova Staff', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/50/Clever_Megavolt_Caster_Staff.jpg/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
@@ -369,8 +374,8 @@ export const CONFIRMED_WEAPONS: WeaponItem[] = [
   { id: 'porkys-revenge', name: "Porky's Revenge", heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Normal Cleaver', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'the-eviscerator', name: 'The Eviscerator', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Heavy Cleaver', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'dragon-dicer', name: 'Dragon Dicer', heroId: 'battle_chef', category: 'Meat Cleavers', subType: 'Light Cleaver', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'drake-glove', name: 'Drake Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Giant Fire Blob Glove', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
-  { id: 'dragon-glove', name: 'Dragon Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Spread Shot Glove', rarity: 'Legendary', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'drake-glove', name: 'Drake Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Giant Fire Blob Glove', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/a/a6/DR_MAGIC.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
+  { id: 'dragon-glove', name: 'Dragon Glove', heroId: 'pyromancer', category: 'Fire Gloves', subType: 'Spread Shot Glove', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/a/a6/DR_MAGIC.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'tabarzin', name: 'Tabarzin', heroId: 'berserker', category: 'Axes', subType: 'Hand Axe', rarity: 'Legendary', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/b/be/DR_AXE_STD.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'vintage-bacon-beater', name: 'Vintage Bacon Beater', heroId: 'battle_chef', category: 'Frying Pan Weapons', subType: 'Beta Exclusive', rarity: 'Vintage', minLevel: 1, maxLevel: 100, modifiers: [] },
   { id: 'vintage-ground-pound-hammer', name: 'Vintage Ground Pound Hammer', heroId: 'berserker', category: 'Hammers', subType: 'Beta Exclusive', rarity: 'Vintage', imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/8/87/DR_STD_HAMMER.png/revision/latest', minLevel: 1, maxLevel: 100, modifiers: [] },

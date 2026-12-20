@@ -214,12 +214,20 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
                 <button
                   key={ks.id}
                   onClick={() => toggleKillSwitch(ks.id)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition ${
                     active
                       ? 'border-red-500/70 bg-red-500/20 text-red-200'
                       : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700'
                   }`}
                 >
+                  {ks.iconUrl && (
+                    <GameAssetImage
+                      src={ks.iconUrl}
+                      alt={ks.name}
+                      fallbackLabel={ks.name}
+                      className="h-4 w-4 rounded object-contain"
+                    />
+                  )}
                   {ks.name}
                 </button>
               );

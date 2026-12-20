@@ -90,7 +90,7 @@ export const CONSUMABLES: ConsumableItem[] = [
     id: 'mana-booster',
     name: 'Mana Boosters',
     category: 'Booster',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/0/0b/Small_Item_Box.png/revision/latest',
+    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/c4/DR-ManaBooster.png/revision/latest',
     cost: 'Loja',
     effect: 'Aumenta a mana máxima em +20% durante toda a masmorra.',
   },

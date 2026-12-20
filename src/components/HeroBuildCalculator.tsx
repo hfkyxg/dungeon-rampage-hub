@@ -356,6 +356,16 @@ export function HeroBuildCalculator({
             </div>
           </div>
 
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Árvore de Treinamento Real (In-Game)</h3>
+            <GameAssetImage
+              src="https://static.wikia.nocookie.net/dungeonrampage/images/d/d6/DR-Training.png/revision/latest"
+              alt="Árvore de Treinamento Oficial"
+              fallbackLabel="Training"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 object-contain"
+            />
+          </div>
+
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Skins Oficiais</h3>
             <div className="mt-2 flex flex-wrap gap-1.5">

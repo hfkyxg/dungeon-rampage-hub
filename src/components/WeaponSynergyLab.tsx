@@ -16,7 +16,7 @@ import {
 interface ForgedRoll {
   rarity: WeaponRarity;
   standardMods: { name: string; label: string; value: string; stars: number }[];
-  legendaryMod?: { name: string; effect: string };
+  legendaryMod?: { name: string; effect: string; iconUrl?: string };
 }
 
 interface WeaponSynergyLabProps {
@@ -132,9 +132,17 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
               </ul>
             )}
             {rolled.legendaryMod && (
-              <div className="mt-2 rounded-lg border border-purple-500/40 bg-purple-500/10 p-2 text-xs text-purple-200">
-                <Sparkles className="mr-1 inline h-3.5 w-3.5" />
-                Modificador Lendário: <strong>{rolled.legendaryMod.name}</strong> — {rolled.legendaryMod.effect}
+              <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-purple-500/40 bg-purple-500/10 p-2 text-xs text-purple-200">
+                <GameAssetImage
+                  src={rolled.legendaryMod.iconUrl}
+                  alt={rolled.legendaryMod.name}
+                  fallbackLabel={rolled.legendaryMod.name}
+                  className="h-7 w-7 shrink-0 rounded bg-zinc-900 object-contain p-0.5"
+                />
+                <div>
+                  <Sparkles className="mr-1 inline h-3.5 w-3.5" />
+                  Modificador Lendário: <strong>{rolled.legendaryMod.name}</strong> — {rolled.legendaryMod.effect}
+                </div>
               </div>
             )}
           </div>
@@ -223,19 +231,27 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
           />
           <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
             {LEGENDARY_MODIFIERS.map((mod) => (
-              <div key={mod.name} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-purple-300">{mod.name}</span>
-                  <span className="text-[11px] text-zinc-400">
-                    {mod.stacks ? 'Acumula' : 'Não acumula'}
-                  </span>
+              <div key={mod.name} className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
+                <GameAssetImage
+                  src={mod.iconUrl}
+                  alt={mod.name}
+                  fallbackLabel={mod.name}
+                  className="h-8 w-8 shrink-0 rounded-lg border border-purple-500/30 bg-zinc-900 object-contain p-0.5"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-purple-300">{mod.name}</span>
+                    <span className="text-[11px] text-zinc-400">
+                      {mod.stacks ? 'Acumula' : 'Não acumula'}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-zinc-300">{mod.effect}</p>
+                  {mod.scaleFormula && (
+                    <p className="mt-1 font-semibold text-amber-300">
+                      Bônus no Nível {weaponLevel}: +{mod.scaleFormula(weaponLevel)} {mod.scaleUnit}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-0.5 text-zinc-300">{mod.effect}</p>
-                {mod.scaleFormula && (
-                  <p className="mt-1 font-semibold text-amber-300">
-                    Bônus no Nível {weaponLevel}: +{mod.scaleFormula(weaponLevel)} {mod.scaleUnit}
-                  </p>
-                )}
               </div>
             ))}
           </div>
