@@ -15,6 +15,7 @@ import {
 import { HEROES } from '@/data/heroes';
 import {
   COMMUNITY_CHANNELS,
+  CURATED_TX_LUCDR_VIDEOS,
   INITIAL_LFG_POSTS,
   VIDEO_CATEGORIES,
   parseVideoEmbedUrl,
@@ -61,11 +62,20 @@ export function CommunityMediaHub() {
       if (saved) {
         const parsed = JSON.parse(saved) as CommunityVideo[];
         const youtubeOnly = parsed.filter((v) => v.sourceType === 'youtube');
-        setVideos(youtubeOnly);
-        if (youtubeOnly[0]) setActiveVideoId(youtubeOnly[0].id);
+        if (youtubeOnly.length > 0) {
+          setVideos(youtubeOnly);
+          setActiveVideoId(youtubeOnly[0].id);
+        } else {
+          setVideos(CURATED_TX_LUCDR_VIDEOS);
+          setActiveVideoId(CURATED_TX_LUCDR_VIDEOS[0].id);
+        }
+      } else {
+        setVideos(CURATED_TX_LUCDR_VIDEOS);
+        setActiveVideoId(CURATED_TX_LUCDR_VIDEOS[0].id);
       }
     } catch {
-      // Ignore storage errors
+      setVideos(CURATED_TX_LUCDR_VIDEOS);
+      setActiveVideoId(CURATED_TX_LUCDR_VIDEOS[0].id);
     }
 
     fetch('/api/steam-news')

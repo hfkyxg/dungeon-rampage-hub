@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles, Maximize2, X, Coins } from 'lucide-react';
+import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles, Maximize2, X, Coins, Play } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { HERO_FARMING_GUIDES } from '@/data/farmingGuides';
@@ -165,7 +165,17 @@ export function HeroBuildCalculator({
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {hero.guideVideoUrl && (
+                <a
+                  href={hero.guideVideoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-red-500/40 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
+                >
+                  <Play className="h-3 w-3" /> Guia @TX-LUCDR
+                </a>
+              )}
               <span
                 className={`rounded-lg px-3 py-1 text-xs font-semibold ${
                   remainingPoints < 0

@@ -54,6 +54,7 @@ export interface HeroDefinition {
   imageUrl: string;
   trainingTreeImageUrl: string;
   busterGifUrl?: string;
+  guideVideoUrl?: string;
   recruitCost: string;
   damageTypes: DamageType[];
   weaponCategories: string[];
@@ -96,6 +97,7 @@ export const HEROES: HeroDefinition[] = [
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/DR-BerserkerCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e0/TrainingBerserker.png',
     busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6f/BerserkerUlt.gif',
+    guideVideoUrl: 'https://www.youtube.com/watch?v=G_lul2_UL7A',
     recruitCost: 'Inicial / Gratuito (ou Moedas na Taverna)',
     damageTypes: ['Melee'],
     weaponCategories: ['Axes', 'Hammers', 'Heavy Throwing Weapons'],
@@ -201,6 +203,7 @@ export const HEROES: HeroDefinition[] = [
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/DR-RangerCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/54/TrainingRanger.png',
     busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/1a/RangerUlt.gif',
+    guideVideoUrl: 'https://www.youtube.com/watch?v=AeEedzLaYdE',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Shooting', 'Melee'],
     weaponCategories: ['Bow Weapons (Long, Regular, Short)', 'Sword Weapons', 'Scroll Weapons'],
@@ -358,6 +361,7 @@ export const HEROES: HeroDefinition[] = [
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fd/DR-BattleChefCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/22/TrainingChef.png',
     busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/29/ChefUlt.gif',
+    guideVideoUrl: 'https://www.youtube.com/watch?v=8EqJXW3Ns-g',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: [
@@ -511,6 +515,7 @@ export const HEROES: HeroDefinition[] = [
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/45/DR-GhostSamuraiCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/TrainingSamurai.png',
     busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/41/SamuraiUlt.gif',
+    guideVideoUrl: 'https://www.youtube.com/watch?v=XB2Eco28pS0',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: ['Katana Blades (Teleport, AoE, Ground Strike)', 'Sword Weapons', 'Light Throwing Weapons'],
@@ -576,6 +581,7 @@ export const HEROES: HeroDefinition[] = [
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/8f/DR-PyromancerCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9b/DR-Training.webp',
     busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/ef/Pyromancer.webp',
+    guideVideoUrl: 'https://www.youtube.com/watch?v=xtOUjqVfEuY',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Magic'],
     weaponCategories: [
@@ -643,6 +649,7 @@ export const HEROES: HeroDefinition[] = [
     imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/DR-DragonknightCard.webp',
     trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9b/DR-Training.webp',
     busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b5/Fallen_Valkyrie_In-Game.webp',
+    guideVideoUrl: 'https://www.youtube.com/watch?v=ACDH72HqzsY',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: [
