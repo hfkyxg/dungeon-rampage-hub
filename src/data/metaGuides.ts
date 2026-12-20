@@ -79,19 +79,19 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     weaponLoadout: [
       {
         slotLabel: 'Slot 1 • Controle de Área',
-        name: 'Legendary Battle Hammer',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_hammer01_lvlLgnd01.png',
-        whyUse: 'Impacto no chão atordoa hordas inteiras no Ultimate Rampage (não depende de Melee Power).',
+        name: 'Stardestroyer',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e5/Wpn_hammer04_lvlLgnd01.png',
+        whyUse: 'Battle Hammer lendário: impacto no chão atordoa hordas inteiras no Ultimate Rampage (não depende de Melee Power).',
         modBadges: [
           { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
-          { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+          { label: "5★ Mammoth's (+35% AoE)", iconUrl: MOD_ICONS.aoe },
           { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
         ],
       },
       {
         slotLabel: 'Slot 2 • Stun & Defesa',
-        name: 'Battle Hammer Secundário',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3c/Wpn_hammer02_lvlLgnd01.png',
+        name: 'Wrath',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/12/Wpn_hammer03_lvlLgnd01.png',
         whyUse: 'Alterna golpes pesados de atordoamento e garante redução Melee para atingir o Defense Cap de 75%.',
         modBadges: [
           { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
@@ -101,12 +101,12 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • CC & Repulsão',
-        name: 'Heavy Throwing / Boomerang',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/36/Wpn_throwingHeavy_boulder_lvlLgnd01.png',
+        name: 'Champions Boomerang Legendary',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cc/Weapon_windBoomerang_001.png',
         whyUse: 'Empurra inimigos explosivos (Dangerous Deaths) e protege aliados à distância.',
         modBadges: [
           { label: '5★ Blastback (250")', iconUrl: MOD_ICONS.knockback },
-          { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+          { label: "5★ Mammoth's (+35% AoE)", iconUrl: MOD_ICONS.aoe },
           { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
         ],
       },
@@ -127,9 +127,9 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Controle de Área',
-            name: 'Legendary Battle Hammer',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_hammer01_lvlLgnd01.png',
-            whyUse: 'Impacto no chão atordoa hordas inteiras no Ultimate Rampage.',
+            name: 'Stardestroyer',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e5/Wpn_hammer04_lvlLgnd01.png',
+            whyUse: 'Battle Hammer lendário: impacto no chão atordoa hordas inteiras no Ultimate Rampage.',
             modBadges: [
               { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
               { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
@@ -138,7 +138,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Dano & Defesa',
-            name: 'Boss Buster Hammer',
+            name: 'Planet Buster Hammer',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/12/Wpn_hammer03_lvlLgnd01.png',
             whyUse: 'Alterna golpes pesados com Barrier para segurar a linha de frente.',
             modBadges: [
@@ -149,12 +149,12 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • CC & Repulsão',
-            name: 'Heavy Throwing / Boomerang',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/36/Wpn_throwingHeavy_boulder_lvlLgnd01.png',
+            name: 'Champions Boomerang Legendary',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cc/Weapon_windBoomerang_001.png',
             whyUse: 'Empurra inimigos explosivos (Dangerous Deaths) e protege aliados.',
             modBadges: [
               { label: '5★ Blastback (250")', iconUrl: MOD_ICONS.knockback },
-              { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+              { label: "5★ Mammoth's (+35% AoE)", iconUrl: MOD_ICONS.aoe },
               { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
             ],
           },
@@ -224,7 +224,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 2 • Cura do Time',
-        name: 'Legendary Healing Scroll',
+        name: 'Forbidden Healing Scroll Legendary',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
         whyUse: 'Mantém Berserkers e Chefes vivos em andares com Health Scare ou No Regen.',
         modBadges: [
@@ -235,7 +235,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • Mobilidade',
-        name: 'Legendary Speed Scroll',
+        name: 'Forbidden Speed Boost Scroll Legendary',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
         whyUse: 'Acelera todo o grupo para fugir de Scary Speed e Poison Gas.',
         modBadges: [
@@ -272,7 +272,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Cura do Time',
-            name: 'Legendary Healing Scroll',
+            name: 'Forbidden Healing Scroll Legendary',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
             whyUse: 'Cura aliados melee em andares com Health Scare ou No Regen.',
             modBadges: [
@@ -369,7 +369,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • Suporte',
-        name: 'Legendary Healing Scroll',
+        name: 'Forbidden Healing Scroll Legendary',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
         whyUse: 'Magic Power e Clockwork 75/75 transformam o Sorcerer no maior curandeiro do jogo.',
         modBadges: [
@@ -417,7 +417,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Suporte',
-            name: 'Legendary Healing Scroll',
+            name: 'Forbidden Healing Scroll Legendary',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
             whyUse: 'Magic Power e Clockwork 75/75 maximizam a cura do time.',
             modBadges: [
@@ -451,7 +451,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Cura Massiva',
-            name: 'Legendary Healing Scroll',
+            name: 'Forbidden Healing Scroll Legendary',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
             whyUse: 'Mantém Berserkers e Chef vivos em No Regen.',
             modBadges: [
@@ -492,8 +492,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 2 • Stun & Defesa',
-        name: 'Legendary Frying Pan',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png',
+        name: 'Hot Rod Fryer Legendary',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e9/Wpn_pan01_lvl50.png',
         whyUse: 'Atordoa chefes e garante Barrier para manter o Chef vivo cozinhando.',
         modBadges: [
           { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
@@ -503,8 +503,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • Buff do Time',
-        name: 'Cooking Pot (Brown & Red Stew)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/eb/Party_defense.webp',
+        name: 'Power-Up Master Chef Pot Legendary',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/38/Wpn_pot_buff_lvl01.png',
         whyUse: 'Brown Stew (+25% Defesa Steam 1.0, até 26.75s com Cooking) leva o time ao cap de 75%.',
         modBadges: [
           { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -637,8 +637,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • Armadilha DPS (Mina)',
-        name: 'Everburner Mines / Firebomb',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_crossbow01_lvlLgnd01.png',
+        name: 'Napalm Mines Legendary',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/62/Weapon_mines_001.png',
         whyUse: 'Explosão massiva escalando com Trap Power 75/75 e Mana Regen 75/75 em corredores.',
         modBadges: [
           { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -685,8 +685,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Mina Explosiva',
-            name: 'Everburner Mines / Firebomb',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_crossbow01_lvlLgnd01.png',
+            name: 'Napalm Mines Legendary',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/62/Weapon_mines_001.png',
             whyUse: 'Dano contínuo em área de baixo cooldown com Mana Regen 75/75.',
             modBadges: [
               { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -950,8 +950,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • Sustain de Buster',
-        name: 'Legendary Flame Staff',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png',
+        name: 'Inferno Staff',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/7d/Wpn_staffPyro02_lvlLgnd01.png',
         whyUse: 'Gera estrelas de Buster de forma segura a média distância.',
         modBadges: [
           { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -998,8 +998,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Sustain de Buster',
-            name: 'Legendary Flame Staff',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png',
+            name: 'Inferno Staff',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/7d/Wpn_staffPyro02_lvlLgnd01.png',
             whyUse: 'Gera estrelas de Buster com segurança a média distância.',
             modBadges: [
               { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -1062,8 +1062,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     weaponLoadout: [
       {
         slotLabel: 'Slot 1 • Controle & Pet DPS',
-        name: 'Heavy Dragon Spear (Poleaxe)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Wpn_dragonSpear01_lvlLgnd01.png',
+        name: 'Valkyrie Glaive',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/58/Wpn_dragonBlade02_lvl01.png',
         whyUse: 'Alcance longo com Stun e Animal Fury para multiplicar o dano do Vorpal Bunny e dos Dragões.',
         modBadges: [
           { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -1073,7 +1073,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 2 • Avanço Rápido',
-        name: 'Light Dragon Spear (Dash)',
+        name: 'Gungnir',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5d/Wpn_dragonSpear02_lvlLgnd01.png',
         whyUse: 'Combina com Super Speed 75/75 para cruzar a arena e reposicionar instantaneamente.',
         modBadges: [
@@ -1084,7 +1084,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • Aura do Time',
-        name: 'Legendary Dragon Charm',
+        name: 'Horn of Draco Rex',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
         whyUse: 'Aplica buffs de Ataque, Defesa e Velocidade em área para todo o esquadrão (inclui Horn Charm 1.0).',
         modBadges: [
@@ -1105,13 +1105,13 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Spears + Charm (Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Heavy Dragon Spear + Light Dragon Spear + Legendary Dragon Charm.',
+        summary: 'Heavy Dragon Spear + Light Dragon Spear + Horn of Draco Rex.',
         whenToUse: 'Ultimate Rampage equilibrado: mobilidade com Dash Spear, Stun em chefes e buffs de Dragon Charm.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Controle & Pet DPS',
-            name: 'Heavy Dragon Spear (Poleaxe)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Wpn_dragonSpear01_lvlLgnd01.png',
+            name: 'Valkyrie Glaive',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/58/Wpn_dragonBlade02_lvl01.png',
             whyUse: 'Alcance longo com Stun e Animal Fury para multiplicar dano dos Dragões.',
             modBadges: [
               { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -1121,7 +1121,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Avanço Rápido',
-            name: 'Light Dragon Spear (Dash)',
+            name: 'Gungnir',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5d/Wpn_dragonSpear02_lvlLgnd01.png',
             whyUse: 'Combina com Super Speed 75/75 para reposicionar instantaneamente.',
             modBadges: [
@@ -1132,7 +1132,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Aura do Time',
-            name: 'Legendary Dragon Charm',
+            name: 'Horn of Draco Rex',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
             whyUse: 'Buffs de Ataque, Defesa e Velocidade em área (inclui Horn Charm 1.0).',
             modBadges: [
@@ -1150,7 +1150,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Double Charm & Snare (Support)',
         mode: 'Support',
         allocationIndex: 1,
-        summary: 'Baron Spear + Attack Charm + Legendary Dragon Charm com Max Mana 75/75.',
+        summary: 'Baron Spear + Attack Charm + Horn of Draco Rex com Max Mana 75/75.',
         whenToUse: 'Trio/Squad Full para Boss Melt: empilha Attack Charm + Dragon Charm + Party Power-Ups.',
         weaponLoadout: [
           {
@@ -1177,7 +1177,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Aura Completa',
-            name: 'Legendary Dragon Charm',
+            name: 'Horn of Draco Rex',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
             whyUse: 'Alterna com o Attack Charm mantendo buffs quase infinitos.',
             modBadges: [

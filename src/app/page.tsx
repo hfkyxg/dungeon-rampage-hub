@@ -95,7 +95,11 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('pets')}
+                className="flex w-full items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2 text-left transition hover:border-purple-500/50"
+              >
                 <GameAssetImage
                   src={activePet.imageUrl}
                   alt={activePet.name}
@@ -103,12 +107,17 @@ export default function Home() {
                   className="h-8 w-8 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
                 />
                 <div className="min-w-0 text-xs">
-                  <div className="text-[10px] text-zinc-400">Pet Equipado</div>
+                  <div className="text-[10px] text-zinc-400">Pet Equipado (trocar)</div>
                   <div className="truncate font-semibold text-white">{activePet.name}</div>
                 </div>
-              </div>
+              </button>
 
-              <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab('shop')}
+                className="grid w-full grid-cols-3 gap-1.5 text-left"
+                title="Abrir Loja & Power-Ups"
+              >
                 {quickSlots.map((slotId, idx) => {
                   const item = CONSUMABLES.find((c) => c.id === slotId);
                   return (
@@ -131,7 +140,7 @@ export default function Home() {
                     </div>
                   );
                 })}
-              </div>
+              </button>
             </div>
 
             <nav className="rpg-card rounded-2xl p-2 space-y-1">
@@ -162,7 +171,28 @@ export default function Home() {
           </aside>
 
           {/* Main Workspace */}
-          <main className="min-w-0">
+          <main className="min-w-0 space-y-4">
+            <div className="flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
+              {TABS.map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      active
+                        ? 'border-purple-500 bg-purple-600 text-white'
+                        : 'border-zinc-800 bg-zinc-900 text-zinc-300'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
             {activeTab === 'heroes' && (
               <HeroBuildCalculator
                 selectedHeroId={selectedHeroId}

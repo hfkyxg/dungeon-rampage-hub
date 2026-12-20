@@ -164,12 +164,12 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Battle Hammers + Boomerang (Heavy Throwing)',
+          weapon: 'Stardestroyer / Wrath / Planet Buster Hammer + Champions Boomerang Legendary',
           targetMods: 'Stunning/Devastating (Stun) + Speedy/Swift + Buster Gen ou Barrier',
           chestTip: 'Guarde 125.000 Coins para Baú Lendário ou rolete Baú Raro (25k) no início.',
         },
         {
-          weapon: 'Tabarzin (Hand Axe) / Monster Axe',
+          weapon: 'Tabarzin (Hand Axe) / Behemoth Axe / Carnage Axe',
           targetMods: 'Unyielding (+50% Dano) + Dire (25% Crit) + Stamina/Midas Touch',
           chestTip: 'Excelente para limpar hordas rápido na Campanha.',
         },
@@ -266,7 +266,7 @@ export const HEROES: HeroDefinition[] = [
           chestTip: 'Priorize Baú Lendário (125k) buscando Aptitude ou Cover.',
         },
         {
-          weapon: 'Healing Scroll & Speed Scroll',
+          weapon: 'Forbidden Healing Scroll Legendary & Forbidden Speed Boost Scroll Legendary',
           targetMods: 'Ergonomic (60% Cooldown) + Brilliant (60% Custo de Mana)',
           chestTip: 'Compre pergaminhos na loja assim que disponíveis para suporte ao time.',
         },
@@ -494,7 +494,7 @@ export const HEROES: HeroDefinition[] = [
           chestTip: 'Evite depender de Seeker Crossbows como arma principal — elas dão menos dano que Crossbows regulares/pesadas.',
         },
         {
-          weapon: 'Nasal Buster Garlic Legendary + Everburner Mines / Firebomb',
+          weapon: 'Nasal Buster Garlic Legendary + Napalm Mines Legendary',
           targetMods: 'Ergonomic (-60% Cooldown) + Mammoth (+35% AoE) ou Brilliant (-60% Custo Mana)',
           chestTip: 'Atraia chefes e hordas para a Garlic Bomb (stun) seguida da Mina/Firebomb.',
         },
@@ -635,7 +635,7 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Drake Glove / Dragon Glove / Meteor Orb',
+          weapon: 'Drake Glove / Dragon Glove / Meteor Orb / Inferno Staff',
           targetMods: 'Blazing (Queimadura 15% 5s) + Mammoth’s (AoE +35%) + Comprehend',
           chestTip: 'Evite depender só de fogo se o andar tiver Flame Armor.',
         },
@@ -708,7 +708,7 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Light Spears (Dash) / Heavy Spears (Poleaxes) / Dragon Charms',
+          weapon: 'Gungnir (Dash) / Valkyrie Glaive (Heavy) / Horn of Draco Rex (Charm)',
           targetMods: 'Unyielding (+50% Dano) + Paralyzing/Devastating (Stun) + Animal Fury',
           chestTip: 'Dragon Charms buffam Ataque, Defesa e Velocidade de todo o time.',
         },

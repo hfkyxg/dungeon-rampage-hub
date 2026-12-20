@@ -51,6 +51,7 @@ export function HeroBuildCalculator({
   const [hasDefensePotion, setHasDefensePotion] = useState(false);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState<number>(0);
+  const [heroSubTab, setHeroSubTab] = useState<'build' | 'skins' | 'guide'>('build');
   const [lightboxSkin, setLightboxSkin] = useState<{ name: string; imageUrl: string } | null>(null);
 
   useEffect(() => {
@@ -58,6 +59,17 @@ export function HeroBuildCalculator({
     setAllocation({ ...hero.metaBuilds[0].allocation });
     setShareStatus(null);
   }, [hero]);
+
+  const combo = HERO_META_COMBOS[hero.id];
+  const activeVariant = combo.variants[selectedVariantIdx] ?? combo.variants[0];
+
+  function handleSelectVariant(idx: number) {
+    setSelectedVariantIdx(idx);
+    const v = combo.variants[idx] ?? combo.variants[0];
+    const targetMeta = hero.metaBuilds[v?.allocationIndex ?? 0] ?? hero.metaBuilds[0];
+    if (level < 100) onLevelChange(100);
+    setAllocation({ ...targetMeta.allocation });
+  }
 
   const maxLevel = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
   const effectiveLevel = Math.min(level, maxLevel);
@@ -154,6 +166,29 @@ export function HeroBuildCalculator({
         })}
       </div>
 
+      {/* Sub-Navegação Interna do Herói */}
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-2">
+        {[
+          { id: 'build' as const, label: 'Skills, Armas & Combo' },
+          { id: 'skins' as const, label: `Skins Oficiais (${hero.skinGallery.length})` },
+          { id: 'guide' as const, label: 'Ordem de Up, Dicas & Farm' },
+        ].map((sub) => (
+          <button
+            key={sub.id}
+            type="button"
+            onClick={() => setHeroSubTab(sub.id)}
+            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+              heroSubTab === sub.id
+                ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20'
+                : 'text-zinc-400 hover:bg-zinc-800/80 hover:text-white'
+            }`}
+          >
+            {sub.label}
+          </button>
+        ))}
+      </div>
+
+      {heroSubTab === 'build' && (
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="min-w-0 space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
@@ -280,27 +315,58 @@ export function HeroBuildCalculator({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs font-medium text-zinc-400">Meta Builds:</span>
-            {hero.metaBuilds.map((mb) => (
-              <button
-                key={mb.name}
-                onClick={() => {
-                  if (level < 100) onLevelChange(100);
-                  setAllocation({ ...mb.allocation });
-                }}
-                className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
-              >
-                {mb.name}
-              </button>
-            ))}
-            <button
-              onClick={handleShareBuild}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500"
-            >
-              {shareStatus ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
-              {shareStatus ?? 'Compartilhar Build'}
-            </button>
+          <div className="space-y-2.5 border-t border-zinc-800 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                Builds Meta &amp; Vídeos ({combo.variants.length} estilos)
+              </span>
+              <div className="flex items-center gap-2">
+                {onApplyFullCombo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleSelectVariant(selectedVariantIdx);
+                      onApplyFullCombo(activeVariant.bestPetId, [...activeVariant.bestQuickSlots]);
+                      eventBus.emit('BUILD_SAVED', { heroName: hero.name, buildName: activeVariant.name });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/30"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" /> Equipar Combo Completo
+                  </button>
+                )}
+                <button
+                  onClick={handleShareBuild}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-purple-500"
+                >
+                  {shareStatus ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+                  {shareStatus ?? 'Compartilhar'}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {combo.variants.map((v, idx) => (
+                <button
+                  type="button"
+                  key={v.id}
+                  onClick={() => handleSelectVariant(idx)}
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                    idx === selectedVariantIdx
+                      ? 'border-amber-400 bg-amber-500/20 text-amber-100 shadow-sm shadow-amber-500/15'
+                      : 'border-zinc-800 bg-zinc-950/80 text-zinc-400 hover:border-zinc-600 hover:text-white'
+                  }`}
+                >
+                  <span className="mr-1.5 text-[10px] uppercase opacity-75">{v.mode}</span>
+                  {v.name}
+                </button>
+              ))}
+            </div>
+
+            {activeVariant?.whenToUse && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-200">
+                <strong className="text-emerald-300">Quando usar:</strong> {activeVariant.whenToUse}
+              </div>
+            )}
           </div>
         </div>
 
@@ -453,8 +519,10 @@ export function HeroBuildCalculator({
           </div>
         </div>
       </div>
+      )}
 
       {/* Galeria Visual Ampliada de Skins Oficiais */}
+      {heroSubTab === 'skins' && (
       <div className="rpg-card rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
           <div>
@@ -520,6 +588,7 @@ export function HeroBuildCalculator({
           })}
         </div>
       </div>
+      )}
 
       {lightboxSkin && (
         <div
@@ -563,6 +632,8 @@ export function HeroBuildCalculator({
       )}
 
       {/* Guia de Progressão: Ordem de Skills, Armas para Comprar/Roletar & Dicas */}
+      {heroSubTab === 'guide' && (
+      <>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <div className="min-w-0 rounded-2xl border border-purple-500/30 bg-zinc-900/60 p-5 space-y-3">
           <div className="flex items-center gap-2 text-purple-300">
@@ -660,9 +731,11 @@ export function HeroBuildCalculator({
           </div>
         );
       })()}
+      </>
+      )}
 
       {/* Combo Meta Completo: Múltiplas Builds de Armas + Pet + Power-Ups */}
-      {(() => {
+      {heroSubTab === 'build' && (() => {
         const combo = HERO_META_COMBOS[hero.id];
         const variant = combo.variants[selectedVariantIdx] ?? combo.variants[0];
         const activeWeapons = variant?.weaponLoadout ?? combo.weaponLoadout;
