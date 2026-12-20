@@ -1,6 +1,6 @@
 <div align="center">
 
-![Dungeon Rampage Hub](public/images/hub-banner.jpg)
+![Dungeon Rampage Oficial](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/fbaba7766f2a8cfed0a87fc21c51e0884b16a861/header.jpg)
 
 # ⚔️ Dungeon Rampage Hub
 
@@ -32,7 +32,7 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 
 ## 🛡️ Os 8 Heróis, Ordem de Skills & Builds Meta
 
-![Os 8 Heróis de Dungeon Rampage](public/images/heroes-roster.jpg)
+![Dungeon Rampage Gameplay](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/6ed756b7292856d0ff6d80fe3e5269eed6bec873/ss_6ed756b7292856d0ff6d80fe3e5269eed6bec873.600x338.jpg)
 
 <details>
 <summary><strong>📋 Clique para expandir: Ordem de Skills, Armas para Comprar/Roletar e Builds dos 8 Heróis</strong></summary>
@@ -66,7 +66,7 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 <details>
 <summary><strong>2. Laboratório de Armas (689 Armas), Baús & 12 Mods Lendários</strong></summary>
 
-![Armas Lendárias e Builds](public/images/builds-weapons.jpg)
+![Dungeon Rampage Combate e Armas](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/578bc6a21638432a144c8630f4ed5c5076ae2d51/ss_578bc6a21638432a144c8630f4ed5c5076ae2d51.600x338.jpg)
 
 - Simulador de **Baús** (*Comum 1k*, *Incomum 4k*, *Raro 25k*, *Lendário 125k Coins*) sorteando entre os **21 modificadores padrão (`1★–5★`)** e **12 modificadores lendários**.
 - Calculadora escalável por nível da arma (até **Nível 150**) para `Stamina`, `Aptitude`, `Beast Master` e `Animal Fury`.
@@ -76,7 +76,7 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 <details>
 <summary><strong>3. Loja Diária (09:00 UTC), Power-Ups, Pets & Taverna LFG</strong></summary>
 
-![Power-Ups, Poções e Ensopados](public/images/powerups-showcase.jpg)
+![Dungeon Rampage Masmorras e Co-op](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/464a21a7c0c2edc6012e41b6b5944aeb1c2ed541/ss_464a21a7c0c2edc6012e41b6b5944aeb1c2ed541.600x338.jpg)
 
 - Rotação diária determinística sincronizada às `09:00 UTC` (`06:00 BRT`) com **Armas do Dia**, **Pet em Destaque** e **Consumíveis Recomendados**.
 - **Central de Vídeos**: carregamento de vídeos locais (`.mp4`, `.webm`, `.ogg`) e links do YouTube (`youtube-nocookie.com`).
