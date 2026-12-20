@@ -147,8 +147,8 @@ export function HeroBuildCalculator({
         })}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 lg:col-span-2">
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="min-w-0 space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
               <GameAssetImage
@@ -287,7 +287,7 @@ export function HeroBuildCalculator({
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/70 p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-amber-300">
               <Flame className="h-4 w-4" />
@@ -459,7 +459,7 @@ export function HeroBuildCalculator({
           )}
         </div>
 
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
           {hero.skinGallery.map((skin) => {
             const skinSrc = skin.imageUrl ?? hero.imageUrl;
             const isSelected = activeSkinUrl === skinSrc && Boolean(skin.imageUrl);
@@ -546,8 +546,8 @@ export function HeroBuildCalculator({
       )}
 
       {/* Guia de Progressão: Ordem de Skills, Armas para Comprar/Roletar & Dicas */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-2xl border border-purple-500/30 bg-zinc-900/60 p-5 space-y-3">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="min-w-0 rounded-2xl border border-purple-500/30 bg-zinc-900/60 p-5 space-y-3">
           <div className="flex items-center gap-2 text-purple-300">
             <ListOrdered className="h-4 w-4" />
             <h3 className="text-sm font-bold text-white">Ordem para Upar Skills ({hero.name})</h3>
@@ -675,7 +675,7 @@ export function HeroBuildCalculator({
               <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
                 Armas Recomendadas & Melhores Modificadores (3 Slots)
               </div>
-              <div className="grid gap-3 md:grid-cols-3 text-xs">
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 text-xs">
                 {activeWeapons.map((w, idx) => (
                   <div
                     key={idx}
