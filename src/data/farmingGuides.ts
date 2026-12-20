@@ -57,7 +57,7 @@ export const BEST_FARMING_MAPS = {
 
 export const HERO_FARMING_GUIDES: Record<HeroId, HeroFarmingGuide> = {
   berserker: {
-    goldTip: 'Speed Farm com Tabarzin (Midas Touch) + Carnage Axe na Campanha/Grindhouse.',
+    goldTip: "Speed Farm com Tabarzin (Midas Touch) + Olaf's Justice / War Scythe na Campanha e Grindhouse.",
     xpTip: 'Build Campanha (Melee 50 / Fury 75 / HP 75) para limpar salas rapidamente antes da Ascensão.',
     gemChestTip: 'Zone Control com 2 Battle Hammers garante o Andar 20 (25 Gems) e o Andar 15 (Baú Lendário) com segurança.',
     bestMode: 'Grindhouse / Ultimate Rampage F20–F25',
@@ -69,13 +69,13 @@ export const HERO_FARMING_GUIDES: Record<HeroId, HeroFarmingGuide> = {
     bestMode: 'Campanha Speedrun / UR F20',
   },
   sorcerer: {
-    goldTip: 'Equipe Midas Touch no slot secundário (Lightning Grimoire) em runs em grupo.',
-    xpTip: 'Volt Shield + Polaris Staff (Uber-Chaining) garantem XP alto em salas lotadas com um Berserker.',
+    goldTip: 'Equipe Midas Touch no slot secundário (The Bolt-onomicon) em runs em grupo.',
+    xpTip: 'Volt Shield + Electromancer Staff (Uber-Piercing) + The Bolt-onomicon (Uber-Chaining) garantem XP alto em salas lotadas.',
     gemChestTip: 'Full Support (2 Scrolls) garante convites rápidos para times fechados de UR F15–F25.',
     bestMode: 'Co-op Ultimate Rampage (Suporte/CC)',
   },
   battle_chef: {
-    goldTip: 'The Eviscerator com Midas Touch + Epicure\'s farma ouro enquanto cura o time.',
+    goldTip: 'The Eviscerator com Midas Touch + Sous (7% Comida On-Hit) farma ouro enquanto cura o time.',
     xpTip: 'Em grupo, foque em Cooking 75/75 para acelerar o tempo de limpeza do time com Red Stew (Berserk).',
     gemChestTip: 'O herói mais requisitado na Taverna LFG para bater Andar 20 (25 Gems) e Andar 25 (Troféu).',
     bestMode: 'Co-op UR F20–F25 (Sustentação)',
@@ -99,7 +99,7 @@ export const HERO_FARMING_GUIDES: Record<HeroId, HeroFarmingGuide> = {
     bestMode: 'Mapas sem Flame Armor / Grindhouse',
   },
   dragon_knight: {
-    goldTip: 'Light Spear (Dash) + Dragon Charms aceleram a equipe inteira para runs de ouro por minuto.',
+    goldTip: 'Spear of the Heavens (Dash Spear) + Dragon Charms aceleram a equipe inteira para runs de ouro por minuto.',
     xpTip: 'Melee Burst (Melee 75 / Super Speed 75) com Brain Trust na lança limpa ondas rapidamente.',
     gemChestTip: 'Vorpal Bunny + Animal Fury derretem chefes do Andar 15 (Baú Lendário) e 20 (25 Gems).',
     bestMode: 'Speed Farm Co-op / Boss Melt',

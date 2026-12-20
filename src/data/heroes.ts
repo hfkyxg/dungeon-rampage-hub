@@ -111,7 +111,7 @@ export const HEROES: HeroDefinition[] = [
       {
         statName: 'Melee Power',
         maxPoints: 75,
-        perPointEffect: '+3 poder base/pt (não afeta impacto no chão de Battle Hammers/Monster Axes)',
+        perPointEffect: '+3 poder base/pt (não afeta impacto no chão de Battle Hammers, War Mallets ou Hold de Monster Axes)',
         maxEffectAt75: '+225 Melee Power no 75/75',
       },
       {
@@ -164,14 +164,14 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: "Stardestroyer / Wrath / Robert's Hammer + Champions Boomerang Legendary",
-          targetMods: 'Stunning/Devastating (Stun) + Speedy/Swift + Buster Gen ou Barrier',
-          chestTip: 'Guarde 125.000 Coins para Baú Lendário ou rolete Baú Raro (25k) no início.',
+          weapon: 'Wrath (Battle Hammer) + Stardestroyer (War Mallet) + Champions Boomerang Legendary',
+          targetMods: 'Martelos: Devastating (Stun 4s) + Speedy/Ergonomic + Buster Gen/Barrier • Boomerang: Freezing (6s) + Trapper (Pull 300") + Stamina',
+          chestTip: 'Em Zone Control (Melee 0), priorize Martelos de impacto no chão; Boomerang não roleta Stun/Knockback, use Freezing + Trapper!',
         },
         {
-          weapon: "Tabarzin (Hand Axe) / Olaf's Justice / War Scythe",
-          targetMods: 'Unyielding (+50% Dano) + Dire (25% Crit) + Stamina/Midas Touch',
-          chestTip: 'Excelente para limpar hordas rápido na Campanha.',
+          weapon: "Tabarzin (Hand Axe) / Olaf's Justice (Battle Axe) / War Scythe (Monster Axe)",
+          targetMods: 'Unyielding (+50% Dano) + Speedy (+50% Vel) / Dire (25% Crit) + Midas Touch / Stamina',
+          chestTip: 'Machados não roletam Mammoth (AoE); foque em Dano, Velocidade e Crítico para farmar rápido.',
         },
       ],
       proTips: [
@@ -261,14 +261,14 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: "Artemis' Bow (Long Bow) / True Shot / Onyx Bow",
-          targetMods: 'Uber-Piercing (5 alvos) + Multi (+projéteis) + Dire (Crit)',
-          chestTip: 'Priorize Baú Lendário (125k) buscando Aptitude ou Cover.',
+          weapon: "Artemis' Bow (Long Bow) / True Shot (Regular Bow) / Onyx Bow (Short Bow)",
+          targetMods: "Artemis' Bow: Uber-Piercing + Unyielding/Dire • True Shot: Unyielding + Speedy/Dire • Onyx Bow: Plethora (+5 projéteis) + Unyielding",
+          chestTip: "Atenção: apenas Long Bow (Artemis' Bow) roleta Piercing, e apenas Short Bow (Onyx Bow) roleta Plethora!",
         },
         {
           weapon: 'Forbidden Healing Scroll Legendary & Forbidden Speed Boost Scroll Legendary',
-          targetMods: 'Ergonomic (60% Cooldown) + Brilliant (60% Custo de Mana)',
-          chestTip: 'Compre pergaminhos na loja assim que disponíveis para suporte ao time.',
+          targetMods: 'Ergonomic (-60% Cooldown) + Brilliant (-60% Custo de Mana) + Aptitude / Buster Gen',
+          chestTip: 'Claidheamh Mor (Long Sword) também é ótima no slot secundário pelo salto para trás de fuga.',
         },
       ],
       proTips: [
@@ -340,9 +340,14 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Electromancer Staff / Warlock Staff / Polaris Staff',
-          targetMods: 'Uber-Chaining (5 saltos) + Blasting (Choque 2.5s) + Buster Gen',
-          chestTip: 'Polaris Staff (Nova) é excelente contra Thick Skin.',
+          weapon: 'Electromancer Staff (Blast) / Warlock Staff (Arc) / Polaris Staff (Nova)',
+          targetMods: 'Uber-Piercing (5 alvos) + Speedy (+50% Vel) / Unyielding (+50% Dano) + Buster Gen',
+          chestTip: 'Cajados custam 0 mana no ataque básico e roletam Piercing (não roletam Chain/Shock/Cooldown!).',
+        },
+        {
+          weapon: 'The Bolt-onomicon (Lightning Book) + Forbidden Healing Scroll Legendary',
+          targetMods: 'Livro: Uber-Chaining (5 saltos) + Blasting (Choque 2.5s) / Ergonomic + Comprehend • Scroll: Ergonomic + Brilliant + Aptitude',
+          chestTip: 'Livros de Raio são a principal fonte de CC (Shock + Chain) do Sorcerer em grupo.',
         },
       ],
       proTips: [
@@ -413,9 +418,14 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: "Porky's Revenge / The Eviscerator / Dragon Dicer",
-          targetMods: 'Epicure (Culinária 5★) + Unyielding + Midas Touch ou Brain Trust',
-          chestTip: 'Combine com Brown Stew (+25% Defesa na Steam 1.0) para o time atingir o Defense Cap (75%).',
+          weapon: "The Eviscerator (Meat Cleaver) / Dragon Dicer (Butcher's Knife) / Porky's Revenge (Bacon Booster)",
+          targetMods: "Suporte: Sous (7% Comida On-Hit) + Speedy + Midas Touch • Melee DPS: Unyielding + Speedy/Dire + Barrier",
+          chestTip: 'Sous gera comida ao acertar (mesmo em chefes sem abates), superior a Epicure em lutas longas.',
+        },
+        {
+          weapon: 'Hot Rod Fryer Legendary (Heavy Pan) + Power-Up Master Chef Pot Legendary',
+          targetMods: 'Heavy Pan: Devastating (Stun 4s) + Ergonomic (-60% CD) + Barrier • Panelas: Ergonomic + Brilliant + Buster Gen',
+          chestTip: "Apenas Heavy Frying Pan (Hot Rod Fryer) roleta Stun; Gordo's Pan é focada em Slow/Knockback.",
         },
       ],
       proTips: [
@@ -489,14 +499,14 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Twin Executioners / Blitz Crossbows / The Needler',
-          targetMods: 'Unyielding (+50% Dano) + Uber-Piercing (5 alvos) + Cover ou Buster Gen',
-          chestTip: 'Evite depender de Seeker Crossbows como arma principal — elas dão menos dano que Crossbows regulares/pesadas.',
+          weapon: 'Twin Executioners (Heavy) / Blitz Crossbows (Dual) / The Needler (Light)',
+          targetMods: 'Unyielding (+50% Dano) + Uber-Piercing (5 alvos) / Speedy (+50% Vel) + Cover',
+          chestTip: 'Evite Seeker Crossbows (Apex) como arma principal — elas não roletam Piercing e têm menor DPS.',
         },
         {
           weapon: 'Nasal Buster Garlic Legendary + Napalm Mines Legendary',
-          targetMods: 'Ergonomic (-60% Cooldown) + Mammoth (+35% AoE) ou Brilliant (-60% Custo Mana)',
-          chestTip: 'Atraia chefes e hordas para a Garlic Bomb (stun) seguida da Mina/Firebomb.',
+          targetMods: "Garlic: Ergonomic (-60% CD) + Mammoth's (+35% AoE) + Buster Gen • Mines: Unyielding (+50% Dano) + Ergonomic (-60% CD) + Stamina",
+          chestTip: 'Regra de ouro da Wiki: carregue sempre 1 Crossbow + 1 Garlic Bomb (stun nativo) + 1 Mina.',
         },
       ],
       proTips: [
@@ -558,9 +568,9 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Muramasa (AoE) + Kusanagi (Teleport) + Shichiseiken (Ground Strike)',
-          targetMods: 'Unyielding (+50% Dano) + Devastating (Stun 4s) / Speedy (+50% Vel) + Barrier / Buster Gen / Stamina',
-          chestTip: 'Samurai tem o maior dano físico bruto mas defesa baixa: Barrier (-25% Melee) e Stamina (+HP) são obrigatórios no Ultimate Rampage.',
+          weapon: 'Muramasa (Regular/AoE) + Kusanagi (Light/Teleport) + Shichiseiken (Heavy/Ground Strike)',
+          targetMods: "Muramasa: Unyielding + Mammoth's (+35% AoE) + Barrier • Kusanagi: Speedy + Dire + Buster Gen • Shichiseiken: Unyielding + Monstrous (400% Crit) + Stamina",
+          chestTip: "Katanas NÃO roletam Stun, e apenas Muramasa (Regular Katana) roleta Mammoth's (+35% AoE)!",
         },
       ],
       proTips: [
@@ -635,9 +645,14 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Drake Glove / Dragon Glove / Apophis / Inferno Staff',
-          targetMods: 'Blazing (Queimadura 15% 5s) + Mammoth’s (AoE +35%) + Comprehend',
-          chestTip: 'Evite depender só de fogo se o andar tiver Flame Armor.',
+          weapon: 'Drake Glove (Fireball) / Dragon Glove (Spread) / Inferno Staff',
+          targetMods: 'Drake Glove: Uber-Piercing + Unyielding/Blazing + Comprehend • Dragon Glove: Plethora (+5 projéteis) + Blazing (50%/5s) + Buster Gen',
+          chestTip: "Luvas de Fogo NÃO roletam Mammoth's (AoE) — use Uber-Piercing na Drake Glove e Plethora na Dragon Glove!",
+        },
+        {
+          weapon: 'Apophis (Fire Orb) + Ignis Impulsio Rune (Pulse) / Ignis Ictus Rune (Dive)',
+          targetMods: "Apophis: Devastating (Stun 4s) + Ergonomic (-60% CD) + Aptitude • Ignis Impulsio: Ergonomic + Mammoth's (+35% AoE) + Buster Gen",
+          chestTip: 'Apophis e Ignis Impulsio garantem Stun e AoE real ao redor do Pyromancer após o Flame Vortex.',
         },
       ],
       proTips: [
@@ -708,9 +723,14 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: "Gungnir (Dash) / Gunnar's Atgeir (Heavy) / Tch'lok'vuu Lorx'nar's Scale (Charm)",
-          targetMods: 'Unyielding (+50% Dano) + Paralyzing/Devastating (Stun) + Animal Fury',
-          chestTip: 'Dragon Charms buffam Ataque, Defesa e Velocidade de todo o time.',
+          weapon: "Spear of the Heavens (Dash Spear) + Legendary Snare Spear + Gunnar's Atgeir (Halberd)",
+          targetMods: 'Dash/Halberd: Speedy (+50% Vel) + Unyielding (+50% Dano) / Dire + Barrier • Snare Spear: Uber-Piercing (5 alvos) + Brilliant (-60% Mana) + Buster Gen',
+          chestTip: 'Nenhuma lança do jogo roleta Stun — o controle vem do puxão + stun nativo da Legendary Snare Spear!',
+        },
+        {
+          weapon: "Tch'lok'vuu Lorx'nar's Scale (Defense Charm) & S'nar'ga'bleth Fler'darg's Claw (Attack Charm)",
+          targetMods: "Ergonomic (-60% Cooldown) + Brilliant (-60% Custo Mana) / Mammoth's (+35% AoE) + Stamina / Aptitude",
+          chestTip: 'Estilos oficiais da Wiki: Semi-Suporte (Dash + Snare + Defense Charm) ou Full Suporte (Dash + 2 Charms).',
         },
       ],
       proTips: [
