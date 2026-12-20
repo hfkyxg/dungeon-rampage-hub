@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles } from 'lucide-react';
+import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles, Maximize2, X } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { PETS } from '@/data/pets';
@@ -49,6 +49,7 @@ export function HeroBuildCalculator({
   const [hasChefBrownStew, setHasChefBrownStew] = useState(false);
   const [hasDefensePotion, setHasDefensePotion] = useState(false);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const [lightboxSkin, setLightboxSkin] = useState<{ name: string; imageUrl: string } | null>(null);
 
   const maxLevel = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
   const effectiveLevel = Math.min(level, maxLevel);
@@ -381,56 +382,116 @@ export function HeroBuildCalculator({
               className="w-full rounded-xl border border-zinc-800 bg-zinc-950 object-contain"
             />
           </div>
+        </div>
+      </div>
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                Skins Oficiais ({hero.skinGallery.length})
-              </h3>
-              {activeSkinUrl && onSelectSkin && (
+      {/* Galeria Visual Ampliada de Skins Oficiais */}
+      <div className="rpg-card rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+          <div>
+            <h3 className="text-sm font-bold text-white">
+              Galeria de Skins Oficiais — {hero.name} ({hero.skinGallery.length})
+            </h3>
+            <p className="text-[11px] text-zinc-400">
+              Clique em uma skin para equipar no seu Loadout Ativo ou use a lupa para visualizar em tamanho ampliado
+            </p>
+          </div>
+          {activeSkinUrl && onSelectSkin && (
+            <button
+              type="button"
+              onClick={() => onSelectSkin(null)}
+              className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-1 text-xs font-semibold text-purple-200 hover:bg-purple-500/20"
+            >
+              Restaurar Visual Padrão
+            </button>
+          )}
+        </div>
+
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+          {hero.skinGallery.map((skin) => {
+            const skinSrc = skin.imageUrl ?? hero.imageUrl;
+            const isSelected = activeSkinUrl === skinSrc && Boolean(skin.imageUrl);
+            return (
+              <div
+                key={skin.name}
+                className={`group relative flex flex-col overflow-hidden rounded-xl border bg-zinc-950/90 transition hover:-translate-y-0.5 ${
+                  isSelected
+                    ? 'border-purple-500 ring-1 ring-purple-400/60 shadow-lg shadow-purple-500/15'
+                    : 'border-zinc-800 hover:border-zinc-600'
+                }`}
+              >
                 <button
                   type="button"
-                  onClick={() => onSelectSkin(null)}
-                  className="text-[10px] font-semibold text-purple-300 hover:underline"
+                  onClick={() => setLightboxSkin({ name: skin.name, imageUrl: skinSrc })}
+                  title="Ampliar skin"
+                  className="absolute right-2 top-2 z-10 rounded-lg border border-zinc-700/80 bg-zinc-950/80 p-1.5 text-zinc-300 opacity-85 transition hover:border-purple-400 hover:text-white"
                 >
-                  Restaurar Padrão
+                  <Maximize2 className="h-3.5 w-3.5" />
                 </button>
-              )}
-            </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              {hero.skinGallery.map((skin) => {
-                const skinSrc = skin.imageUrl ?? hero.imageUrl;
-                const isSelected = activeSkinUrl === skinSrc && Boolean(skin.imageUrl);
-                return (
-                  <button
-                    type="button"
-                    key={skin.name}
-                    onClick={() => onSelectSkin?.(isSelected ? null : skinSrc)}
-                    className={`flex items-center gap-2 rounded-xl border p-1.5 text-left transition ${
-                      isSelected
-                        ? 'border-purple-500 bg-purple-500/15 ring-1 ring-purple-400/50'
-                        : 'border-zinc-800 bg-zinc-950/80 hover:border-zinc-600'
-                    }`}
-                  >
+                <button
+                  type="button"
+                  onClick={() => onSelectSkin?.(isSelected ? null : skinSrc)}
+                  className="flex flex-1 flex-col items-center p-2.5 text-center"
+                >
+                  <div className="flex h-32 w-full items-center justify-center rounded-lg bg-gradient-to-b from-zinc-900 to-black/80 p-1.5">
                     <GameAssetImage
                       src={skinSrc}
                       alt={skin.name}
                       fallbackLabel={skin.name}
-                      className="h-9 w-9 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                      className="h-full w-full object-contain"
                     />
-                    <div className="min-w-0">
-                      <div className="truncate text-[11px] font-medium text-zinc-200" title={skin.name}>
-                        {skin.name}
-                      </div>
-                      {isSelected && <div className="text-[9px] font-bold text-purple-300">Ativa</div>}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                  </div>
+                  <div className="mt-2 text-xs font-bold text-white leading-snug">{skin.name}</div>
+                  <div className={`mt-0.5 text-[10px] font-semibold ${isSelected ? 'text-purple-300' : 'text-zinc-500'}`}>
+                    {isSelected ? '✓ Equipada no Loadout' : 'Clique para equipar'}
+                  </div>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
+
+      {lightboxSkin && (
+        <div
+          onClick={() => setLightboxSkin(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-md w-full rounded-2xl border border-purple-500/40 bg-zinc-950 p-5 text-center space-y-3 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxSkin(null)}
+              className="absolute right-3 top-3 rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <div className="text-base font-bold text-white">{lightboxSkin.name}</div>
+            <div className="flex h-80 items-center justify-center rounded-xl bg-black/70 p-3">
+              <GameAssetImage
+                src={lightboxSkin.imageUrl}
+                alt={lightboxSkin.name}
+                fallbackLabel={lightboxSkin.name}
+                className="h-full w-full object-contain"
+              />
+            </div>
+            {onSelectSkin && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectSkin(lightboxSkin.imageUrl);
+                  setLightboxSkin(null);
+                }}
+                className="w-full rounded-xl bg-purple-600 py-2 text-xs font-semibold text-white hover:bg-purple-500"
+              >
+                Equipar esta Skin no Loadout
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Guia de Progressão: Ordem de Skills, Armas para Comprar/Roletar & Dicas */}
       <div className="grid gap-6 lg:grid-cols-3">
@@ -512,54 +573,89 @@ export function HeroBuildCalculator({
               )}
             </div>
 
-            <div className="grid gap-4 md:grid-cols-3 text-xs">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
-                <div className="font-bold text-amber-300">Armas Recomendadas (3 Slots)</div>
-                <div className="space-y-2">
-                  {combo.weaponLoadout.map((w, idx) => (
-                    <div key={idx} className="flex items-center gap-2.5 rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-1.5">
+            {/* Armas Recomendadas (3 Slots) — Full Width com Ícones dos Melhores Modificadores */}
+            <div className="space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                Armas Recomendadas & Melhores Modificadores (3 Slots)
+              </div>
+              <div className="grid gap-3 md:grid-cols-3 text-xs">
+                {combo.weaponLoadout.map((w, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col justify-between rounded-xl border border-purple-500/35 bg-zinc-950/85 p-3.5 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
                       <GameAssetImage
                         src={w.imageUrl}
                         alt={w.name}
                         fallbackLabel={w.name}
-                        className="h-9 w-9 shrink-0 rounded-md border border-purple-500/30 bg-zinc-950 object-contain p-0.5"
+                        className="h-14 w-14 shrink-0 rounded-xl border border-purple-500/40 bg-zinc-900 object-contain p-1"
                       />
                       <div className="min-w-0">
-                        <div className="truncate font-semibold text-white">{w.name}</div>
-                        <div className="truncate text-[10px] text-purple-300">{w.mods}</div>
+                        <div className="text-[10px] font-bold uppercase text-amber-300">{w.slotLabel}</div>
+                        <div className="text-sm font-bold text-white leading-snug">{w.name}</div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">{w.whyUse}</p>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
+                    <div className="space-y-1.5 border-t border-zinc-800/80 pt-2.5">
+                      <div className="text-[10px] font-semibold uppercase text-zinc-500">Melhores Modificadores:</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {w.modBadges.map((mod) => (
+                          <span
+                            key={mod.label}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                              mod.isLegendary
+                                ? 'border-purple-500/50 bg-purple-500/15 text-purple-200'
+                                : 'border-amber-500/35 bg-amber-500/10 text-amber-200'
+                            }`}
+                          >
+                            <GameAssetImage
+                              src={mod.iconUrl}
+                              alt={mod.label}
+                              fallbackLabel={mod.label}
+                              className="h-4 w-4 shrink-0 rounded object-contain"
+                            />
+                            {mod.label}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 text-xs">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 space-y-2">
                 <div className="font-bold text-purple-300">Melhor Pet: {bestPet.name}</div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-3">
                   <GameAssetImage
                     src={bestPet.imageUrl}
                     alt={bestPet.name}
                     fallbackLabel={bestPet.name}
-                    className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                    className="h-12 w-12 rounded-xl border border-zinc-700 bg-zinc-900 object-contain p-1"
                   />
-                  <p className="text-[11px] text-zinc-300">{combo.petReason}</p>
+                  <p className="text-xs leading-relaxed text-zinc-300">{combo.petReason}</p>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 space-y-2">
                 <div className="font-bold text-emerald-300">Melhores Power-Ups (Slots 1–3)</div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   {bestItems.map((item) => (
-                    <GameAssetImage
-                      key={item!.id}
-                      src={item!.imageUrl}
-                      alt={item!.name}
-                      fallbackLabel={item!.name}
-                      className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
-                    />
+                    <div key={item!.id} className="flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/80 px-2 py-1">
+                      <GameAssetImage
+                        src={item!.imageUrl}
+                        alt={item!.name}
+                        fallbackLabel={item!.name}
+                        className="h-7 w-7 rounded object-contain"
+                      />
+                      <span className="text-[11px] font-medium text-zinc-200">{item!.name.split(' (')[0]}</span>
+                    </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-zinc-300">{combo.powerUpReason}</p>
+                <p className="text-xs leading-relaxed text-zinc-300">{combo.powerUpReason}</p>
               </div>
             </div>
           </div>
