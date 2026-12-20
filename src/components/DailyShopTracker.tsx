@@ -62,12 +62,12 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                   <div key={w.id} className="rounded-xl border border-purple-500/40 bg-zinc-950/80 p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        {owner && (
+                        {(w.imageUrl || owner) && (
                           <GameAssetImage
-                            src={owner.imageUrl}
-                            alt={owner.name}
-                            fallbackLabel={owner.name}
-                            className="h-10 w-10 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                            src={w.imageUrl ?? owner!.imageUrl}
+                            alt={w.name}
+                            fallbackLabel={w.name}
+                            className="h-11 w-11 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
                           />
                         )}
                         <div>

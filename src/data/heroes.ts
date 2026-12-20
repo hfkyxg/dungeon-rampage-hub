@@ -33,11 +33,18 @@ export interface HeroProgressionGuide {
   proTips: string[];
 }
 
+export interface HeroSkin {
+  name: string;
+  imageUrl?: string;
+}
+
 export interface HeroDefinition {
   id: HeroId;
   name: string;
   role: string;
   imageUrl: string;
+  trainingTreeImageUrl: string;
+  busterGifUrl?: string;
   recruitCost: string;
   damageTypes: DamageType[];
   weaponCategories: string[];
@@ -50,6 +57,7 @@ export interface HeroDefinition {
   metaBuilds: MetaBuild[];
   progressionGuide: HeroProgressionGuide;
   skins: string[];
+  skinGallery: HeroSkin[];
 }
 
 export const PROGRESSION_RULES = {
@@ -73,7 +81,9 @@ export const HEROES: HeroDefinition[] = [
     id: 'berserker',
     name: 'Berserker',
     role: 'Frontline Bruiser & Zone Control',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/d/d8/DR-BerserkerCard.png/revision/latest',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/DR-BerserkerCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e0/TrainingBerserker.png',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6f/BerserkerUlt.gif',
     recruitCost: 'Inicial / Gratuito (ou Moedas na Taverna)',
     damageTypes: ['Melee'],
     weaponCategories: ['Axes', 'Hammers', 'Heavy Throwing Weapons'],
@@ -150,12 +160,22 @@ export const HEROES: HeroDefinition[] = [
       'Chieftain Berserker',
       'The Great Khan',
     ],
+    skinGallery: [
+      { name: 'Highland Berserker', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/8a/DR-HighlandBerserker.webp' },
+      { name: 'Bravescar Berserker', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9f/DR-BravescarBerserker.webp' },
+      { name: 'Amazon Berserker', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/DR-AmazonBerserker.webp' },
+      { name: 'Chieftain Berserker', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/04/Cheiftain.webp' },
+      { name: 'Iron Lion' },
+      { name: 'The Great Khan' },
+    ],
   },
   {
     id: 'ranger',
     name: 'Ranger',
     role: 'Ranged DPS & Scroll Support',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/6e/Classic_Ranger.jpg/revision/latest/scale-to-width-down/273',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/DR-RangerCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/54/TrainingRanger.png',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/1a/RangerUlt.gif',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Shooting', 'Melee'],
     weaponCategories: ['Bow Weapons (Long, Regular, Short)', 'Sword Weapons', 'Scroll Weapons'],
@@ -207,12 +227,19 @@ export const HEROES: HeroDefinition[] = [
       ],
     },
     skins: ['Flying Arrow', "Lil' Red", 'Sleigh-er'],
+    skinGallery: [
+      { name: 'Flying Arrow', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f8/Flying_Arrow.webp' },
+      { name: "Lil' Red", imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b4/Lil-Red.webp' },
+      { name: 'Sleigh-er', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c6/Sleigh-Er.webp' },
+    ],
   },
   {
     id: 'sorcerer',
     name: 'Sorcerer',
     role: 'Arcane AoE & Utility Support',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/57/DR-SorcererCard.png/revision/latest',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/DR-SorcererCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e2/TrainingSorceror.png',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c5/SorcerorUlt.gif',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Magic'],
     weaponCategories: ['Lightning Staves (Blast, Arc, Nova)', 'Lightning Magic Weapons', 'Scroll Weapons'],
@@ -267,12 +294,17 @@ export const HEROES: HeroDefinition[] = [
       ],
     },
     skins: ['Dark Mage (DLC Steam App ID 4444110)'],
+    skinGallery: [
+      { name: 'Dark Mage (DLC 4444110)', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5b/Dark_mage_card.webp' },
+    ],
   },
   {
     id: 'battle_chef',
     name: 'Battle Chef',
     role: 'Melee Sustain & Party Buffer',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/a/a1/Untitled.png/revision/latest/scale-to-width-down/300',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fd/DR-BattleChefCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/22/TrainingChef.png',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/29/ChefUlt.gif',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: [
@@ -319,12 +351,18 @@ export const HEROES: HeroDefinition[] = [
       ],
     },
     skins: ['Tetsujin Chef', 'Biker Chef'],
+    skinGallery: [
+      { name: 'Tetsujin Chef', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/0f/Tetsujin-chef.webp' },
+      { name: 'Biker Chef', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b9/BikerChefSplash.png' },
+    ],
   },
   {
     id: 'vampire_hunter',
     name: 'Vampire Hunter',
     role: 'Tactical Ranged & Trap Control',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/f/fd/DR-VampireHunterCard.png/revision/latest',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/7f/DR-VampireHunterCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/92/TrainingHunter.png',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5c/VampireHunterUlt.gif',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Shooting', 'Melee'],
     weaponCategories: [
@@ -371,12 +409,17 @@ export const HEROES: HeroDefinition[] = [
       ],
     },
     skins: ['Leaping Tiger'],
+    skinGallery: [
+      { name: 'Leaping Tiger', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/98/Leaping-tiger.webp' },
+    ],
   },
   {
     id: 'ghost_samurai',
     name: 'Ghost Samurai',
     role: 'High-Mobility Melee Assassin',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/5/53/DR-InfernoSamuraiCard.png/revision/latest',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/45/DR-GhostSamuraiCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/TrainingSamurai.png',
+    busterGifUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/41/SamuraiUlt.gif',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: ['Katana Blades (Teleport, AoE, Ground Strike)', 'Sword Weapons', 'Light Throwing Weapons'],
@@ -418,12 +461,18 @@ export const HEROES: HeroDefinition[] = [
       ],
     },
     skins: ['Inferno Samurai', 'Zombie Samurai', 'Ronin Samurai'],
+    skinGallery: [
+      { name: 'Inferno Samurai', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b9/DR-InfernoSamurai.webp' },
+      { name: 'Zombie Samurai', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/90/DR-ZombieSamurai.webp' },
+      { name: 'Ronin Samurai', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9f/DR-RoninSamurai.webp' },
+    ],
   },
   {
     id: 'pyromancer',
     name: 'Pyromancer',
     role: 'Fire DoT & Burst Caster',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/6/6a/Pyro.PNG/revision/latest/scale-to-width-down/227',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/8/8f/DR-PyromancerCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9b/DR-Training.webp',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Magic'],
     weaponCategories: [
@@ -469,12 +518,16 @@ export const HEROES: HeroDefinition[] = [
       ],
     },
     skins: ['Hellspawn Pyro'],
+    skinGallery: [
+      { name: 'Hellspawn Pyro', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3d/Hellspawn.webp' },
+    ],
   },
   {
     id: 'dragon_knight',
     name: 'Dragon Knight',
     role: 'Spear Bruiser & Team Aura',
-    imageUrl: 'https://static.wikia.nocookie.net/dungeonrampage/images/c/c7/Fv2.png/revision/latest',
+    imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/DR-DragonknightCard.webp',
+    trainingTreeImageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9b/DR-Training.webp',
     recruitCost: 'Taverna (Moedas / Gems)',
     damageTypes: ['Melee', 'Shooting'],
     weaponCategories: [
@@ -521,6 +574,9 @@ export const HEROES: HeroDefinition[] = [
       ],
     },
     skins: ['Fallen Valkyrie'],
+    skinGallery: [
+      { name: 'Fallen Valkyrie', imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/b/b5/Fallen_Valkyrie_In-Game.webp' },
+    ],
   },
 ];
 

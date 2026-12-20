@@ -279,12 +279,20 @@ export function HeroBuildCalculator({
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/70 p-4">
+          <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/70 p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-amber-300">
               <Flame className="h-4 w-4" />
               <h3 className="text-sm font-bold">Dungeon Buster: {hero.dungeonBuster.name}</h3>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-300">{hero.dungeonBuster.description}</p>
+            {hero.busterGifUrl && (
+              <GameAssetImage
+                src={hero.busterGifUrl}
+                alt={`Dungeon Buster ${hero.dungeonBuster.name}`}
+                fallbackLabel={hero.dungeonBuster.name}
+                className="w-full rounded-xl border border-amber-500/20 bg-zinc-950 object-cover"
+              />
+            )}
+            <p className="text-xs leading-relaxed text-zinc-300">{hero.dungeonBuster.description}</p>
           </div>
 
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3">
@@ -357,22 +365,35 @@ export function HeroBuildCalculator({
           </div>
 
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Árvore de Treinamento Real (In-Game)</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              Árvore de Treinamento — {hero.name} (In-Game)
+            </h3>
             <GameAssetImage
-              src="https://static.wikia.nocookie.net/dungeonrampage/images/d/d6/DR-Training.png/revision/latest"
-              alt="Árvore de Treinamento Oficial"
-              fallbackLabel="Training"
+              src={hero.trainingTreeImageUrl}
+              alt={`Árvore de Treinamento de ${hero.name}`}
+              fallbackLabel={hero.name}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-950 object-contain"
             />
           </div>
 
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Skins Oficiais</h3>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {hero.skins.map((skin) => (
-                <span key={skin} className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[11px] text-zinc-300">
-                  {skin}
-                </span>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Skins Oficiais ({hero.skinGallery.length})</h3>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              {hero.skinGallery.map((skin) => (
+                <div
+                  key={skin.name}
+                  className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/80 p-1.5"
+                >
+                  <GameAssetImage
+                    src={skin.imageUrl ?? hero.imageUrl}
+                    alt={skin.name}
+                    fallbackLabel={skin.name}
+                    className="h-9 w-9 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                  />
+                  <span className="truncate text-[11px] font-medium text-zinc-200" title={skin.name}>
+                    {skin.name}
+                  </span>
+                </div>
               ))}
             </div>
           </div>
