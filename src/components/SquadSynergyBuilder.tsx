@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Crown, Skull, Users, Sparkles, Coins } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { TEAM_COMPOSITIONS, PARTY_SIZE_GUIDES, type PartySizeGuide } from '@/data/metaGuides';
-import { GLOBAL_FARMING_TIPS } from '@/data/farmingGuides';
+import { GLOBAL_FARMING_TIPS, BEST_FARMING_MAPS } from '@/data/farmingGuides';
 import { HEROES, type HeroId } from '@/data/heroes';
 import {
   KILL_SWITCHES,
@@ -355,6 +355,28 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
                 </div>
               ))}
             </div>
+            <details className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-2.5 text-[11px]">
+              <summary className="cursor-pointer font-bold text-sky-300">
+                Melhores Mapas: 10 Biomas UR, Grindhouse & Gems de Chefes ({BEST_FARMING_MAPS.levelingGems})
+              </summary>
+              <div className="mt-2 space-y-2 text-zinc-300">
+                <div>
+                  <strong className="text-purple-300">Ultimate Rampage (10 biomas):</strong>{' '}
+                  {BEST_FARMING_MAPS.ultimateBiomes.join(' • ')}
+                </div>
+                <div>
+                  <strong className="text-amber-300">The Grindhouse:</strong> {BEST_FARMING_MAPS.grindhouseNote}
+                </div>
+                <div className="grid gap-1 sm:grid-cols-2">
+                  {BEST_FARMING_MAPS.bossGems.map((b) => (
+                    <div key={b.map} className="flex justify-between rounded bg-zinc-900/80 px-2 py-1">
+                      <span className="truncate">{b.map}</span>
+                      <strong className="ml-2 shrink-0 text-sky-300">+{b.gems} Gems</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </details>
           </div>
         </div>
 

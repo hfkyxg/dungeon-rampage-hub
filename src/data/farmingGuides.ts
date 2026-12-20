@@ -26,6 +26,35 @@ export const GLOBAL_FARMING_TIPS = [
   },
 ] as const;
 
+export const BEST_FARMING_MAPS = {
+  ultimateBiomes: [
+    'Infinite Battleheim',
+    'Infinite Prison',
+    'Infinite Dino Park',
+    'Infinite Frostgaard',
+    'Infinite Ruins',
+    'Infinite Arena',
+    'Infinite Caverns',
+    'Infinite Barrows',
+    'Infinite Jungle',
+    'Ultimate Palace (Especial)',
+  ],
+  grindhouseNote:
+    '16 masmorras obrigatórias de 2 andares (primeiras 8 com 20 tiles — 2x maiores, ótimas para XP/Ouro; últimas 8 com 12 tiles, mais rápidas).',
+  bossGems: [
+    { league: 'Rookie League', map: 'Proving Grounds (Minotaur)', gems: 10 },
+    { league: 'Rookie League', map: 'Knight Fortress (Gauntlet)', gems: 15 },
+    { league: 'Rookie League', map: 'Icewater Caverns (Papa Yeti)', gems: 20 },
+    { league: 'Rookie League', map: 'Dark Barrows (Ghost Samurai)', gems: 25 },
+    { league: 'Rookie League', map: 'Twisted Jungle (Lava Golem)', gems: 30 },
+    { league: 'Gladiator League', map: "Prisoner's Keep (Juggernauts)", gems: 35 },
+    { league: 'Gladiator League', map: 'Battleheim (Defend Princess)', gems: 40 },
+    { league: 'Gladiator League', map: 'Cretaceous Park (Help Chef)', gems: 45 },
+    { league: 'Gladiator League', map: 'Frostgaard (Frost Troll)', gems: 50 },
+  ],
+  levelingGems: '+5 Gems por nível ganho (500 Gems totais por herói até o nível 100).',
+} as const;
+
 export const HERO_FARMING_GUIDES: Record<HeroId, HeroFarmingGuide> = {
   berserker: {
     goldTip: 'Speed Farm com Tabarzin (Midas Touch) + Carnage Axe na Campanha/Grindhouse.',
