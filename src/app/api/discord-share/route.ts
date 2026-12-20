@@ -5,9 +5,21 @@ const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_ENTRIES = 500;
+// Fallback global: X-Forwarded-For is client-controlled without a trusted
+// proxy, so per-IP limits alone can be spoofed. Cap total throughput too.
+const GLOBAL_RATE_LIMIT_MAX = 100;
+let globalWindowStart = 0;
+let globalWindowCount = 0;
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (now - globalWindowStart >= RATE_LIMIT_WINDOW_MS) {
+    globalWindowStart = now;
+    globalWindowCount = 0;
+  }
+  globalWindowCount += 1;
+  if (globalWindowCount > GLOBAL_RATE_LIMIT_MAX) return true;
+
   if (rateLimitMap.size >= RATE_LIMIT_MAX_ENTRIES) {
     for (const [key, entry] of rateLimitMap) {
       if (now > entry.resetAt) rateLimitMap.delete(key);
