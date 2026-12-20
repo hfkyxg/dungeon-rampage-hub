@@ -138,8 +138,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Dano & Defesa',
-            name: 'Planet Buster Hammer',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/12/Wpn_hammer03_lvlLgnd01.png',
+            name: 'War Scythe',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/2b/Wpn_axe03_lvlLgnd01.png',
             whyUse: 'Alterna golpes pesados com Barrier para segurar a linha de frente.',
             modBadges: [
               { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -167,7 +167,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Speed Farm (Machados)',
         mode: 'Speed Farm',
         allocationIndex: 2,
-        summary: 'Carnage Axe + Behemoth Axe + Tabarzin com Midas Touch e Brain Trust para farm rápido.',
+        summary: "Tabarzin + Olaf's Justice + War Scythe com Midas Touch e Brain Trust para farm rápido.",
         whenToUse: 'Campanha (Rookie–Champion), The Grindhouse ou para farmar Ouro/XP antes da Ascensão.',
         weaponLoadout: [
           {
@@ -183,7 +183,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • AoE Melee',
-            name: 'Behemoth Axe',
+            name: "Olaf's Justice",
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/db/Wpn_axe02_lvlLgnd01.png',
             whyUse: 'Impacto em área com crítico explosivo para salas cheias.',
             modBadges: [
@@ -194,7 +194,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Limpeza Rápida',
-            name: 'Carnage Axe',
+            name: 'War Scythe',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/2b/Wpn_axe03_lvlLgnd01.png',
             whyUse: 'Excelente DPS contínuo para subir do nível 1 ao 100 rápido.',
             modBadges: [
@@ -214,7 +214,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       {
         slotLabel: 'Slot 1 • DPS Principal',
         name: "Artemis' Bow (Long Bow)",
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/47/Wpn_bow01_lvlLgnd01.png',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_bow03_lvlLgnd01.png',
         whyUse: 'Maior alcance e perfuração em corredor para limpar ondas inteiras com Shooting Speed 75/75.',
         modBadges: [
           { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
@@ -262,7 +262,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 1 • DPS Principal',
             name: "Artemis' Bow (Long Bow)",
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/47/Wpn_bow01_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_bow03_lvlLgnd01.png',
             whyUse: 'Maior alcance e perfuração em corredor para limpar ondas inteiras.',
             modBadges: [
               { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
@@ -283,7 +283,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Mobilidade',
-            name: 'Arcane Speed Boost Scroll',
+            name: 'Forbidden Speed Boost Scroll Legendary',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
             whyUse: 'Acelera todo o grupo para fugir de Scary Speed e Poison Gas.',
             modBadges: [
@@ -307,7 +307,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 1 • Kiting Rápido',
             name: 'Onyx Bow (Short Bow)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_bow03_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/1e/Wpn_bow01_lvl50.png',
             whyUse: 'Disparos rápidos em movimento para cruzar salas sem parar.',
             modBadges: [
               { label: '5★ Plethora (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
@@ -328,7 +328,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Sprint',
-            name: 'Arcane Speed Boost Scroll',
+            name: 'Forbidden Speed Boost Scroll Legendary',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
             whyUse: 'Buff de velocidade contínuo em speedruns.',
             modBadges: [
@@ -359,7 +359,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       {
         slotLabel: 'Slot 2 • Burst Mágico',
         name: 'Electromancer Staff (Blast)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c1/Wpn_boltStaff01_lvlLgnd01.png',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_boltStaff02_lvlLgnd01.png',
         whyUse: 'Maior crescimento de dano mágico após o buff da Steam 1.0 (crescimento 8→12).',
         modBadges: [
           { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -407,7 +407,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 2 • Burst Mágico',
             name: 'Electromancer Staff (Blast)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c1/Wpn_boltStaff01_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_boltStaff02_lvlLgnd01.png',
             whyUse: 'Maior crescimento de dano mágico após buff da Steam 1.0 (8→12).',
             modBadges: [
               { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -435,12 +435,12 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Full Support (Grimoire + 2 Scrolls)',
         mode: 'Support',
         allocationIndex: 1,
-        summary: 'Lightning Grimoire para choque contínuo + 2 Scrolls para manter o time imortal.',
+        summary: 'The Bolt-onomicon para choque contínuo + 2 Scrolls para manter o time imortal.',
         whenToUse: 'Squad Full (4 jogadores) no Andar 20–25+, especialmente com No Regen ou Health Scare.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Livro de Raio',
-            name: 'Lightning Grimoire',
+            name: 'The Bolt-onomicon',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f8/Wpn_spellBook_lightning_lvlLgnd01.png',
             whyUse: 'Dano mágico em cadeia buffed na Steam 1.0 (8→10) com ótima geração de Buster.',
             modBadges: [
@@ -462,7 +462,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Velocidade',
-            name: 'Arcane Speed Boost Scroll',
+            name: 'Forbidden Speed Boost Scroll Legendary',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
             whyUse: 'Acelera todo o grupo para esquivar de armadilhas e chefes.',
             modBadges: [
@@ -524,7 +524,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Suporte & Stews (Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'The Eviscerator + Battle Pan + Power-Up Bistro Pot com Brown Stew (+25% Steam 1.0).',
+        summary: "The Eviscerator + Gordo's Pan + Power-Up Master Chef Pot Legendary com Brown Stew (+25% Steam 1.0).",
         whenToUse: 'Duo/Trio/Squad em Ultimate Rampage F15–F25+, indispensável contra No Regen e Swift Attacks.',
         weaponLoadout: [
           {
@@ -540,7 +540,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Stun & Defesa',
-            name: 'Battle Pan',
+            name: "Gordo's Pan",
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png',
             whyUse: 'Atordoa chefes e garante Barrier para sobreviver cozinhando.',
             modBadges: [
@@ -551,8 +551,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Buff do Time',
-            name: 'Power-Up Bistro Pot',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/eb/Party_defense.webp',
+            name: 'Power-Up Master Chef Pot Legendary',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/38/Wpn_pot_buff_lvl01.png',
             whyUse: 'Brown Stew (+25% Defesa Steam 1.0, até 26.75s com Cooking).',
             modBadges: [
               { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -575,7 +575,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 1 • Burst Pesado',
             name: "Porky's Revenge",
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_cleaver01_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f5/Wpn_cleaver03_lvlLgnd01.png',
             whyUse: 'Alto dano corpo a corpo aproveitando Melee Power 75/75.',
             modBadges: [
               { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -586,7 +586,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 2 • Cadência',
             name: 'Dragon Dicer (Light Cleaver)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f5/Wpn_cleaver03_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_cleaver01_lvlLgnd01.png',
             whyUse: 'Cortes rápidos para gerar estrelas de Buster e curar com Meateors.',
             modBadges: [
               { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
@@ -596,7 +596,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Stun',
-            name: 'Battle Pan',
+            name: "Gordo's Pan",
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png',
             whyUse: 'Interrompe ataques de mini-chefes enquanto causa alto dano.',
             modBadges: [
@@ -627,7 +627,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       {
         slotLabel: 'Slot 2 • Armadilha Stun (Garlic)',
         name: 'Nasal Buster Garlic Legendary',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/05/HealthBomb_small.png',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e7/Weapon_garlicTraps_001.png',
         whyUse: 'Escala com Trap Power 75/75 (Steam 1.0): atordoa chefes e hordas inteiras em área.',
         modBadges: [
           { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -675,7 +675,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 2 • Garlic Bomb (Stun AoE)',
             name: 'Nasal Buster Garlic Legendary',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/05/HealthBomb_small.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e7/Weapon_garlicTraps_001.png',
             whyUse: 'Atordoa chefes e hordas aproveitando Trap Power 75/75.',
             modBadges: [
               { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -720,7 +720,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 2 • Cadência & Perfuração',
             name: 'Blitz Crossbows (Repeating)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/99/Blitz-Crossbows.webp',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fd/Wpn_crossbow02_lvlLgnd01.png',
             whyUse: 'Disparo rápido atravessando corredores inteiros.',
             modBadges: [
               { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
@@ -731,7 +731,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 3 • Garlic Bomb (Stun)',
             name: 'Nasal Buster Garlic Legendary',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/05/HealthBomb_small.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e7/Weapon_garlicTraps_001.png',
             whyUse: 'Stun de emergência e dano extra escalando com Trap Power 75/75.',
             modBadges: [
               { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -776,7 +776,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 3 • Garlic Bomb (CC)',
             name: 'Nasal Buster Garlic Legendary',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/05/HealthBomb_small.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/e7/Weapon_garlicTraps_001.png',
             whyUse: 'Usada puramente para atordoar e ganhar espaço.',
             modBadges: [
               { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
@@ -795,7 +795,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       {
         slotLabel: 'Slot 1 • AoE Crítico & Defesa',
         name: 'Muramasa (AoE Katana)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
         whyUse: 'Cortes em 360° com Speedy + Dire (Crítico) para ativar Shadow Strike rapidamente e Barrier (-25% Melee).',
         modBadges: [
           { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
@@ -806,7 +806,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       {
         slotLabel: 'Slot 2 • Teleporte & Iron Legion',
         name: 'Kusanagi (Teleport Katana)',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
         whyUse: 'Teleporte + Shadow Strike com Unyielding + Speedy + Buster Gen para manter os 3 clones da Iron Legion sempre ativos.',
         modBadges: [
           { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -843,7 +843,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 1 • AoE Crítico & Defesa',
             name: 'Muramasa (AoE Katana)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
             whyUse: 'Cortes em área velozes com crítico alto e Barrier (-25% Melee).',
             modBadges: [
               { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
@@ -854,7 +854,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 2 • Teleporte & Iron Legion',
             name: 'Kusanagi (Teleport Katana)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
             whyUse: 'Teleporte + Shadow Strike com Buster Gen para 3 clones sempre ativos.',
             modBadges: [
               { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -888,7 +888,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 1 • Teleporte & Ouro',
             name: 'Kusanagi (Teleport Katana)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
             whyUse: 'Cruza salas em segundos e ativa Midas Touch (+25% Ouro).',
             modBadges: [
               { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
@@ -898,8 +898,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Corte Pesado',
-            name: 'Forbidden Katana',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+            name: 'Shichiseiken (Ground Strike)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/97/Wpn_katana02_lvlLgnd01.png',
             whyUse: 'Alto dano bruto com Unyielding + Dire e Barrier para limpar grupos sem cair.',
             modBadges: [
               { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -910,7 +910,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           {
             slotLabel: 'Slot 3 • AoE',
             name: 'Muramasa (AoE Katana)',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
             whyUse: 'Limpa hordas agrupadas enquanto recarrega Iron Legion.',
             modBadges: [
               { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
@@ -939,7 +939,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 2 • Chuva de Meteoros',
-        name: 'Meteor Orb (Fire Orb)',
+        name: 'Apophis (Fire Orb)',
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/Wpn_orbs01_lvlLgnd01.png',
         whyUse: 'Combo letal logo após puxar todos os inimigos com o Flame Vortex.',
         modBadges: [
@@ -971,7 +971,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Burst & Controle (Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Drake Glove + Meteor Orb + Flame Staff com Max Health 75/75.',
+        summary: 'Drake Glove + Apophis + Inferno Staff com Max Health 75/75.',
         whenToUse: 'Ultimate Rampage sem Flame Armor: sobrevive melhor com HP 75/75 enquanto agrupa hordas com Flame Vortex.',
         weaponLoadout: [
           {
@@ -987,7 +987,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Chuva de Meteoros',
-            name: 'Meteor Orb (Fire Orb)',
+            name: 'Apophis (Fire Orb)',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/Wpn_orbs01_lvlLgnd01.png',
             whyUse: 'Combo letal logo após puxar todos com o Flame Vortex.',
             modBadges: [
@@ -1016,13 +1016,13 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Full DPS (Glove + Runes)',
         mode: 'Boss DPS',
         allocationIndex: 1,
-        summary: 'Blazing Glove + Arcane Flamediver Rune + Meteor Orb para máximo dano de fogo.',
+        summary: 'Dragon Glove + Ignis Moirus Rune + Ignis Ictus Rune para máximo dano de fogo.',
         whenToUse: 'Apenas com tanque/Battle Chef protegendo (HP baixo) ou em Speed Farm de Grindhouse.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Spread Shot',
             name: 'Dragon Glove',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png',
             whyUse: 'Múltiplos projéteis de fogo que derretem chefes de perto.',
             modBadges: [
               { label: '5★ Plethora (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
@@ -1032,7 +1032,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Runa de Impacto',
-            name: 'Arcane Flamediver Rune',
+            name: 'Ignis Moirus Rune',
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/dc/Wpn_rune01_lvlLgnd01.png',
             whyUse: 'Dano explosivo contínuo aproveitando Fire Burst 75/75.',
             modBadges: [
@@ -1043,8 +1043,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • AoE',
-            name: 'Blazing Glove',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png',
+            name: 'Ignis Ictus Rune',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/50/Wpn_rune02_lvlLgnd01.png',
             whyUse: 'Alterna explosões de fogo sem pausa.',
             modBadges: [
               { label: '5★ Blazing (15%/5s)', iconUrl: MOD_ICONS.burning },
@@ -1062,8 +1062,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     weaponLoadout: [
       {
         slotLabel: 'Slot 1 • Controle & Pet DPS',
-        name: 'Valkyrie Glaive',
-        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/58/Wpn_dragonBlade02_lvl01.png',
+        name: "Gunnar's Atgeir",
+        imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9c/Wpn_dragonBlade01_lvlLgnd01.png',
         whyUse: 'Alcance longo com Stun e Animal Fury para multiplicar o dano do Vorpal Bunny e dos Dragões.',
         modBadges: [
           { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -1084,7 +1084,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
       {
         slotLabel: 'Slot 3 • Aura do Time',
-        name: 'Horn of Draco Rex',
+        name: "Tch'lok'vuu Lorx'nar's Scale",
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
         whyUse: 'Aplica buffs de Ataque, Defesa e Velocidade em área para todo o esquadrão (inclui Horn Charm 1.0).',
         modBadges: [
@@ -1105,13 +1105,13 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Spears + Charm (Rampage)',
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
-        summary: 'Valkyrie Glaive + Gungnir + Horn of Draco Rex.',
+        summary: "Gunnar's Atgeir + Gungnir + Tch'lok'vuu Lorx'nar's Scale.",
         whenToUse: 'Ultimate Rampage equilibrado: mobilidade com Dash Spear, Stun em chefes e buffs de Dragon Charm.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Controle & Pet DPS',
-            name: 'Valkyrie Glaive',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/58/Wpn_dragonBlade02_lvl01.png',
+            name: "Gunnar's Atgeir",
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9c/Wpn_dragonBlade01_lvlLgnd01.png',
             whyUse: 'Alcance longo com Stun e Animal Fury para multiplicar dano dos Dragões.',
             modBadges: [
               { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
@@ -1132,7 +1132,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Aura do Time',
-            name: 'Horn of Draco Rex',
+            name: "Tch'lok'vuu Lorx'nar's Scale",
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
             whyUse: 'Buffs de Ataque, Defesa e Velocidade em área (inclui Horn Charm 1.0).',
             modBadges: [
@@ -1150,13 +1150,13 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         name: 'Double Charm & Snare (Support)',
         mode: 'Support',
         allocationIndex: 1,
-        summary: 'Baron Spear + Attack Charm + Horn of Draco Rex com Max Mana 75/75.',
+        summary: "Spear of the Heavens + S'nar'ga'bleth Fler'darg's Claw + Tch'lok'vuu Lorx'nar's Scale com Max Mana 75/75.",
         whenToUse: 'Trio/Squad Full para Boss Melt: empilha Attack Charm + Dragon Charm + Party Power-Ups.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 • Snare Spear',
-            name: 'Baron Spear',
-            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5d/Wpn_dragonSpear02_lvlLgnd01.png',
+            name: 'Spear of the Heavens',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Wpn_dragonSpear01_lvlLgnd01.png',
             whyUse: 'Prende inimigos e chefes para o time inteiro acertar livremente.',
             modBadges: [
               { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
@@ -1166,7 +1166,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 2 • Buff Ofensivo',
-            name: 'Attack Charm',
+            name: "S'nar'ga'bleth Fler'darg's Claw",
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/13/Wpn_dragonArtifact02_lvlLgnd01.png',
             whyUse: 'Empilha dano em área para todo o esquadrão durante chefes.',
             modBadges: [
@@ -1177,7 +1177,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
           {
             slotLabel: 'Slot 3 • Aura Completa',
-            name: 'Horn of Draco Rex',
+            name: "Tch'lok'vuu Lorx'nar's Scale",
             imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
             whyUse: 'Alterna com o Attack Charm mantendo buffs quase infinitos.',
             modBadges: [

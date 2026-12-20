@@ -367,6 +367,46 @@ export function HeroBuildCalculator({
                 <strong className="text-emerald-300">Quando usar:</strong> {activeVariant.whenToUse}
               </div>
             )}
+
+            {(() => {
+              const pet = PETS.find((p) => p.id === activeVariant.bestPetId) ?? PETS[0];
+              const slots = activeVariant.bestQuickSlots
+                .map((id) => CONSUMABLES.find((c) => c.id === id))
+                .filter(Boolean);
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-500/30 bg-zinc-950/80 px-3.5 py-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <GameAssetImage
+                      src={pet.imageUrl}
+                      alt={pet.name}
+                      fallbackLabel={pet.name}
+                      className="h-7 w-7 rounded-md border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                    />
+                    <span className="text-zinc-300">
+                      <strong className="text-purple-300">Pet Ideal:</strong> {pet.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-zinc-400">Slots:</span>
+                    {slots.map((item) => (
+                      <span
+                        key={item!.id}
+                        title={item!.name}
+                        className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-200"
+                      >
+                        <GameAssetImage
+                          src={item!.imageUrl}
+                          alt={item!.name}
+                          fallbackLabel={item!.name}
+                          className="h-4 w-4 rounded object-contain"
+                        />
+                        {item!.name.split(' (')[0]}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
 

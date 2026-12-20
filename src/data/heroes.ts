@@ -164,12 +164,12 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Stardestroyer / Wrath / Planet Buster Hammer + Champions Boomerang Legendary',
+          weapon: "Stardestroyer / Wrath / Robert's Hammer + Champions Boomerang Legendary",
           targetMods: 'Stunning/Devastating (Stun) + Speedy/Swift + Buster Gen ou Barrier',
           chestTip: 'Guarde 125.000 Coins para Baú Lendário ou rolete Baú Raro (25k) no início.',
         },
         {
-          weapon: 'Tabarzin (Hand Axe) / Behemoth Axe / Carnage Axe',
+          weapon: "Tabarzin (Hand Axe) / Olaf's Justice / War Scythe",
           targetMods: 'Unyielding (+50% Dano) + Dire (25% Crit) + Stamina/Midas Touch',
           chestTip: 'Excelente para limpar hordas rápido na Campanha.',
         },
@@ -635,7 +635,7 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Drake Glove / Dragon Glove / Meteor Orb / Inferno Staff',
+          weapon: 'Drake Glove / Dragon Glove / Apophis / Inferno Staff',
           targetMods: 'Blazing (Queimadura 15% 5s) + Mammoth’s (AoE +35%) + Comprehend',
           chestTip: 'Evite depender só de fogo se o andar tiver Flame Armor.',
         },
@@ -708,7 +708,7 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: 'Gungnir (Dash) / Valkyrie Glaive (Heavy) / Horn of Draco Rex (Charm)',
+          weapon: "Gungnir (Dash) / Gunnar's Atgeir (Heavy) / Tch'lok'vuu Lorx'nar's Scale (Charm)",
           targetMods: 'Unyielding (+50% Dano) + Paralyzing/Devastating (Stun) + Animal Fury',
           chestTip: 'Dragon Charms buffam Ataque, Defesa e Velocidade de todo o time.',
         },

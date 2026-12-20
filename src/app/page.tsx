@@ -172,6 +172,39 @@ export default function Home() {
 
           {/* Main Workspace */}
           <main className="min-w-0 space-y-4">
+            {/* Barra Guiada de 4 Passos (Fluxo Intuitivo) */}
+            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-2 sm:grid-cols-4">
+              {[
+                { step: '1', label: 'Herói & Build', tab: 'heroes' as TabId, activeMatch: ['heroes'] },
+                { step: '2', label: 'Armas & Baús', tab: 'weapons' as TabId, activeMatch: ['weapons'] },
+                { step: '3', label: 'Pet & Power-Ups', tab: 'pets' as TabId, activeMatch: ['pets', 'shop'] },
+                { step: '4', label: 'Rampage & Vídeos', tab: 'squad' as TabId, activeMatch: ['squad', 'community'] },
+              ].map((g) => {
+                const isActive = g.activeMatch.includes(activeTab);
+                return (
+                  <button
+                    key={g.step}
+                    type="button"
+                    onClick={() => setActiveTab(g.tab)}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition ${
+                      isActive
+                        ? 'border-amber-400/70 bg-amber-500/15 text-amber-100'
+                        : 'border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                        isActive ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
+                      }`}
+                    >
+                      {g.step}
+                    </span>
+                    <span className="truncate">{g.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
               {TABS.map((tab) => {
                 const Icon = tab.icon;
