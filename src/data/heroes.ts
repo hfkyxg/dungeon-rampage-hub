@@ -52,11 +52,15 @@ export interface HeroDefinition {
 }
 
 export const PROGRESSION_RULES = {
-  maxHeroLevel: 100,
+  maxBaseLevel: 100,
+  maxAscendedLevel: 150,
+  maxHeroLevel: 150,
   totalHeroes: 8,
-  maxAccountLevel: 800,
+  maxAccountLevel: 1200,
   pointsPerLevel: 2,
-  maxTrainingPoints: 200,
+  ascensionBonusPoints: 10,
+  maxTrainingPointsBase: 200,
+  maxTrainingPointsAscended: 310,
   maxPointsPerStat: 75,
   retrainCostGems: 20,
   defenseCapSteam: 75,
@@ -510,6 +514,12 @@ export const HEROES: HeroDefinition[] = [
     skins: ['Fallen Valkyrie'],
   },
 ];
+
+export function calculateAvailableTrainingPoints(level: number, isAscended: boolean): number {
+  const maxLvl = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
+  const clamped = Math.max(1, Math.min(maxLvl, Math.floor(level)));
+  return clamped * PROGRESSION_RULES.pointsPerLevel + (isAscended ? PROGRESSION_RULES.ascensionBonusPoints : 0);
+}
 
 export function calculateTrainingTotal(allocation: Record<string, number>): number {
   return Object.values(allocation).reduce((sum, val) => sum + Math.max(0, Math.min(75, val)), 0);

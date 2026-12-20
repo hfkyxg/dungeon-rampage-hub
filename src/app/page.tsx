@@ -43,7 +43,7 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-zinc-300">
               <button onClick={() => setActiveTab('heroes')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
-                8 Heróis • Nível 100
+                8 Heróis • Nível 100 → 150 (Ascensão)
               </button>
               <button onClick={() => setActiveTab('weapons')} className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 hover:border-purple-500/50">
                 689 Armas • 12 Mods Lendários

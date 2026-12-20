@@ -5,6 +5,7 @@ import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb
 import {
   HEROES,
   PROGRESSION_RULES,
+  calculateAvailableTrainingPoints,
   calculateDefenseCap,
   calculateTrainingTotal,
   type HeroDefinition,
@@ -16,6 +17,7 @@ export function HeroBuildCalculator() {
   const hero = useMemo(() => HEROES.find((h) => h.id === selectedHeroId) ?? HEROES[0], [selectedHeroId]);
 
   const [level, setLevel] = useState<number>(100);
+  const [isAscended, setIsAscended] = useState<boolean>(false);
   const [allocation, setAllocation] = useState<Record<string, number>>(() => ({
     ...HEROES[0].metaBuilds[0].allocation,
   }));
@@ -25,7 +27,9 @@ export function HeroBuildCalculator() {
   const [hasDefensePotion, setHasDefensePotion] = useState(false);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
 
-  const availablePoints = level * PROGRESSION_RULES.pointsPerLevel;
+  const maxLevel = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
+  const effectiveLevel = Math.min(level, maxLevel);
+  const availablePoints = calculateAvailableTrainingPoints(effectiveLevel, isAscended);
   const usedPoints = calculateTrainingTotal(allocation);
   const remainingPoints = availablePoints - usedPoints;
 
@@ -142,15 +146,30 @@ export function HeroBuildCalculator() {
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-zinc-300">
-              <span>Nível do Herói (Máx 100)</span>
-              <span className="font-bold text-amber-300">Nível {level}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300">
+              <span>Nível do Herói (Base 100 • Ascensão 150)</span>
+              <div className="flex items-center gap-3">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
+                  <input
+                    type="checkbox"
+                    checked={isAscended}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setIsAscended(next);
+                      if (!next && level > 100) setLevel(100);
+                    }}
+                    className="accent-amber-500"
+                  />
+                  Ascensão (+10 pts, até Nível 150)
+                </label>
+                <span className="font-bold text-amber-300">Nível {effectiveLevel}</span>
+              </div>
             </div>
             <input
               type="range"
               min={1}
-              max={100}
-              value={level}
+              max={maxLevel}
+              value={effectiveLevel}
               onChange={(e) => setLevel(Number(e.target.value))}
               className="w-full accent-purple-500"
             />

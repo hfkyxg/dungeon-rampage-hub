@@ -164,7 +164,7 @@ export function WeaponSynergyLab() {
           <input
             type="range"
             min={1}
-            max={100}
+            max={150}
             value={weaponLevel}
             onChange={(e) => setWeaponLevel(Number(e.target.value))}
             className="w-full accent-purple-500"

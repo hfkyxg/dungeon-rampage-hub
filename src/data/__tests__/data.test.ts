@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { HEROES, PROGRESSION_RULES, calculateDefenseCap, calculateTrainingTotal } from '../heroes';
+import {
+  HEROES,
+  PROGRESSION_RULES,
+  calculateAvailableTrainingPoints,
+  calculateDefenseCap,
+  calculateTrainingTotal,
+} from '../heroes';
 import { LEGENDARY_MODIFIERS, STANDARD_MODIFIERS, CONFIRMED_WEAPONS } from '../weapons';
 import { PETS } from '../pets';
 import { CONSUMABLES } from '../consumables';
@@ -43,7 +49,10 @@ describe('Dungeon Rampage Real Data Integrity', () => {
     });
   });
 
-  it('calculates training totals and defense caps for Steam (75%) and Classic (50%)', () => {
+  it('calculates training totals, Ascension (100 -> 150), and defense caps', () => {
+    expect(calculateAvailableTrainingPoints(100, false)).toBe(200);
+    expect(calculateAvailableTrainingPoints(150, false)).toBe(200);
+    expect(calculateAvailableTrainingPoints(150, true)).toBe(310);
     expect(calculateTrainingTotal({ a: 75, b: 75, c: 50, d: 0 })).toBe(200);
 
     const steamCap = calculateDefenseCap({

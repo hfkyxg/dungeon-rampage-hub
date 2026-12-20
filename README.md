@@ -57,7 +57,7 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 <details open>
 <summary><strong>1. Calculadora de Heróis, Defense Cap & Ordem de Progressão</strong></summary>
 
-- Simulador de **Training Points** (`2` pontos por nível, até `200` no nível 100, teto `75/75` por atributo).
+- Simulador de **Training Points** (`2` pontos por nível, até `200` no **Nível 100** base; ao fazer **Ascensão**, ganha `+10` pontos iniciais e desbloqueia até o **Nível 150** = `310` pontos).
 - Simulador de **Defense Cap** para **Steam (`75%`)** e **Clássico (`50%`)**, somando pontos de treinamento, modificadores lendários (*Barrier*, *Cover*, *Comprehend*), *Brown Stew* e poções, com alerta automático de *overcap*.
 - **Guia de Progressão** integrado com ordem exata de skills, armas para comprar/roletar e dicas práticas.
 
@@ -66,13 +66,17 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 <details>
 <summary><strong>2. Laboratório de Armas (689 Armas), Baús & 12 Mods Lendários</strong></summary>
 
+![Armas Lendárias e Builds](public/images/builds-weapons.jpg)
+
 - Simulador de **Baús** (*Comum 1k*, *Incomum 4k*, *Raro 25k*, *Lendário 125k Coins*) sorteando entre os **21 modificadores padrão (`1★–5★`)** e **12 modificadores lendários**.
-- Calculadora escalável por nível da arma para `Stamina`, `Aptitude`, `Beast Master` e `Animal Fury`.
+- Calculadora escalável por nível da arma (até **Nível 150**) para `Stamina`, `Aptitude`, `Beast Master` e `Animal Fury`.
 
 </details>
 
 <details>
-<summary><strong>3. Loja Diária (09:00 UTC), Pets & Taverna LFG</strong></summary>
+<summary><strong>3. Loja Diária (09:00 UTC), Power-Ups, Pets & Taverna LFG</strong></summary>
+
+![Power-Ups, Poções e Ensopados](public/images/powerups-showcase.jpg)
 
 - Rotação diária determinística sincronizada às `09:00 UTC` (`06:00 BRT`) com **Armas do Dia**, **Pet em Destaque** e **Consumíveis Recomendados**.
 - **Central de Vídeos**: carregamento de vídeos locais (`.mp4`, `.webm`, `.ogg`) e links do YouTube (`youtube-nocookie.com`).

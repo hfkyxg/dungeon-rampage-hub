@@ -30,7 +30,7 @@ export function PetCompendium() {
             <input
               type="range"
               min={1}
-              max={100}
+              max={150}
               value={weaponLevel}
               onChange={(e) => setWeaponLevel(Number(e.target.value))}
               className="w-32 accent-purple-500"
