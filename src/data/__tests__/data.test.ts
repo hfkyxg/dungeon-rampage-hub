@@ -20,6 +20,15 @@ import { KILL_SWITCHES, calculateUltimateRampageFloorReward } from '../killSwitc
 import { HERO_META_COMBOS, PARTY_SIZE_GUIDES, TEAM_COMPOSITIONS } from '../metaGuides';
 import { BEST_FARMING_MAPS, GLOBAL_FARMING_TIPS, HERO_FARMING_GUIDES } from '../farmingGuides';
 import { CURATED_TX_LUCDR_VIDEOS, COMMUNITY_CHANNELS } from '../community';
+import {
+  PLAYER_GUIDES,
+  GAME_GLOSSARY,
+  GAME_MODES,
+  GAME_CURRENCIES,
+  WEEKLY_ROUTINE,
+  STARTER_FAQ,
+  type GuideTabTarget,
+} from '../playerGuides';
 
 const HERO_IDS = new Set<HeroId>(HEROES.map((h) => h.id));
 const PET_IDS = new Set(PETS.map((p) => p.id));
@@ -71,6 +80,13 @@ describe('Dungeon Rampage Real Data Integrity', () => {
         expect(CONSUMABLE_IDS.has(slotId), `${hero.id} quickSlot "${slotId}" not in CONSUMABLES`).toBe(true);
       }
       expect(combo.variants.length).toBeGreaterThanOrEqual(2);
+      const coveredIndices = new Set(combo.variants.map((v) => v.allocationIndex));
+      for (let idx = 0; idx < hero.metaBuilds.length; idx++) {
+        expect(
+          coveredIndices.has(idx),
+          `${hero.id} metaBuild[${idx}] ("${hero.metaBuilds[idx].name}") is not reachable from any variant card`
+        ).toBe(true);
+      }
 
       for (const variant of combo.variants) {
         expect(
@@ -135,6 +151,12 @@ describe('Dungeon Rampage Real Data Integrity', () => {
       CONSUMABLES,
       KILL_SWITCHES,
       HERO_META_COMBOS,
+      PLAYER_GUIDES,
+      GAME_GLOSSARY,
+      GAME_MODES,
+      GAME_CURRENCIES,
+      WEEKLY_ROUTINE,
+      STARTER_FAQ,
     });
     expect(serializedAllData).not.toContain('static.wikia.nocookie.net');
     const forbiddenPlaceholders = [
@@ -165,6 +187,10 @@ describe('Dungeon Rampage Real Data Integrity', () => {
           const lgndMods = slot.modBadges.filter((m) => m.isLegendary);
           expect(stdMods).toHaveLength(2);
           expect(lgndMods).toHaveLength(1);
+          expect(stdMods[0].label).not.toBe(stdMods[1].label);
+          for (const badge of slot.modBadges) {
+            expect(badge.iconUrl.startsWith('https://static.wikitide.net/')).toBe(true);
+          }
           for (const mod of stdMods) {
             const matched = allowed.some((prefix) => mod.label.includes(prefix));
             expect(matched, `Illegal modifier "${mod.label}" on weapon "${slot.name}" (${hero.id})`).toBe(true);
@@ -251,5 +277,90 @@ describe('Dungeon Rampage Real Data Integrity', () => {
     expect(classicCap.cap).toBe(50);
     expect(classicCap.effectiveDefense).toBe(50);
     expect(classicCap.isOvercapped).toBe(false);
+  });
+});
+
+describe('Player Guides Codex (all player profiles)', () => {
+  const VALID_TABS: GuideTabTarget[] = ['heroes', 'weapons', 'squad', 'pets', 'shop', 'community'];
+
+  it('contains all 6 player profiles with complete step-by-step content', () => {
+    expect(PLAYER_GUIDES.map((p) => p.id)).toEqual([
+      'iniciante',
+      'casual',
+      'competitivo',
+      'tryhard',
+      'rush',
+      'slow',
+    ]);
+
+    for (const guide of PLAYER_GUIDES) {
+      expect(guide.label.trim().length).toBeGreaterThan(2);
+      expect(guide.tagline.trim().length).toBeGreaterThan(5);
+      expect(guide.description.trim().length).toBeGreaterThan(40);
+      expect(guide.roadmap.length).toBeGreaterThanOrEqual(6);
+      expect(guide.dos.length).toBeGreaterThanOrEqual(4);
+      expect(guide.donts.length).toBeGreaterThanOrEqual(4);
+      expect(guide.proTips.length).toBeGreaterThanOrEqual(4);
+      expect(guide.keyModes.length).toBeGreaterThanOrEqual(3);
+      expect(guide.recommendedHeroes.length).toBeGreaterThanOrEqual(3);
+      expect(guide.nextTabs.length).toBeGreaterThanOrEqual(3);
+
+      for (const step of guide.roadmap) {
+        expect(step.title.trim().length).toBeGreaterThan(3);
+        expect(step.detail.trim().length).toBeGreaterThan(20);
+      }
+      for (const pick of guide.recommendedHeroes) {
+        expect(
+          HERO_IDS.has(pick.heroId),
+          `Profile "${guide.id}" references unknown hero "${pick.heroId}"`
+        ).toBe(true);
+        expect(pick.why.trim().length).toBeGreaterThan(20);
+      }
+      for (const link of guide.nextTabs) {
+        expect(
+          VALID_TABS.includes(link.tab),
+          `Profile "${guide.id}" links to unknown tab "${link.tab}"`
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('glossary, modes, currencies, weekly routine and FAQ are complete and unique', () => {
+    expect(GAME_GLOSSARY.length).toBeGreaterThanOrEqual(25);
+    const terms = GAME_GLOSSARY.map((t) => t.term.toLowerCase());
+    expect(new Set(terms).size).toBe(terms.length);
+    for (const entry of GAME_GLOSSARY) {
+      expect(entry.definition.trim().length).toBeGreaterThan(20);
+      expect(['Progressão', 'Combate', 'Economia', 'Modos', 'Mods & Rolagens']).toContain(
+        entry.category
+      );
+    }
+
+    expect(GAME_MODES.length).toBeGreaterThanOrEqual(5);
+    for (const mode of GAME_MODES) {
+      expect(mode.description.length).toBeGreaterThan(40);
+      expect(mode.whoFor.length).toBeGreaterThan(10);
+      expect(mode.rewards.length).toBeGreaterThan(10);
+    }
+
+    expect(GAME_CURRENCIES.length).toBeGreaterThanOrEqual(3);
+    for (const currency of GAME_CURRENCIES) {
+      expect(currency.howToEarn.length).toBeGreaterThan(30);
+      expect(currency.howToSpend.length).toBeGreaterThan(20);
+    }
+
+    expect(WEEKLY_ROUTINE.length).toBeGreaterThanOrEqual(8);
+    const routineIds = WEEKLY_ROUTINE.map((t) => t.id);
+    expect(new Set(routineIds).size).toBe(routineIds.length);
+    for (const task of WEEKLY_ROUTINE) {
+      expect(['Diária', 'Semanal', 'Por run', 'Contínuo']).toContain(task.cadence);
+      expect(task.detail.length).toBeGreaterThan(20);
+    }
+
+    expect(STARTER_FAQ.length).toBeGreaterThanOrEqual(8);
+    for (const item of STARTER_FAQ) {
+      expect(item.q.length).toBeGreaterThan(10);
+      expect(item.a.length).toBeGreaterThan(30);
+    }
   });
 });

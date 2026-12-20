@@ -1,23 +1,68 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Swords, ShieldAlert, PawPrint, ShoppingBag, Users, Globe, Sparkles } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import {
+  BookOpen,
+  Swords,
+  ShieldAlert,
+  PawPrint,
+  ShoppingBag,
+  Users,
+  Globe,
+  Sparkles,
+} from 'lucide-react';
 import { HEROES, type HeroId } from '@/data/heroes';
 import { PETS } from '@/data/pets';
 import { CONSUMABLES } from '@/data/consumables';
 import { LiveTelemetryBar } from '@/components/LiveTelemetryBar';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { HeroBuildCalculator } from '@/components/HeroBuildCalculator';
-import { WeaponSynergyLab } from '@/components/WeaponSynergyLab';
-import { PetCompendium } from '@/components/PetCompendium';
-import { DailyShopTracker } from '@/components/DailyShopTracker';
-import { SquadSynergyBuilder } from '@/components/SquadSynergyBuilder';
-import { CommunityMediaHub } from '@/components/CommunityMediaHub';
 
-type TabId = 'heroes' | 'weapons' | 'squad' | 'pets' | 'shop' | 'community';
+type TabId = 'guides' | 'heroes' | 'weapons' | 'squad' | 'pets' | 'shop' | 'community';
+
+function TabSkeleton() {
+  return (
+    <div className="animate-pulse space-y-4" aria-hidden="true">
+      <div className="h-8 w-64 rounded-xl bg-zinc-900" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="h-28 rounded-xl bg-zinc-900/80" />
+        ))}
+      </div>
+      <div className="h-64 rounded-2xl bg-zinc-900/60" />
+    </div>
+  );
+}
+
+const GuideCodex = dynamic(
+  () => import('@/components/GuideCodex').then((m) => m.GuideCodex),
+  { loading: TabSkeleton }
+);
+const WeaponSynergyLab = dynamic(
+  () => import('@/components/WeaponSynergyLab').then((m) => m.WeaponSynergyLab),
+  { loading: TabSkeleton }
+);
+const PetCompendium = dynamic(
+  () => import('@/components/PetCompendium').then((m) => m.PetCompendium),
+  { loading: TabSkeleton }
+);
+const DailyShopTracker = dynamic(
+  () => import('@/components/DailyShopTracker').then((m) => m.DailyShopTracker),
+  { loading: TabSkeleton }
+);
+const SquadSynergyBuilder = dynamic(
+  () => import('@/components/SquadSynergyBuilder').then((m) => m.SquadSynergyBuilder),
+  { loading: TabSkeleton }
+);
+const CommunityMediaHub = dynamic(
+  () => import('@/components/CommunityMediaHub').then((m) => m.CommunityMediaHub),
+  { loading: TabSkeleton }
+);
 
 const TABS: { id: TabId; label: string; badge?: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'heroes', label: 'Heróis & Builds', badge: '8 Classes', icon: ShieldAlert },
+  { id: 'guides', label: 'Guias & Perfis', badge: 'Iniciante → Tryhard', icon: BookOpen },
   { id: 'weapons', label: 'Arsenal & Forja', badge: '689 Armas', icon: Swords },
   { id: 'squad', label: 'Rampage & Squad', badge: 'F1–F25+', icon: Users },
   { id: 'pets', label: 'Pets', badge: '8 Pets', icon: PawPrint },
@@ -186,6 +231,7 @@ export default function Home() {
                   onClick={() => {
                     setSelectedHeroId(h.id);
                     setSelectedSkinUrl(null);
+                    setActiveTab('heroes');
                   }}
                   className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
                     active
@@ -209,6 +255,16 @@ export default function Home() {
 
       {/* Full-Width 1280px Main Content Area */}
       <main className="mx-auto max-w-7xl px-4 py-6">
+        {activeTab === 'guides' && (
+          <GuideCodex
+            onNavigate={(tab) => setActiveTab(tab as TabId)}
+            onSelectHero={(id) => {
+              setSelectedHeroId(id);
+              setSelectedSkinUrl(null);
+              setActiveTab('heroes');
+            }}
+          />
+        )}
         {activeTab === 'heroes' && (
           <HeroBuildCalculator
             selectedHeroId={selectedHeroId}
