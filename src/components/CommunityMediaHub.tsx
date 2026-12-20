@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ExternalLink,
   Film,
+  Lightbulb,
   Newspaper,
   Plus,
   Send,
@@ -318,6 +319,14 @@ export function CommunityMediaHub() {
                 </div>
                 <span className="text-zinc-500">{activeVideo.addedAt}</span>
               </div>
+              {activeVideo.summary && (
+                <div className="border-t border-zinc-800 bg-zinc-950 px-4 py-3">
+                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    <Lightbulb className="h-3.5 w-3.5" /> O que você vai aprender neste vídeo
+                  </div>
+                  <p className="text-xs leading-relaxed text-zinc-300">{activeVideo.summary}</p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2.5">
@@ -358,6 +367,12 @@ export function CommunityMediaHub() {
                       <div className="text-[11px] text-zinc-400">
                         {v.sourceType === 'local' ? 'Arquivo Local' : 'YouTube'} • {v.heroTag}
                       </div>
+                      {v.summary && (
+                        <div className="mt-0.5 flex items-center gap-1 text-[10px] text-amber-400/90">
+                          <Lightbulb className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{v.summary}</span>
+                        </div>
+                      )}
                     </button>
                     <button
                       onClick={() => handleRemoveVideo(v.id)}

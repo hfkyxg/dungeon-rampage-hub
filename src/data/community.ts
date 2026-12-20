@@ -23,6 +23,8 @@ export interface CommunityVideo {
   embedUrl?: string;
   localUrl?: string;
   addedAt: string;
+  /** Resumo honesto do conteúdo do vídeo (extraído da descrição oficial). */
+  summary?: string;
 }
 
 export interface LfgPost {
@@ -52,6 +54,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/-rV8CvMdhkQ',
     addedAt: 'Guia Oficial',
+    summary:
+      'Guia da Cazadora Vampira: como aproveitar o potencial, otimizar o dano e tirar o máximo das habilidades. Inclui link do Discord da comunidade.',
   },
   {
     id: 'tx-sorcerer',
@@ -61,6 +65,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/Aitg6wt4uMM',
     addedAt: 'Guia Oficial',
+    summary:
+      'Guia do Mago: dicas e estratégias para aproveitar as habilidades, melhorar o dano e dominar o personagem. Inclui link do Discord.',
   },
   {
     id: 'tx-samurai',
@@ -70,6 +76,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/VEgb7flFvXc',
     addedAt: 'Guia Oficial',
+    summary:
+      'Guia do Samurai: estatísticas, melhores armas, quais Power-Ups levar e dicas/truques para tirar todo o potencial do personagem.',
   },
   {
     id: 'tx-chef',
@@ -79,6 +87,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/8EqJXW3Ns-g',
     addedAt: '2026-12-06',
+    summary:
+      'Guia do Chef no Remastered 1.0: habilidades, características, estratégias e dicas para dominar o personagem.',
   },
   {
     id: 'tx-berserker',
@@ -88,6 +98,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/G_lul2_UL7A',
     addedAt: '2026-11-22',
+    summary:
+      'Guia completo do Berserker: como aproveitar as habilidades, as melhores combinações e pontos de atenção para turbinar o personagem. Inclui link do Discord da comunidade.',
   },
   {
     id: 'tx-ranger',
@@ -97,6 +109,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/AeEedzLaYdE',
     addedAt: '2026-11-19',
+    summary:
+      'Guia definitiva da Arquera: habilidades, combinações e dicas para aproveitar ao máximo o potencial do personagem no Remastered 1.0.',
   },
   {
     id: 'tx-pyro',
@@ -106,6 +120,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/xtOUjqVfEuY',
     addedAt: '2026-11-10',
+    summary:
+      'Guia definitivo do Pyromancer: habilidades, combinações e estratégias para transformá-lo em uma máquina de destruição.',
   },
   {
     id: 'tx-dk',
@@ -115,6 +131,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/ACDH72HqzsY',
     addedAt: '2026-11-08',
+    summary:
+      'Guia do Dragon Knight: como usar o personagem, habilidades, combinações e dicas para aproveitá-lo ao máximo.',
   },
   {
     id: 'tx-farm',
@@ -124,6 +142,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/hD-tI2vnsN8',
     addedAt: '2026-11-15',
+    summary:
+      'Como ganhar milhões de moedas e subir EXP rápido: método para acumular riqueza e experiência e acelerar o progresso.',
   },
   {
     id: 'ian-gold-gems',
@@ -142,6 +162,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/G4iA7tiMpog',
     addedAt: 'Farm XP',
+    summary:
+      'Uma das maneiras mais rápidas e eficazes de farmar EXP para subir de nível sem perder tempo.',
   },
   {
     id: 'ian-powerups',
@@ -160,6 +182,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/6iskZrlHl8A',
     addedAt: 'Loja',
+    summary:
+      'Revisão das armas lendárias da loja: valem a pena gastar as moedas? Poderiam mudar o META? Comparação para decidir entre as armas.',
   },
   {
     id: 'samu-3-weapons',
@@ -169,6 +193,8 @@ export const CURATED_TX_LUCDR_VIDEOS: CommunityVideo[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube-nocookie.com/embed/xKim3n7muUY',
     addedAt: 'Armas',
+    summary:
+      'Análise das 3 armas da loja — Picadora de Dragones, Bastón Inferno e Ira (150.000 moedas cada): revisão de poderes, modificadores e utilidade para decidir qual vale a pena comprar.',
   },
 ];
 

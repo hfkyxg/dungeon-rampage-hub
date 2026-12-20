@@ -16,12 +16,16 @@ import {
   Coins,
   Play,
   Compass,
+  GitBranch,
+  Gem,
 } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { HERO_FARMING_GUIDES } from '@/data/farmingGuides';
 import { PETS } from '@/data/pets';
-import { CONSUMABLES } from '@/data/consumables';
+import { CONSUMABLES, POWER_UP_LOADOUTS } from '@/data/consumables';
+import { STANDARD_MODIFIERS, LEGENDARY_MODIFIERS } from '@/data/weapons';
+import { getLegalStandardModifiers } from '@/data/weaponModifierPools';
 import {
   HEROES,
   PROGRESSION_RULES,
@@ -65,23 +69,32 @@ export function HeroBuildCalculator({
   const [hasChefBrownStew, setHasChefBrownStew] = useState(false);
   const [hasDefensePotion, setHasDefensePotion] = useState(false);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
-  const [lowerTab, setLowerTab] = useState<'progression' | 'farming' | 'skins'>('progression');
+  const [lowerTab, setLowerTab] = useState<'progression' | 'farming' | 'skins' | 'arvore' | 'runas'>('progression');
+  const [powerKitId, setPowerKitId] = useState<string>('build');
   const [lightboxSkin, setLightboxSkin] = useState<{ name: string; imageUrl: string } | null>(null);
 
   useEffect(() => {
     setSelectedVariantIdx(0);
     setAllocation({ ...hero.metaBuilds[0].allocation });
     setShareStatus(null);
+    setPowerKitId('build');
   }, [hero]);
+
+  useEffect(() => {
+    setPowerKitId('build');
+  }, [selectedVariantIdx]);
 
   const combo = HERO_META_COMBOS[hero.id];
   const activeVariant = combo.variants[selectedVariantIdx] ?? combo.variants[0];
   const activeWeapons = activeVariant?.weaponLoadout ?? combo.weaponLoadout;
   const activePetId = activeVariant?.bestPetId ?? combo.bestPetId;
   const activeSlots = activeVariant?.bestQuickSlots ?? combo.bestQuickSlots;
+  const activeKit = POWER_UP_LOADOUTS.find((k) => k.id === powerKitId);
+  const activeSlotIds = activeKit ? activeKit.slots : activeSlots;
   const bestPet = PETS.find((p) => p.id === activePetId) ?? PETS[0];
-  const bestItems = activeSlots.map((id) => CONSUMABLES.find((c) => c.id === id)).filter(Boolean);
+  const bestItems = activeSlotIds.map((id) => CONSUMABLES.find((c) => c.id === id)).filter(Boolean);
   const farm = HERO_FARMING_GUIDES[hero.id];
+  const targetMetaForCard = hero.metaBuilds[activeVariant?.allocationIndex ?? 0] ?? hero.metaBuilds[0];
 
   const maxLevel = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
   const effectiveLevel = Math.min(level, maxLevel);
@@ -107,8 +120,14 @@ export function HeroBuildCalculator({
     setSelectedVariantIdx(idx);
     const v = combo.variants[idx] ?? combo.variants[0];
     const targetMeta = hero.metaBuilds[v?.allocationIndex ?? 0] ?? hero.metaBuilds[0];
+    const targetSum = calculateTrainingTotal(targetMeta.allocation);
     if (level < 100) onLevelChange(100);
-    if (isAscended) {
+    if (targetSum > 200) {
+      // Build de Ascensão (300 pts = 4×75): ativa automaticamente Nv.150/Ascendido.
+      onAscendedChange(true);
+      onLevelChange(150);
+      setAllocation({ ...targetMeta.allocation });
+    } else if (isAscended) {
       const fullAscended: Record<string, number> = {};
       for (const st of hero.trainableStats) fullAscended[st.statName] = 75;
       setAllocation(fullAscended);
@@ -266,6 +285,7 @@ export function HeroBuildCalculator({
                   type="button"
                   key={v.id}
                   onClick={() => handleSelectVariant(idx)}
+                  aria-pressed={active}
                   className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition ${
                     active
                       ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10'
@@ -284,7 +304,36 @@ export function HeroBuildCalculator({
                       {active && <span className="text-[11px] font-bold text-amber-300">✓ Ativa</span>}
                     </div>
                     <div className="mt-2 text-sm font-bold text-white">{v.name}</div>
-                    <div className="mt-1 text-[11px] text-zinc-400">{statLine}</div>
+                    {/* Barras visuais dos 4 atributos (mais intuitivo que texto puro) */}
+                    <div className="mt-2 space-y-1" aria-label={`Atributos: ${statLine}`}>
+                      {hero.trainableStats.map((st) => {
+                        const val = targetMeta.allocation[st.statName] ?? 0;
+                        return (
+                          <div key={st.statName} className="flex items-center gap-1.5">
+                            <span className="w-24 shrink-0 truncate text-[9px] text-zinc-500">
+                              {st.statName}
+                            </span>
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
+                              <div
+                                className={`h-full rounded-full transition-all ${
+                                  val >= 75
+                                    ? 'bg-gradient-to-r from-amber-500 to-yellow-300'
+                                    : 'bg-gradient-to-r from-purple-500 to-amber-400'
+                                }`}
+                                style={{ width: `${Math.round((val / 75) * 100)}%` }}
+                              />
+                            </div>
+                            <span
+                              className={`w-6 text-right text-[9px] font-bold ${
+                                val >= 75 ? 'text-amber-300' : 'text-zinc-400'
+                              }`}
+                            >
+                              {val}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                   <div className="mt-2.5 border-t border-zinc-800/80 pt-2 text-[11px] text-zinc-300">
                     {v.weaponLoadout.map((w) => w.name).join(' + ')}
@@ -315,7 +364,7 @@ export function HeroBuildCalculator({
               <div className="flex items-center gap-2">
                 <Swords className="h-4 w-4 text-amber-400" />
                 <h3 className="text-base font-bold text-white">
-                  Armas Recomendadas & Melhores Modificadores (3 Slots)
+                  Armas & Modificadores
                 </h3>
               </div>
               <span className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
@@ -372,6 +421,33 @@ export function HeroBuildCalculator({
                           </span>
                         ))}
                       </div>
+
+                      {/* Pool de runas legais desta arma (explícito) */}
+                      <details className="mt-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-2.5 py-1.5">
+                        <summary className="cursor-pointer text-[11px] font-semibold text-zinc-400 hover:text-amber-300">
+                          Ver pool de runas desta arma ({getLegalStandardModifiers(w.name).length} tipos)
+                        </summary>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {getLegalStandardModifiers(w.name).map((m) => {
+                            const t5 = m.tiers.find((t) => t.stars === 5);
+                            return (
+                              <span
+                                key={m.id}
+                                title={`${m.name} — 5★: ${t5?.label ?? ''} (${t5?.value ?? ''})`}
+                                className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300"
+                              >
+                                <GameAssetImage
+                                  src={m.iconUrl ?? ''}
+                                  alt={m.name}
+                                  fallbackLabel={m.name}
+                                  className="h-3.5 w-3.5 shrink-0 rounded object-contain"
+                                />
+                                {t5 ? `${t5.label} (${t5.value})` : m.name}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </details>
                     </div>
                   </div>
                 </div>
@@ -401,9 +477,47 @@ export function HeroBuildCalculator({
             </div>
 
             <div className="rpg-card rounded-2xl p-4 space-y-2.5">
-              <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                Power-Ups (Atalhos 1, 2, 3)
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                  Power-Ups (Atalhos 1, 2, 3)
+                </div>
+                <span className="text-[10px] text-zinc-500">
+                  {activeKit ? activeKit.hint : 'Kit da build selecionada'}
+                </span>
               </div>
+
+              {/* Kits por situação — clique para trocar os 3 atalhos */}
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPowerKitId('build')}
+                  aria-pressed={!activeKit}
+                  className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                    !activeKit
+                      ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600'
+                  }`}
+                >
+                  Padrão da build
+                </button>
+                {POWER_UP_LOADOUTS.map((k) => (
+                  <button
+                    key={k.id}
+                    type="button"
+                    onClick={() => setPowerKitId(k.id)}
+                    aria-pressed={powerKitId === k.id}
+                    title={k.hint}
+                    className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                      powerKitId === k.id
+                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                        : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600'
+                    }`}
+                  >
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="flex flex-wrap gap-2">
                 {bestItems.map((item, i) => (
                   <div
@@ -423,7 +537,9 @@ export function HeroBuildCalculator({
                   </div>
                 ))}
               </div>
-              <p className="text-xs leading-relaxed text-zinc-300">{combo.powerUpReason}</p>
+              <p className="text-[11px] leading-relaxed text-zinc-400">
+                {activeKit ? activeKit.hint : combo.powerUpReason}
+              </p>
             </div>
           </div>
         </div>
@@ -465,9 +581,16 @@ export function HeroBuildCalculator({
                         onAscendedChange(next);
                         if (!next && level > 100) {
                           onLevelChange(100);
-                          const targetMeta =
-                            hero.metaBuilds[activeVariant.allocationIndex] ?? hero.metaBuilds[0];
-                          setAllocation({ ...targetMeta.allocation });
+                          // Build de Ascensão exige 300 pts: volta para a build padrão ao desativar.
+                          const fallbackIdx = combo.variants[0]?.allocationIndex ?? 0;
+                          const fallbackMeta = hero.metaBuilds[fallbackIdx] ?? hero.metaBuilds[0];
+                          const fallbackSum = calculateTrainingTotal(fallbackMeta.allocation);
+                          setSelectedVariantIdx(0);
+                          setAllocation(
+                            fallbackSum > 200
+                              ? { ...hero.metaBuilds[0].allocation }
+                              : { ...fallbackMeta.allocation }
+                          );
                         }
                       }}
                       className="accent-amber-500"
@@ -675,11 +798,15 @@ export function HeroBuildCalculator({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
           <div className="flex items-center gap-2">
             <Compass className="h-4 w-4 text-purple-400" />
-            <h3 className="text-sm font-bold text-white">Guia Completo de Progressão, Farm & Skins — {hero.name}</h3>
+            <h3 className="text-sm font-bold text-white">
+              Guias — {hero.name}
+            </h3>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {[
               { id: 'progression' as const, label: 'Ordem de Up & Dicas Pro' },
+              { id: 'arvore' as const, label: 'Árvore de Habilidades' },
+              { id: 'runas' as const, label: 'Runas & Modificadores' },
               { id: 'farming' as const, label: 'Farm (Ouro, XP & Gems)' },
               { id: 'skins' as const, label: `Skins Oficiais (${hero.skinGallery.length})` },
             ].map((tab) => (
@@ -752,6 +879,196 @@ export function HeroBuildCalculator({
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        )}
+
+        {lowerTab === 'arvore' && (
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-300">
+                <GitBranch className="h-4 w-4" /> Árvore Oficial de Treinamento — {hero.name}
+              </div>
+              <GameAssetImage
+                src={hero.trainingTreeImageUrl}
+                alt={`Árvore de Treinamento de ${hero.name}`}
+                fallbackLabel={hero.name}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 object-contain"
+              />
+              <p className="text-[11px] leading-relaxed text-zinc-400">
+                Imagem oficial da árvore de skills do jogo. Distribua seus pontos nos sliders da seção
+                &quot;Árvore de Treinamento&quot; acima — cada clique em +5/75 é aplicado em tempo real.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+                <Lightbulb className="h-4 w-4" /> O que cada Atributo faz (0 → 75)
+              </div>
+              <div className="grid gap-2.5">
+                {hero.trainableStats.map((st) => {
+                  const val = allocation[st.statName] ?? 0;
+                  const targetVal = targetMetaForCard?.allocation[st.statName] ?? 0;
+                  return (
+                    <div
+                      key={st.statName}
+                      className="rounded-xl border border-zinc-800 bg-zinc-950/85 p-3.5 space-y-1.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-white">{st.statName}</span>
+                        <span className="rounded-md border border-purple-500/40 bg-purple-500/15 px-2 py-0.5 text-[11px] font-bold text-purple-200">
+                          {val}/75
+                          {targetVal > 0 && targetVal !== val && (
+                            <span className="text-zinc-400"> • build: {targetVal}</span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-purple-500 to-amber-400 transition-all"
+                          style={{ width: `${Math.round((val / 75) * 100)}%` }}
+                        />
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-zinc-400">{st.perPointEffect}</p>
+                      {st.maxEffectAt75 && (
+                        <p className="text-[11px] font-semibold text-amber-300/90">
+                          No 75/75: {st.maxEffectAt75}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {lowerTab === 'runas' && (
+          <div className="space-y-6">
+            {/* A. Pool de runas por arma da build ativa */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+                  <Swords className="h-4 w-4" /> Runas da Build Ativa — {activeVariant.name}
+                </div>
+                <span className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  Pool oficial Wiki Miraheze por arma
+                </span>
+              </div>
+              <div className="grid gap-3 md:grid-cols-3">
+                {activeWeapons.map((w) => (
+                  <div key={w.name} className="rounded-xl border border-zinc-800 bg-zinc-950/85 p-3.5 space-y-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <GameAssetImage
+                        src={w.imageUrl}
+                        alt={w.name}
+                        fallbackLabel={w.name}
+                        className="h-9 w-9 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-bold text-white">{w.name}</div>
+                        <div className="text-[10px] text-zinc-500">{w.subType ?? w.slotLabel}</div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {getLegalStandardModifiers(w.name).map((m) => {
+                        const t5 = m.tiers.find((t) => t.stars === 5);
+                        return (
+                          <span
+                            key={m.id}
+                            title={`${m.name} — ${t5?.label ?? ''} (${t5?.value ?? ''})`}
+                            className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
+                          >
+                            <GameAssetImage
+                              src={m.iconUrl ?? ''}
+                              alt={m.name}
+                              fallbackLabel={m.name}
+                              className="h-3.5 w-3.5 shrink-0 rounded object-contain"
+                            />
+                            {t5 ? `${t5.label} (${t5.value})` : m.name}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* B. Legenda completa das runas padrão */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-300">
+                <Gem className="h-4 w-4" /> Legenda Completa — Runas Padrão ({STANDARD_MODIFIERS.length} tipos, tiers 1★–5★)
+              </div>
+              {Array.from(new Set(STANDARD_MODIFIERS.map((m) => m.category))).map((cat) => (
+                <div key={cat} className="space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">{cat}</div>
+                  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                    {STANDARD_MODIFIERS.filter((m) => m.category === cat).map((m) => {
+                      const t5 = m.tiers.find((t) => t.stars === 5);
+                      return (
+                        <div
+                          key={m.id}
+                          className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/85 p-3"
+                        >
+                          <GameAssetImage
+                            src={m.iconUrl ?? ''}
+                            alt={m.name}
+                            fallbackLabel={m.name}
+                            className="h-8 w-8 shrink-0 rounded object-contain"
+                          />
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="text-xs font-bold text-white">{m.name}</div>
+                            <div className="text-[11px] text-amber-300">
+                              5★ {t5?.label} ({t5?.value})
+                            </div>
+                            <div className="text-[10px] text-zinc-500">
+                              1★ {m.tiers[0].label} → 4★ {m.tiers[3].label}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* C. Runas lendárias */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-300">
+                <Sparkles className="h-4 w-4" /> Runas Lendárias ({LEGENDARY_MODIFIERS.length} — rolam em Baús Lendários)
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {LEGENDARY_MODIFIERS.map((l) => (
+                  <div
+                    key={l.name}
+                    className="flex items-start gap-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-3"
+                  >
+                    <GameAssetImage
+                      src={l.iconUrl ?? ''}
+                      alt={l.name}
+                      fallbackLabel={l.name}
+                      className="h-8 w-8 shrink-0 rounded object-contain"
+                    />
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-purple-100">{l.name}</span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
+                            l.stacks ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-400'
+                          }`}
+                        >
+                          {l.stacks ? 'Empilha' : 'Sem stacking'}
+                        </span>
+                      </div>
+                      <div className="text-[11px] leading-relaxed text-zinc-300">{l.effect}</div>
+                      {l.scaleUnit && (
+                        <div className="text-[10px] text-amber-300">Escala com nível: {l.scaleUnit}</div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}

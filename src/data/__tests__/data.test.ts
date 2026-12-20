@@ -14,7 +14,7 @@ import {
   STANDARD_MODIFIERS,
 } from '../weapons';
 import { PETS } from '../pets';
-import { CONSUMABLES } from '../consumables';
+import { CONSUMABLES, POWER_UP_LOADOUTS } from '../consumables';
 import { LEGAL_MODS_BY_WEAPON } from '../weaponModifierPools';
 import { KILL_SWITCHES, calculateUltimateRampageFloorReward } from '../killSwitches';
 import { HERO_META_COMBOS, PARTY_SIZE_GUIDES, TEAM_COMPOSITIONS } from '../metaGuides';
@@ -50,7 +50,8 @@ describe('Dungeon Rampage Real Data Integrity', () => {
           expect(value).toBeLessThanOrEqual(PROGRESSION_RULES.maxPointsPerStat);
           sum += value;
         }
-        expect(sum, `${hero.id} build "${build.name}" exceeds 200 base training points`).toBeLessThanOrEqual(200);
+        // Base 200 pts (Nv.100) ou 300 pts (Nv.150 pós-10 Ascensões = 4×75).
+        expect(sum, `${hero.id} build "${build.name}" exceeds 300 ascended training points`).toBeLessThanOrEqual(300);
       }
     }
   });
@@ -66,9 +67,26 @@ describe('Dungeon Rampage Real Data Integrity', () => {
     }
   });
 
-  it('contains all 8 pets and 12 consumables', () => {
+  it('contains all 8 pets and 17 obtainable consumables', () => {
     expect(PETS).toHaveLength(8);
-    expect(CONSUMABLES).toHaveLength(12);
+    expect(CONSUMABLES).toHaveLength(17);
+    // Itens legado/indisponíveis da era Steam não podem existir mais no catálogo.
+    const ids = CONSUMABLES.map((c) => c.id);
+    expect(ids).not.toContain('double-exp');
+    expect(ids).not.toContain('mana-booster');
+  });
+
+  it('validates every situational power-up kit (3 unique, obtainable slots)', () => {
+    expect(POWER_UP_LOADOUTS.length).toBeGreaterThanOrEqual(5);
+    for (const kit of POWER_UP_LOADOUTS) {
+      expect(kit.slots, `kit ${kit.id} must have 3 slots`).toHaveLength(3);
+      expect(new Set(kit.slots).size, `kit ${kit.id} has duplicate slots`).toBe(3);
+      expect(kit.label.trim().length).toBeGreaterThan(3);
+      expect(kit.hint.trim().length).toBeGreaterThan(10);
+      for (const slotId of kit.slots) {
+        expect(CONSUMABLE_IDS.has(slotId), `kit ${kit.id} references unknown slot "${slotId}"`).toBe(true);
+      }
+    }
   });
 
   it('cross-references HERO_META_COMBOS, variants, pets, quick slots, and allocation indices cleanly', () => {

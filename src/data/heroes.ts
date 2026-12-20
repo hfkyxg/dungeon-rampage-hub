@@ -154,6 +154,12 @@ export const HEROES: HeroDefinition[] = [
         mode: 'Campaign',
         allocation: { 'Melee Power': 50, Fury: 75, 'Max Health': 75, 'Ultimate Defense': 0 },
       },
+      {
+        name: 'Skirmisher (Machado + Boomerang + Rocha)',
+        mode: 'Campaign',
+        allocation: { 'Melee Power': 75, Fury: 75, 'Max Health': 50, 'Ultimate Defense': 0 },
+        notes: 'Melee 75/75 (+225) + Fury 75/75 (+24.98% vel. ataque) com os 3 tipos de arma do Berserker (wiki: Hand Axe é o baseline de DPS em M75F75); Tabarzin com Midas Touch farma ouro durante o grind.',
+      },
     ],
     progressionGuide: {
       skillUpgradeOrder: [
@@ -489,6 +495,12 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Shooting Power': 50, 'Mana Regen': 75, 'Trap Power': 0, 'Max Health': 75 },
         notes: 'Variante defensiva solo para quem prefere +375 HP extras sem depender de healer; após Ascensão (300 pts), maximize os 4 atributos em 75/75.',
       },
+      {
+        name: 'Ascensão Full-Stack (300 pts)',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Shooting Power': 75, 'Mana Regen': 75, 'Trap Power': 75, 'Max Health': 75 },
+        notes: 'Pós-10 Ascensões (200 base +10/Ascensão = 300 = 4×75): +225 Shooting Power, +375 HP, Mina Lendária a 750.975 de dano e Garlic Nuke de 6×662 dmg com spam total (wiki Training + Vampire Hunter).',
+      },
     ],
     progressionGuide: {
       skillUpgradeOrder: [
@@ -557,6 +569,12 @@ export const HEROES: HeroDefinition[] = [
         mode: 'Campaign',
         allocation: { 'Melee Power': 0, 'Spirit Energy': 75, 'Movement Speed': 50, 'Max Health': 75 },
         notes: 'Alta velocidade de movimento (+33%) para Speed Farm com Kusanagi e Muramasa.',
+      },
+      {
+        name: 'Ascensão Full-Stack (300 pts)',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Melee Power': 75, 'Spirit Energy': 75, 'Movement Speed': 75, 'Max Health': 75 },
+        notes: 'Pós-10 Ascensões (300 = 4×75): +225 Melee Power, +25% Vel. Ataque & +7 MP Regen, +50% Move Speed e +375 HP — compensa a defesa frágil do Samurai no push de UR (wiki Training).',
       },
     ],
     progressionGuide: {
@@ -636,6 +654,18 @@ export const HEROES: HeroDefinition[] = [
         allocation: { 'Burning Damage': 75, 'Fire Burst Damage': 0, 'Mana Upgrade': 50, 'Max Health': 75 },
         notes: 'Foco em dano de queimadura prolongada (Burning 75/75 = +225 DoT) mantendo +150 HP de segurança.',
       },
+      {
+        name: 'Max Burn & Burst (Boss DPS)',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Burning Damage': 75, 'Fire Burst Damage': 75, 'Mana Upgrade': 50, 'Max Health': 0 },
+        notes: 'Burning 75/75 (+225 DoT) + Fire Burst 75/75 (+75 base) no teto — Inferno Staff e Blazing escalam com as duas stats de dano; exige peel (War Rhino/tanque) pois deixa 120 HP base.',
+      },
+      {
+        name: 'Flame Vortex Farm (Runas de Corredor)',
+        mode: 'Campaign',
+        allocation: { 'Burning Damage': 75, 'Fire Burst Damage': 0, 'Mana Upgrade': 75, 'Max Health': 50 },
+        notes: 'Mana 75/75 (+75 Mana, +18.75 Regen) sustenta spam de runas com Brilliant (-60% custo); paredes de fogo + pulso limpam corredores inteiros no grind.',
+      },
     ],
     progressionGuide: {
       skillUpgradeOrder: [
@@ -713,6 +743,18 @@ export const HEROES: HeroDefinition[] = [
         name: 'Campanha Melee Burst',
         mode: 'Campaign',
         allocation: { 'Melee Power': 75, 'Super Speed': 75, 'Max Health': 50, 'Max Mana': 0 },
+      },
+      {
+        name: 'Hit-and-Run Rush (Storm Spear Farm)',
+        mode: 'Campaign',
+        allocation: { 'Melee Power': 50, 'Super Speed': 75, 'Max Health': 75, 'Max Mana': 0 },
+        notes: 'Maior mobilidade do jogo (+50.25% Move Speed) para hit-and-run na borda da horda (wiki Combat); Max Health 75/75 (+225) aguenta entrar e sair sem parar.',
+      },
+      {
+        name: 'Full-time Ranged Caster (Strike + Snare)',
+        mode: 'Ultimate Rampage',
+        allocation: { 'Melee Power': 0, 'Super Speed': 50, 'Max Health': 75, 'Max Mana': 75 },
+        notes: 'Lança em série à distância com mana máxima; Super Speed 50/75 porque a wiki aponta rendimentos decrescentes após ~66 pts ("DPS is about the same by then").',
       },
     ],
     progressionGuide: {

@@ -1,4 +1,5 @@
 import type { HeroId } from './heroes';
+import { CONFIRMED_WEAPONS, LEGENDARY_MODIFIERS, STANDARD_MODIFIERS } from './weapons';
 
 export interface ModBadge {
   label: string;
@@ -79,6 +80,35 @@ const MOD_ICONS = {
   animalFury: 'https://static.wikitide.net/dungeonrampagewiki/6/61/Animal_Fury_Legendary_Modifier.png',
 };
 
+/** Resolve imageUrl + subType de uma arma do catálogo oficial. */
+function weaponRef(name: string): { imageUrl: string; subType?: string } {
+  const w = CONFIRMED_WEAPONS.find((x) => x.name === name);
+  return { imageUrl: w?.imageUrl ?? '', subType: w?.subType };
+}
+
+const STD_BADGE_ICONS = new Map<string, string>();
+for (const m of STANDARD_MODIFIERS) {
+  for (const t of m.tiers) {
+    if (m.iconUrl && !STD_BADGE_ICONS.has(t.label)) STD_BADGE_ICONS.set(t.label, m.iconUrl);
+  }
+}
+
+const LEG_BADGE_ICONS = new Map<string, string>();
+for (const l of LEGENDARY_MODIFIERS) {
+  if (l.iconUrl) LEG_BADGE_ICONS.set(l.name, l.iconUrl);
+}
+
+/** Badge padrão 5★ com ícone oficial resolvido do tier. */
+function sb(label: string, effect: string): ModBadge {
+  return { label: `5★ ${label} (${effect})`, iconUrl: STD_BADGE_ICONS.get(label) ?? MOD_ICONS.damage };
+}
+
+/** Badge lendário com ícone oficial resolvido do catálogo. */
+function lb(name: string, effect?: string): ModBadge {
+  const iconUrl = LEG_BADGE_ICONS.get(name) ?? MOD_ICONS.busterGen;
+  return { label: effect ? `${name} (${effect})` : name, isLegendary: true, iconUrl };
+}
+
 export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
   berserker: {
     weaponLoadout: [
@@ -121,8 +151,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     ],
     bestPetId: 'night-wolf',
     petReason: 'Coleta Star Items (Buster) automaticamente no meio da horda para manter Berserk (12s imortal >10% HP) quase 100% ativo.',
-    bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
-    powerUpReason: 'Health Bomb salva após o fim dos 12s de Berserk; Buster Potion garante fúria contínua.',
+    bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
+    powerUpReason: 'Health Bomb salva após o Berserk; Buster Potion mantém a fúria.',
     rotationTip: 'Agrupe/desacelere com Champions Boomerang → alterne Wrath e Stardestroyer para Stun infinito → use Berserk nos picos de dano.',
     variants: [
       {
@@ -131,7 +161,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Melee Power 0 / Fury 75 / Max Health 75 / Ultimate Defense 50 — Build oficial da Wiki para Ultimate Rampage.',
-        whenToUse: 'Ultimate Rampage F10–F25+: controla salas inteiras e protege aliados ranged (Melee Power 0 pois Battle Hammer e War Mallet não escalam com Melee Power).',
+        whenToUse: 'UR F10–F25+: controla salas e protege o time. Battle Hammer/War Mallet não escalam com Melee Power.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 (Z) • Battle Hammer',
@@ -171,7 +201,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'night-wolf',
-        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
       },
       {
         id: 'berserker-tank',
@@ -219,7 +249,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'war-rhino',
-        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+        bestQuickSlots: ['health-bomb', 'defense-up', 'buster-potion'],
       },
       {
         id: 'berserker-speed',
@@ -269,6 +299,76 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         bestPetId: 'night-wolf',
         bestQuickSlots: ['health-bomb', 'attack-power-up', 'move-speed-up'],
       },
+      {
+        id: 'berserker-odin',
+        name: 'Tri-Hammer Stun-lock (3 Martelos)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary:
+          'Zone Control (Melee 0 / Fury 75 / HP 75 / UltDef 50) com 3 martelos — CDs de Stun 4s alternados sem o Boomerang.',
+        whenToUse:
+          'UR F4+ com CC no squad: maximiza stun-lock melee. Substitui o Boomerang quando Sorcerer/VH já travam a sala.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Battle Hammer',
+            name: 'Wrath',
+            ...weaponRef('Wrath'),
+            whyUse: 'Impacto em linha — Ergonomic derruba o CD de 3.5s para 1.4s e Devastating atordoa 4s.',
+            modBadges: [sb('Devastating', 'Stun 4s'), sb('Ergonomic', '-60% CD'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Heavier Hammer',
+            name: "Odin's Fist",
+            ...weaponRef("Odin's Fist"),
+            whyUse: 'Devastating + Blastback empurra a horda para longe enquanto recarrega — 3º CD de Stun na rotação.',
+            modBadges: [sb('Devastating', 'Stun 4s'), sb('Blastback', '250" Knockback'), lb('Barrier', '-25% Melee')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • War Mallet',
+            name: 'Stardestroyer',
+            ...weaponRef('Stardestroyer'),
+            whyUse: 'Fecha a rotação com o 2º impacto (CD 2.5s) e área +35% maior (Mammoth’s).',
+            modBadges: [sb('Devastating', 'Stun 4s'), sb("Mammoth's", '+35% AoE'), lb('Stamina', '+HP')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'defense-up', 'buster-potion'],
+      },
+      {
+        id: 'berserker-skirmisher',
+        name: 'Skirmisher (Machado + Boomerang + Rocha)',
+        mode: 'Speed Farm',
+        allocationIndex: 3,
+        summary:
+          'Melee 75/75 (+225) + Fury 75/75 com os 3 tipos de arma do Berserker — Hand Axe é o baseline de DPS da wiki em M75F75.',
+        whenToUse:
+          'Campanha/Grindhouse: Tabarzin com Midas Touch (+25% ouro). Não use em UR alto (0 Ultimate Defense).',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Hand Axe',
+            name: 'Tabarzin',
+            ...weaponRef('Tabarzin'),
+            whyUse: 'Combo de 7 golpes que avança pela sala — melhor DPS da tabela wiki em M75F75 + farm de ouro.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Speedy', '+50% Vel'), lb('Midas Touch', '+25% Ouro')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Battlerang',
+            name: 'Champions Boomerang Legendary',
+            ...weaponRef('Champions Boomerang Legendary'),
+            whyUse: 'Ataque básico ranged em AoE — limpa fileiras à distância sem parar o avanço do machado.',
+            modBadges: [sb('Dire', '25% Crit'), sb('Speedy', '+50% Vel'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Giant Rock',
+            name: 'Rogue Planet',
+            ...weaponRef('Rogue Planet'),
+            whyUse: 'Ranged cooldown de alto dano single-target para elites com Stun 4s + Knockback.',
+            modBadges: [sb('Devastating', 'Stun 4s'), sb('Blastback', '250" Knockback'), lb('Stamina', '+HP')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'move-speed-up'],
+      },
     ],
   },
 
@@ -312,7 +412,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
     ],
     bestPetId: 'war-rhino',
-    petReason: '1.100 HP e Knockback seguram inimigos longe para a Ranger disparar de longe com Artemis’ Bow.',
+    petReason: '1.100 HP e Knockback mantêm inimigos longe para a Ranger disparar.',
     bestQuickSlots: ['health-bomb', 'attack-power-up', 'move-speed-up'],
     powerUpReason: 'Attack Power-Up (+100% dano) multiplica as 3 ondas perfurantes do Arrowstorm.',
     rotationTip: 'Limpe linhas de longe com Artemis’ Bow → use True Shot (leque) em chefes grandes → mire cada onda do Arrowstorm separadamente.',
@@ -411,7 +511,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'war-rhino',
-        bestQuickSlots: ['health-bomb', 'party-power-ups', 'mana-booster'],
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
       },
       {
         id: 'ranger-shortbow',
@@ -419,7 +519,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Speed Farm',
         allocationIndex: 2,
         summary: 'Shooting Power 75 / Shooting Speed 0 / Movement Speed 75 / Max Mana 50 — Onyx Bow + Claidheamh Mor + Speed Scroll.',
-        whenToUse: 'Build oficial de Short Bow da Wiki: Short Bow já tem velocidade base máxima (0 Shooting Speed), usando Long Sword para saltar para trás!',
+        whenToUse: 'Short Bow da wiki: velocidade base máxima (0 Shooting Speed) — use Long Sword para recuar.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 (Z) • Short Bow',
@@ -509,6 +609,76 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         bestPetId: 'night-wolf',
         bestQuickSlots: ['move-speed-up', 'health-bomb', 'buster-potion'],
       },
+      {
+        id: 'ranger-snare',
+        name: 'Snare Mana Engine (2 Scrolls)',
+        mode: 'Support',
+        allocationIndex: 1,
+        summary:
+          'Support oficial (Shooting 75 / Speed 50 / Move 25 / Mana 50) com Snare Scroll — roda sem custo de mana e devolve mana ao acertar.',
+        whenToUse:
+          'Squad em UR com kill switches (No Regen/Swift): você vira a mana do time, prendendo e curando sem acabar.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Regular Bow',
+            name: "Artemis' Bow",
+            ...weaponRef("Artemis' Bow"),
+            whyUse: 'Dano de longe sem custo de mana para reservar todo o pool de mana para os scrolls.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Unyielding', '+50% Dano'), lb('Cover', '-25% Ranged')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Magic Scroll',
+            name: 'Forbidden Magic Snare Scroll legendary',
+            ...weaponRef('Forbidden Magic Snare Scroll legendary'),
+            whyUse: 'Sem mana, perfura e restaura mana ao acertar (5 mana/alvo, até 25 por uso); Suspending trava 6s.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb('Suspending', 'Root 6s'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Magic Scroll',
+            name: 'Forbidden Healing Scroll Legendary',
+            ...weaponRef('Forbidden Healing Scroll Legendary'),
+            whyUse: 'Cura a Ranger e aliados próximos; Unyielding (+50%) multiplica a cura em área.',
+            modBadges: [sb('Unyielding', '+50% Cura'), sb('Brilliant', '-60% Mana'), lb('Aptitude', '+Mana')],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'defense-up'],
+      },
+      {
+        id: 'ranger-arrowstorm',
+        name: 'Arrowstorm Precision Volley (Buster Nuke)',
+        mode: 'Boss DPS',
+        allocationIndex: 0,
+        summary:
+          'Shooting 75/75: Arrowstorm = 3 ondas × 9 flechas × 693 no 1º hit, com Buster Gen em 2 armas.',
+        whenToUse:
+          'Chefes e minibosses de UR/Grindhouse: preencha o buster durante a sala e descarregue as 3 ondas com Attack Power-Up ativo.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Regular Bow',
+            name: 'True Shot',
+            ...weaponRef('True Shot'),
+            whyUse: 'Tiro alternativo acerta múltiplas flechas no mesmo chefe de perto — melhor burst single-target com Shooting 75/75.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Dire', '25% Crit'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Regular Bow',
+            name: "Artemis' Bow",
+            ...weaponRef("Artemis' Bow"),
+            whyUse: 'Maior alcance + Uber-Piercing para limpar o caminho até o chefe sem gastar mana.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Speedy', '+50% Vel'), lb('Cover', '-25% Ranged')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Magic Scroll',
+            name: 'Forbidden Speed Boost Scroll Legendary',
+            ...weaponRef('Forbidden Speed Boost Scroll Legendary'),
+            whyUse: 'Buff de movimento de 40s para o time inteiro dodar o boss enquanto você mira o Arrowstorm.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb('Brilliant', '-60% Mana'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['buster-potion', 'attack-power-up', 'health-bomb'],
+      },
     ],
   },
 
@@ -552,8 +722,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
     ],
     bestPetId: 'war-rhino',
-    petReason: 'Empurra inimigos que tentam cercar o Sorcerer quando Volt Shield está recarregando.',
-    bestQuickSlots: ['health-bomb', 'party-power-ups', 'mana-booster'],
+    petReason: 'Empurra quem tenta cercar o Sorcerer enquanto o Volt Shield recarrega.',
+    bestQuickSlots: ['health-bomb', 'mana-potion', 'buster-potion'],
     powerUpReason: 'Volt Shield dura até 60s (25.200 dano total) e pode acumular esferas extras se ativado novamente!',
     rotationTip: 'Ative Volt Shield assim que encher → trave grupos com The Bolt-onomicon → dispare Electromancer Staff e cure com Heal Scroll.',
     variants: [
@@ -603,7 +773,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'war-rhino',
-        bestQuickSlots: ['health-bomb', 'party-power-ups', 'mana-booster'],
+        bestQuickSlots: ['health-bomb', 'mana-potion', 'buster-potion'],
       },
       {
         id: 'sorcerer-grimoire',
@@ -651,7 +821,77 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'night-wolf',
-        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+        bestQuickSlots: ['health-bomb', 'mana-potion', 'buster-potion'],
+      },
+      {
+        id: 'sorcerer-storm',
+        name: 'Storm Channeler (Thunderstorm)',
+        mode: 'Boss DPS',
+        allocationIndex: 0,
+        summary:
+          'Thunderstorms & You com Ergonomic (tap 3s → 1.2s) + Snare Scroll financiando o canal (0 mana, +5 por alvo) + Bolt-onomicon de CC.',
+        whenToUse:
+          'Chefe/elite com pressão mágica: a raiz do Snare prende o alvo dentro do Thunderstorm.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Thunderstorm Book',
+            name: "'Thunderstorms & You' by Nikola Tesla",
+            ...weaponRef("'Thunderstorms & You' by Nikola Tesla"),
+            whyUse: 'Maior rajada mágica de área: hold CD 0.5s por 45 mana + choque; tap cai de 3s para 1.2s com Ergonomic.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb('Blasting', 'Choque 2.5s'), lb('Comprehend', '-25% Magic')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Lightning Book',
+            name: 'The Bolt-onomicon',
+            ...weaponRef('The Bolt-onomicon'),
+            whyUse: 'CC de cadeia (5 saltos) a cada 1.2s segura a horda enquanto o Thunderstorm cai; Shock nativo.',
+            modBadges: [sb('Uber-Chaining', '5 saltos'), sb('Ergonomic', '-60% CD'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Magic Scroll',
+            name: 'Forbidden Magic Snare Scroll legendary',
+            ...weaponRef('Forbidden Magic Snare Scroll legendary'),
+            whyUse: 'Única fonte de mana: 0 de custo, perfura 5 alvos e devolve 5 mana por alvo + Root 6s.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb('Suspending', 'Root 6s'), lb('Aptitude', '+Mana')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'mana-potion', 'attack-power-up'],
+      },
+      {
+        id: 'sorcerer-arc',
+        name: 'Arc Warden (Cajados de Suporte)',
+        mode: 'Support',
+        allocationIndex: 1,
+        summary:
+          'Support (Mana Regen 75/75): Warlock (tap 0 mana) + Polaris (knockback) — básicos sem custo de mana.',
+        whenToUse:
+          'Squad Full F20–F25+ onde o time melee precisa sair do cerco: Slow + Nova criam espaço e o Heal Scroll cobre o burst curativo.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Lightning Arc Staff',
+            name: 'Warlock Staff',
+            ...weaponRef('Warlock Staff'),
+            whyUse: 'Básico/carga sem custo de mana com Slow 2s e perfuração de 10 alvos — peel à distância.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Unyielding', '+50% Dano'), lb('Comprehend', '-25% Magic')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Lightning Nova Staff',
+            name: 'Polaris Staff',
+            ...weaponRef('Polaris Staff'),
+            whyUse: 'Lightning Nova do hold empurra com knockback 60 (20 mana) para re-posicionar aliados; tap é de graça.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Speedy', '+50% Vel'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Magic Scroll',
+            name: 'Forbidden Healing Scroll Legendary',
+            ...weaponRef('Forbidden Healing Scroll Legendary'),
+            whyUse: 'Cura em área para os aliados melee; Ergonomic derruba o CD do canal em 60%.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb('Unyielding', '+50% Cura'), lb('Aptitude', '+Mana')],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'mana-potion', 'move-speed-up'],
       },
     ],
   },
@@ -696,10 +936,10 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
     ],
     bestPetId: 'night-wolf',
-    petReason: 'Coleta Star Items (Buster) para spammar Meateors e encher a sala de Hambúrgueres de cura.',
+    petReason: 'Coleta Star Items (Buster) para spammar Meateors e curar a sala.',
     bestQuickSlots: ['health-bomb', 'party-power-ups', 'brown-stew'],
-    powerUpReason: 'Deixe uma parte da comida gerada para o próprio Chef recuperar Mana — Chef sem mana é time sem comida!',
-    rotationTip: 'Sirva Buff Pot antes da onda → bata ultra rápido com Dragon Dicer (Speed 1.5 + Sous) para gerar Perus → trave elites com Hot Rod Fryer.',
+    powerUpReason: 'Guarde comida para o Chef recuperar Mana — sem mana, sem comida!',
+    rotationTip: 'Buff Pot antes da onda → Dragon Dicer ultra rápido gera Perus → trave elites com Hot Rod Fryer.',
     variants: [
       {
         id: 'chef-ur',
@@ -707,7 +947,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Melee Power 0 / Cooking 75 / Max Health 75 / Mana Regen 50 — Dragon Dicer + Hot Rod Fryer + Power-Up Pot.',
-        whenToUse: 'Build padrão oficial de Ultimate Rampage (Melee 0): Butcher’s Knife bate 50% mais rápido (Speed 1.5) para maximizar procs de Sous.',
+        whenToUse: 'UR padrão (Melee 0): Butcher’s Knife bate 50% mais rápido (Speed 1.5) para procs de Sous.',
         weaponLoadout: [
           {
             slotLabel: "Slot 1 (Z) • Butcher's Knife (Speed 1.5)",
@@ -845,6 +1085,76 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         bestPetId: 'vorpal-bunny',
         bestQuickSlots: ['health-bomb', 'attack-power-up', 'red-stew'],
       },
+      {
+        id: 'chef-bacon',
+        name: 'Bacon Reaper (Burst de Chefe)',
+        mode: 'Boss DPS',
+        allocationIndex: 2,
+        summary:
+          'Melee Build oficial com Porky’s Revenge (+123/+284 base, hold Repeater) + Hot Rod Fryer (Stun 4s) para abrir janelas de burst.',
+        whenToUse:
+          'Solo Boss DPS (campanha/Grindhouse): a família Bacon Booster dá o maior base damage do Chef.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Bacon Booster',
+            name: "Porky's Revenge",
+            ...weaponRef("Porky's Revenge"),
+            whyUse: 'Maior dano base do jogo (+123/+284 por hit) e hold Repeater acelera a cadência a cada golpe.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Speedy', '+50% Vel'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Heavy Frying Pan',
+            name: 'Hot Rod Fryer Legendary',
+            ...weaponRef('Hot Rod Fryer Legendary'),
+            whyUse: 'Stun 4s para congelar o chefe/mini-boss enquanto o Repeater acelera; Barrier no face-tank.',
+            modBadges: [sb('Devastating', 'Stun 4s'), sb('Ergonomic', '-60% CD'), lb('Barrier', '-25% Melee')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Crossbow',
+            name: 'Iron Rain',
+            ...weaponRef('Iron Rain'),
+            whyUse: 'Cobertura ranged perfurante (5 alvos) para mobs imunes a melee — o Chef causa dano Melee e Ranged.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Unyielding', '+50% Dano'), lb('Stamina', '+HP')],
+          },
+        ],
+        bestPetId: 'vorpal-bunny',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
+      },
+      {
+        id: 'chef-slow',
+        name: 'Slow Kitchen (Suporte de Controle)',
+        mode: 'Support',
+        allocationIndex: 1,
+        summary:
+          'Support (Cooking 50/75): Dragon Dicer + Gordo’s Pan + Food Pot — 2 armas gerando comida sempre.',
+        whenToUse:
+          'Squad em andares altos (Health Scare/No Regen): Slow/Root na entrada e Steak (75% HP) para o time.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Butcher’s Knife',
+            name: 'Dragon Dicer',
+            ...weaponRef('Dragon Dicer'),
+            whyUse: 'Speed 1.5 (50% mais rápido) maximiza os procs de Sous (7%) para espalhar comidas de 75% HP.',
+            modBadges: [sb('Sous', '7% Comida'), sb('Speedy', '+50% Vel'), lb('Midas Touch', '+25% Ouro')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Normal Pan',
+            name: "Gordo's Pan",
+            ...weaponRef("Gordo's Pan"),
+            whyUse: 'CC da build: Slow 6s / Root 6s com Ergonomic mantendo o controle sempre ativo na entrada.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb('Impeding', 'Slow 6s'), lb('Stamina', '+HP')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Cooking Pot',
+            name: 'Master Chef Pot Legendary',
+            ...weaponRef('Master Chef Pot Legendary'),
+            whyUse: 'Food Pot serve Steak (75% HP) no chão para os aliados; Ergonomic + Brilliant cortam custo e recarga.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb('Brilliant', '-60% Mana'), lb('Aptitude', '+Mana')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'green-stew'],
+      },
     ],
   },
 
@@ -888,9 +1198,9 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
     ],
     bestPetId: 'war-rhino',
-    petReason: 'Bloqueia corredores e empurra inimigos diretamente para cima das suas Napalm Mines e Garlic Traps.',
+    petReason: 'Bloqueia corredores e joga inimigos em cima das Napalm Mines e Garlic Traps.',
     bestQuickSlots: ['health-bomb', 'attack-speed-up', 'move-speed-up'],
-    powerUpReason: 'Nunca colete comida no chão com HP cheio — guarde cada comida para quando sofrer dano (regeneração natural mínima).',
+    powerUpReason: 'Não colete comida com HP cheio — guarde para quando tomar dano.',
     rotationTip: 'Plante Napalm Mines em corredores estreitos → atraia e trave o chefe na Garlic Trap → derreta com Twin Executioners.',
     variants: [
       {
@@ -987,7 +1297,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'war-rhino',
-        bestQuickSlots: ['health-bomb', 'attack-power-up', 'attack-speed-up'],
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
       },
       {
         id: 'hunter-solo-hp',
@@ -1037,6 +1347,76 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         bestPetId: 'war-rhino',
         bestQuickSlots: ['health-bomb', 'defense-up', 'move-speed-up'],
       },
+      {
+        id: 'vh-ascension',
+        name: 'Ascensão Full-Stack (300 pts)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 3,
+        summary:
+          'Pós-10 Ascensões (4×75): +225 Shooting, +375 HP, Mina a 750.975 dmg e Garlic Nuke 6×662.',
+        whenToUse:
+          'Push de UR pós-10 Ascensões no F20–F25+/Troféu 26 — é a única alocação que pega os 4 atributos no teto ao mesmo tempo.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Repeating Crossbow',
+            name: 'Blitz Crossbows',
+            ...weaponRef('Blitz Crossbows'),
+            whyUse: 'Cadência dupla escala melhor com Shooting 75/75 mantendo a regra da wiki (1 crossbow + 1 alho + 1 mina).',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Speedy', '+50% Vel'), lb('Cover', '-25% Ranged')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Garlic Trap',
+            name: 'Nasal Buster Garlic Legendary',
+            ...weaponRef('Nasal Buster Garlic Legendary'),
+            whyUse: 'Stun no contato com área +35% (Mammoth’s) e CD −60% para travar chefes enquanto as minas carregam.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb("Mammoth's", '+35% AoE'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Mine Trap',
+            name: 'Napalm Mines Legendary',
+            ...weaponRef('Napalm Mines Legendary'),
+            whyUse: 'Mina lendária com 750.975 de dano na tabela wiki a Trap Power 75/75, durando minutos no chão.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Ergonomic', '-60% CD'), lb('Stamina', '+HP')],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+      },
+      {
+        id: 'vh-traps',
+        name: 'Traps Build (Wiki — Armadilhas como Dano Principal)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary:
+          'Armadias como dano principal (Mina 750.975 / Alho / Firebomb com Trap 75/75); crossbow lateral.',
+        whenToUse:
+          'Hordas densas e Miniboss Mayhem: minas + alho no spawn, atraia a onda e finalize com Needler.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Mine Trap',
+            name: 'Napalm Mines Legendary',
+            ...weaponRef('Napalm Mines Legendary'),
+            whyUse: 'Dano principal da build: 750.975 por mina com Trap Power 75/75 + Unyielding (+50%).',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Ergonomic', '-60% CD'), lb('Stamina', '+HP')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Garlic Trap',
+            name: 'Nasal Buster Garlic Legendary',
+            ...weaponRef('Nasal Buster Garlic Legendary'),
+            whyUse: 'Stun nativo no contato (Garlic Nuke 662×6) para conter o avanço enquanto as minas explodem.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb("Mammoth's", '+35% AoE'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Crossbow',
+            name: 'The Needler',
+            ...weaponRef('The Needler'),
+            whyUse: 'Dano lateral perfurante (5 alvos) barato em mana; Cover porque o Buster Gen já está no Alho.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Dire', '25% Crit'), lb('Cover', '-25% Ranged')],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'move-speed-up'],
+      },
     ],
   },
 
@@ -1080,9 +1460,9 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
       },
     ],
     bestPetId: 'night-wolf',
-    petReason: 'Acompanha a alta velocidade da Kusanagi coletando estrelas de Buster para manter os 3 clones da Iron Legion (488–635 dano/hit) ativos.',
+    petReason: 'Coleta estrelas de Buster para manter os 3 clones da Iron Legion (488–635 dano/hit) ativos.',
     bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
-    powerUpReason: 'Samurai tem defesa frágil: entre, descarregue o combo com Iron Legion ativa, recupere-se e volte.',
+    powerUpReason: 'Defesa frágil: entre, descarregue com Iron Legion, recupere-se e volte.',
     rotationTip: 'Invoque Iron Legion (3 clones por 30s) → teleporte com Kusanagi (5 cortes = Shadow Strike) → limpe com Muramasa.',
     variants: [
       {
@@ -1091,7 +1471,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         mode: 'Ultimate Rampage',
         allocationIndex: 0,
         summary: 'Melee Power 50 / Spirit Energy 75 / Movement Speed 0 / Max Health 75 — Muramasa + Kusanagi + Shichiseiken.',
-        whenToUse: 'Build padrão oficial de Ultimate Rampage: cobre os 3 tipos de dano nos Hold Attacks (Muramasa = Magic, Kusanagi = Melee, Shichiseiken = Ranged) para furar Iron Armor!',
+        whenToUse: 'UR padrão: os 3 Hold Attacks cobrem Magic/Melee/Ranged e furam Iron Armor.',
         weaponLoadout: [
           {
             slotLabel: 'Slot 1 (Z) • Regular Katana (AoE)',
@@ -1181,6 +1561,143 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         bestPetId: 'shadow-wolf',
         bestQuickSlots: ['health-bomb', 'move-speed-up', 'attack-power-up'],
       },
+      {
+        id: 'gs-ascension',
+        name: 'Ascensão Full-Stack (300 pts)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 2,
+        summary:
+          'Pós-10 Ascensões (4×75): +225 Melee, +25% Vel. Ataque, +7 MP Regen, +50% Move, +375 HP.',
+        whenToUse:
+          'Push de UR pós-10 Ascensões (F25+/Troféu 26); +50% Move Speed substitui em parte a mobilidade do teleporte da Kusanagi.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Katana',
+            name: 'Muramasa',
+            ...weaponRef('Muramasa'),
+            whyUse: 'Única Katana com AoE +35% (Mammoth’s) e hold Magic — essencial para hordas e inimigos com resistência.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb("Mammoth's", '+35% AoE'), lb('Barrier', '-25% Melee')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Katana',
+            name: 'Kusanagi',
+            ...weaponRef('Kusanagi'),
+            whyUse: 'Teleporte + Shadow Strike após 5 cortes; Speedy + Dire aceleram o gerador de estrelas de Buster.',
+            modBadges: [sb('Speedy', '+50% Vel'), sb('Dire', '25% Crit'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Katana',
+            name: 'Shichiseiken',
+            ...weaponRef('Shichiseiken'),
+            whyUse: 'Maior poder físico bruto do jogo + hold Ranged (ignora Iron Armor) + crítico de 400% (Monstrous).',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Monstrous', '400% Crit'), lb('Stamina', '+HP')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+      },
+      {
+        id: 'gs-antiresist',
+        name: 'Boss DPS Anti-Resistência (Venom Dragon)',
+        mode: 'Boss DPS',
+        allocationIndex: 0,
+        summary:
+          'Anti kill-switch: Muramasa (Magic) + Shichiseiken (Ranged) + Death’s Stars (Shooting) cobrem todos os tipos.',
+        whenToUse:
+          'Chefes com kill switches (Iron Armor/Quick Reflexes/Arcane): nenhum tipo de dano fica bloqueado.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Katana',
+            name: 'Muramasa',
+            ...weaponRef('Muramasa'),
+            whyUse: 'Hold Magic + AoE +35% para furar Arcane Resistance e limpar os adds do chefe.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb("Mammoth's", '+35% AoE'), lb('Barrier', '-25% Melee')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Katana',
+            name: 'Shichiseiken',
+            ...weaponRef('Shichiseiken'),
+            whyUse: 'Burst de chefe: maior poder físico bruto, hold Ranged (fura Iron Armor) e crítico de 400%.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Monstrous', '400% Crit'), lb('Stamina', '+HP')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Throwing Stars',
+            name: "Death's Stars",
+            ...weaponRef("Death's Stars"),
+            whyUse: 'Pressão à distância com Veneno 20%/8s enquanto os clones da Iron Legion seguram o chefe.',
+            modBadges: [sb('Speedy', '+50% Vel'), sb('Toxic', 'Veneno 20% / 8s'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+        ],
+        bestPetId: 'venom-dragon',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'party-power-ups'],
+      },
+      {
+        id: 'gs-mana',
+        name: 'Iron Legion Mana (Brilliant -60%)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: 'Melee 50 / Spirit 75 / Move 0 / Health 75 — Brilliant nas 3 katanas + Aptitude (Mana extra).',
+        whenToUse:
+          'Spam de Iron Legion e skills: Spirit 75 = +7.5 MP Regen e Brilliant corta o custo de mana pela metade.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Katana (AoE)',
+            name: 'Muramasa',
+            ...weaponRef('Muramasa'),
+            whyUse: 'AoE +35% com hold Magic; Brilliant mantém o combo barato.',
+            modBadges: [sb('Brilliant', '-60% Mana'), sb("Mammoth's", '+35% AoE'), lb('Barrier', '-25% Melee')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Katana (Teleport)',
+            name: 'Kusanagi',
+            ...weaponRef('Kusanagi'),
+            whyUse: 'Teleporte e Shadow Strike gastando pouca mana.',
+            modBadges: [sb('Brilliant', '-60% Mana'), sb('Speedy', '+50% Vel'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Katana (Burst)',
+            name: 'Shichiseiken',
+            ...weaponRef('Shichiseiken'),
+            whyUse: 'Maior dano bruto do jogo; Aptitude adiciona Mana extra.',
+            modBadges: [sb('Brilliant', '-60% Mana'), sb('Unyielding', '+50% Dano'), lb('Aptitude', '+Mana extra')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'mana-potion', 'buster-potion'],
+      },
+      {
+        id: 'gs-mana-speed',
+        name: 'Sustain Rápido (Mana + Speed)',
+        mode: 'Speed Farm',
+        allocationIndex: 1,
+        summary: 'Melee 0 / Spirit 75 / Move 50 / Health 75 — Brilliant + Speedy para farmar castando.',
+        whenToUse: 'Speed farm com skills ativas: -60% de mana e +33% de velocidade.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Katana (Teleport)',
+            name: 'Kusanagi',
+            ...weaponRef('Kusanagi'),
+            whyUse: 'Cruza salas rápido gastando pouca mana.',
+            modBadges: [sb('Speedy', '+50% Vel'), sb('Brilliant', '-60% Mana'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Katana (AoE)',
+            name: 'Muramasa',
+            ...weaponRef('Muramasa'),
+            whyUse: 'Limpa grupos em movimento com Barrier.',
+            modBadges: [sb('Speedy', '+50% Vel'), sb("Mammoth's", '+35% AoE'), lb('Barrier', '-25% Melee')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Throwing',
+            name: "Death's Stars",
+            ...weaponRef("Death's Stars"),
+            whyUse: 'Finaliza à distância com veneno.',
+            modBadges: [sb('Speedy', '+50% Vel'), sb('Toxic', 'Veneno 20% / 8s'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+        ],
+        bestPetId: 'shadow-wolf',
+        bestQuickSlots: ['health-bomb', 'move-speed-up', 'mana-potion'],
+      },
     ],
   },
 
@@ -1225,8 +1742,8 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     ],
     bestPetId: 'war-rhino',
     petReason: 'Mantém inimigos melee afastados enquanto o Pyromancer dispara Drake Glove e Apophis em segurança.',
-    bestQuickSlots: ['health-bomb', 'mana-booster', 'buster-potion'],
-    powerUpReason: 'Pyromancer é imune a armadilhas de fogo no chão — use-as a seu favor para atrair hordas!',
+    bestQuickSlots: ['health-bomb', 'mana-potion', 'buster-potion'],
+    powerUpReason: 'Imune a armaduras de fogo no chão — use-as para atrair hordas.',
     rotationTip: 'Dispare Drake Glove de longe → quando cercado, ative Flame Vortex para puxar tudo e solte Apophis + Ignis Impulsio.',
     variants: [
       {
@@ -1275,7 +1792,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'war-rhino',
-        bestQuickSlots: ['health-bomb', 'defense-up', 'buster-potion'],
+        bestQuickSlots: ['health-bomb', 'mana-potion', 'buster-potion'],
       },
       {
         id: 'pyro-dps',
@@ -1371,7 +1888,77 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
           },
         ],
         bestPetId: 'war-rhino',
-        bestQuickSlots: ['health-bomb', 'mana-booster', 'buster-potion'],
+        bestQuickSlots: ['health-bomb', 'mana-potion', 'buster-potion'],
+      },
+      {
+        id: 'pyro-maxburn',
+        name: 'Max Burn & Burst (Boss DPS)',
+        mode: 'Boss DPS',
+        allocationIndex: 3,
+        summary:
+          'Burning 75/75 (+225 DoT) + Fire Burst 75/75 (+75 base) no teto — Inferno Staff e Blazing escalam com as duas stats de dano.',
+        whenToUse:
+          'UR com tanque na frente: Pyromancer é late-game; Max Health 0 exige peel (não use sem tanque).',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Flame Thrower Staff',
+            name: 'Inferno Staff',
+            ...weaponRef('Inferno Staff'),
+            whyUse: 'Lança-chamas contínuo citado pela wiki como principal armamento late-game; sustenta o DPS no stagger.',
+            modBadges: [sb('Unyielding', '+50% Dano'), sb('Speedy', '+50% Vel'), lb('Comprehend', '-25% Magic')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Dragon Glove',
+            name: 'Dragon Glove',
+            ...weaponRef('Dragon Glove'),
+            whyUse: 'Rajada com +5 projéteis (Plethora) aplica Blazing em todos os alvos de uma vez no burst.',
+            modBadges: [sb('Plethora', '+5 projéteis'), sb('Blazing', '50% / 5s'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Meteor',
+            name: 'Apophis',
+            ...weaponRef('Apophis'),
+            whyUse: 'Meteoro com Stun 4s (CD −60%) cria a janela de DPS livre para o lança-chamas.',
+            modBadges: [sb('Devastating', 'Stun 4s'), sb('Ergonomic', '-60% CD'), lb('Aptitude', '+Mana')],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'mana-potion'],
+      },
+      {
+        id: 'pyro-vortex',
+        name: 'Flame Vortex Farm (Runas de Corredor)',
+        mode: 'Speed Farm',
+        allocationIndex: 4,
+        summary:
+          'Mana 75/75 sustenta spam de runas com Brilliant (−60% custo): parede de fogo + pulso limpam corredores inteiros no grind.',
+        whenToUse:
+          'Campanha/Grindhouse: parede de fogo + pulso limpam corredores; 3× Buster Gen enchem o Flame Vortex.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Flame Wall Rune',
+            name: 'Ignis Moirus Rune',
+            ...weaponRef('Ignis Moirus Rune'),
+            whyUse: 'Flame Wall incendeia corredores com o Burning 75/75 (+225 DoT) por custo reduzido.',
+            modBadges: [sb('Blazing', '50% / 5s'), sb('Brilliant', '-60% Mana'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Pulse Rune',
+            name: 'Ignis Impulsio Rune',
+            ...weaponRef('Ignis Impulsio Rune'),
+            whyUse: 'Pulso defensivo com área +35% (Mammoth’s) e CD −60% limpa o que atravessa as paredes de fogo.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb("Mammoth's", '+35% AoE'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Dragon Glove',
+            name: 'Dragon Glove',
+            ...weaponRef('Dragon Glove'),
+            whyUse: 'Rajada com +5 projéteis perfura fileiras para terminar o que as runas deixaram queimando.',
+            modBadges: [sb('Plethora', '+5 projéteis'), sb('Blazing', '50% / 5s'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'move-speed-up', 'attack-speed-up'],
       },
     ],
   },
@@ -1419,7 +2006,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     petReason: 'Ataca junto aos 4 Dragon Hatchlings (30s) aproveitando os buffs em área dos Dragon Charms.',
     bestQuickSlots: ['health-bomb', 'party-power-ups', 'attack-power-up'],
     powerUpReason: 'Quanto mais inimigos o Dragon Charm atingir ao explodir, maior o ganho do buff para o grupo!',
-    rotationTip: 'Puxe e atordoe com Legendary Snare Spear → estoure o Dragon Charm no grupo puxado → finalize com o charge de 5 hits da Spear of the Heavens.',
+    rotationTip: 'Puxe com Snare Spear → estoure o Dragon Charm no grupo → finalize com o charge de 5 hits da Spear.',
     variants: [
       {
         id: 'dk-ur',
@@ -1564,6 +2151,76 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         ],
         bestPetId: 'vorpal-bunny',
         bestQuickSlots: ['health-bomb', 'attack-power-up', 'attack-speed-up'],
+      },
+      {
+        id: 'dk-rush',
+        name: 'Hit-and-Run Rush (Storm Spear Farm)',
+        mode: 'Speed Farm',
+        allocationIndex: 3,
+        summary:
+          'Super Speed 75/75 (+50.25% Move) para hit-and-run; um charge da Spear of the Heavens mata até minibosses.',
+        whenToUse:
+          'Farm em Campanha/Grindhouse: atravessa a borda das hordas e recua; 0/75 Max Mana nunca falta charge.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Dash Spear',
+            name: 'Spear of the Heavens',
+            ...weaponRef('Spear of the Heavens'),
+            whyUse: 'Investida de 5 hits que costuma matar minibosses em um charge — ideal para atravessar salas sem parar.',
+            modBadges: [sb('Speedy', '+50% Vel'), sb('Unyielding', '+50% Dano'), lb('Barrier', '-25% Melee')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Storm Spear',
+            name: 'Gungnir',
+            ...weaponRef('Gungnir'),
+            whyUse: 'Storm Spear de alta cadência (Speedy + Dire) para varrer o que sobra do charge.',
+            modBadges: [sb('Speedy', '+50% Vel'), sb('Dire', '25% Crit'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Attack Charm',
+            name: "S'nar'ga'bleth Fler'darg's Claw",
+            ...weaponRef("S'nar'ga'bleth Fler'darg's Claw"),
+            whyUse: 'Buff de Ataque em área +35% a cada 4s acelera a limpeza e fortalece pet e Dragon Hatchlings.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb("Mammoth's", '+35% AoE'), lb('Aptitude', '+Mana')],
+          },
+        ],
+        bestPetId: 'red-dragon',
+        bestQuickSlots: ['health-bomb', 'move-speed-up', 'attack-power-up'],
+      },
+      {
+        id: 'dk-caster',
+        name: 'Full-time Ranged Caster (Strike + Snare)',
+        mode: 'Boss DPS',
+        allocationIndex: 4,
+        summary:
+          'Range Casting (mana 75/75): Strike Spear em série + Snare (4 mana, stun) + Claw a cada 4s.',
+        whenToUse:
+          'Chefes e squads sem colar: o DK é “glassy cannon” — jogue à distância e só entre em melee se precisar do charge.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 (Z) • Throwing Spear',
+            name: 'Legendary Strike Spear',
+            ...weaponRef('Legendary Strike Spear'),
+            whyUse: 'Lança de arremesso perfurante (5 alvos) — principal DPS ranged, cobre resistência a Melee.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Unyielding', '+50% Dano'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 2 (X) • Throwing Spear',
+            name: 'Legendary Snare Spear',
+            ...weaponRef('Legendary Snare Spear'),
+            whyUse: 'Custa só 4 de mana: leque de +5 lanças puxa e aplica Stun de 1–2s nos adds ao redor do chefe.',
+            modBadges: [sb('Uber-Piercing', '5 alvos'), sb('Plethora', '+5 projéteis'), lb('Buster Gen', '+1 Buster/abate')],
+          },
+          {
+            slotLabel: 'Slot 3 (C) • Attack Charm',
+            name: "S'nar'ga'bleth Fler'darg's Claw",
+            ...weaponRef("S'nar'ga'bleth Fler'darg's Claw"),
+            whyUse: 'Buff de Ataque em área a cada 4s multiplica o seu burst de lanças e o do time a cada janela de dano.',
+            modBadges: [sb('Ergonomic', '-60% CD'), sb("Mammoth's", '+35% AoE'), lb('Aptitude', '+Mana')],
+          },
+        ],
+        bestPetId: 'dark-dragon',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'mana-potion'],
       },
     ],
   },
