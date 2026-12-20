@@ -75,7 +75,7 @@ export const HERO_FARMING_GUIDES: Record<HeroId, HeroFarmingGuide> = {
     bestMode: 'Co-op Ultimate Rampage (Suporte/CC)',
   },
   battle_chef: {
-    goldTip: 'The Eviscerator com Midas Touch + Sous (7% Comida On-Hit) farma ouro enquanto cura o time.',
+    goldTip: 'Dragon Dicer (Speed 1.5) com Midas Touch + Sous (7% Comida On-Hit) farma ouro enquanto gera 50% mais Perus para o time.',
     xpTip: 'Em grupo, foque em Cooking 75/75 para acelerar o tempo de limpeza do time com Red Stew (Berserk).',
     gemChestTip: 'O herói mais requisitado na Taverna LFG para bater Andar 20 (25 Gems) e Andar 25 (Troféu).',
     bestMode: 'Co-op UR F20–F25 (Sustentação)',

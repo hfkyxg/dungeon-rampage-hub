@@ -165,8 +165,8 @@ export const HEROES: HeroDefinition[] = [
       weaponsToBuyAndRoll: [
         {
           weapon: 'Wrath (Battle Hammer) + Stardestroyer (War Mallet) + Champions Boomerang Legendary',
-          targetMods: 'Martelos: Devastating (Stun 4s) + Speedy/Ergonomic + Buster Gen/Barrier • Boomerang: Freezing (6s) + Trapper (Pull 300") + Stamina',
-          chestTip: 'Em Zone Control (Melee 0), priorize Martelos de impacto no chão; Boomerang não roleta Stun/Knockback, use Freezing + Trapper!',
+          targetMods: "Wrath: Devastating (Stun 4s) + Ergonomic (-60% CD) + Buster Gen • Stardestroyer: Devastating + Mammoth's (+35% AoE) + Barrier • Boomerang: Freezing (6s) + Trapper (Pull 300\") + Stamina",
+          chestTip: 'Em Zone Control (Melee 0), Wrath cai de 3.5s para 1.4s CD e alterna com Stardestroyer (+35% área) para stun-lock permanente!',
         },
         {
           weapon: "Tabarzin (Hand Axe) / Olaf's Justice (Battle Axe) / War Scythe (Monster Axe)",
@@ -346,8 +346,8 @@ export const HEROES: HeroDefinition[] = [
         },
         {
           weapon: 'The Bolt-onomicon (Lightning Book) + Forbidden Healing Scroll Legendary',
-          targetMods: 'Livro: Uber-Chaining (5 saltos) + Blasting (Choque 2.5s) / Ergonomic + Comprehend • Scroll: Ergonomic + Brilliant + Aptitude',
-          chestTip: 'Livros de Raio são a principal fonte de CC (Shock + Chain) do Sorcerer em grupo.',
+          targetMods: 'Livro: Uber-Chaining (5 saltos) + Ergonomic (-60% CD: 3.0s → 1.2s) + Comprehend • Scroll: Ergonomic + Unyielding (+50% Cura) / Brilliant + Aptitude',
+          chestTip: 'The Bolt-onomicon já possui Shock nativo e Unyielding aumenta a cura do Heal Scroll em +50%!',
         },
       ],
       proTips: [
@@ -418,9 +418,9 @@ export const HEROES: HeroDefinition[] = [
       ],
       weaponsToBuyAndRoll: [
         {
-          weapon: "The Eviscerator (Meat Cleaver) / Dragon Dicer (Butcher's Knife) / Porky's Revenge (Bacon Booster)",
-          targetMods: "Suporte: Sous (7% Comida On-Hit) + Speedy + Midas Touch • Melee DPS: Unyielding + Speedy/Dire + Barrier",
-          chestTip: 'Sous gera comida ao acertar (mesmo em chefes sem abates), superior a Epicure em lutas longas.',
+          weapon: "Dragon Dicer (Butcher's Knife, Speed 1.5) / The Eviscerator (Meat Cleaver, +16 Base) / Porky's Revenge",
+          targetMods: "Suporte (Dragon Dicer): Sous (7% Comida On-Hit) + Speedy + Midas Touch • Melee DPS (The Eviscerator): Unyielding + Speedy + Barrier",
+          chestTip: 'Dragon Dicer ataca 50% mais rápido (Speed 1.5 vs 1.0) gerando 50% mais Perus com Sous; The Eviscerator (+16 dano base) brilha em Melee 75/75!',
         },
         {
           weapon: 'Hot Rod Fryer Legendary (Heavy Pan) + Power-Up Master Chef Pot Legendary',
@@ -575,6 +575,7 @@ export const HEROES: HeroDefinition[] = [
       ],
       proTips: [
         'Após 5 cortes de Katana, o Samurai executa o Shadow Strike (dash frontal de alto dano) — use para atravessar e escapar de cercos.',
+        'Segredo anti-Iron Armor: os Hold Attacks das 3 Katanas causam os 3 tipos de dano do jogo (Muramasa = Magic, Kusanagi = Melee, Shichiseiken = Ranged)!',
         'Cada clone da Iron Legion causa 488–635 de dano por golpe durante 30 segundos.',
         'Defesa frágil: nunca entre de cabeça sem Barrier/Stamina ou um Berserker no time.',
       ],
@@ -724,13 +725,13 @@ export const HEROES: HeroDefinition[] = [
       weaponsToBuyAndRoll: [
         {
           weapon: "Spear of the Heavens (Dash Spear) + Legendary Snare Spear + Gunnar's Atgeir (Halberd)",
-          targetMods: 'Dash/Halberd: Speedy (+50% Vel) + Unyielding (+50% Dano) / Dire + Barrier • Snare Spear: Uber-Piercing (5 alvos) + Brilliant (-60% Mana) + Buster Gen',
-          chestTip: 'Nenhuma lança do jogo roleta Stun — o controle vem do puxão + stun nativo da Legendary Snare Spear!',
+          targetMods: 'Dash/Halberd: Speedy (+50% Vel) + Unyielding (+50% Dano) / Dire + Barrier • Snare Spear: Uber-Piercing (5 alvos) + Plethora (+5 projéteis) + Buster Gen',
+          chestTip: 'Snare Spear custa só 4 de mana: Plethora lança um leque que puxa e aplica Stun nativo (1–2s) em múltiplos inimigos!',
         },
         {
           weapon: "Tch'lok'vuu Lorx'nar's Scale (Defense Charm) & S'nar'ga'bleth Fler'darg's Claw (Attack Charm)",
-          targetMods: "Ergonomic (-60% Cooldown) + Brilliant (-60% Custo Mana) / Mammoth's (+35% AoE) + Stamina / Aptitude",
-          chestTip: 'Estilos oficiais da Wiki: Semi-Suporte (Dash + Snare + Defense Charm) ou Full Suporte (Dash + 2 Charms).',
+          targetMods: "Ergonomic (-60% Cooldown: 10s → 4s) + Mammoth's (+35% AoE) + Stamina / Aptitude / Barrier",
+          chestTip: 'Quanto mais inimigos a explosão do Dragon Charm atingir, mais forte é o buff concedido ao time — priorize Mammoth’s (+35% AoE)!',
         },
       ],
       proTips: [
