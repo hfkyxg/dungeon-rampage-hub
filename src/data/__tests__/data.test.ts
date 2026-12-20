@@ -31,8 +31,8 @@ describe('Dungeon Rampage Real Data Integrity', () => {
     expect(CONSUMABLES).toHaveLength(12);
   });
 
-  it('contains all 18 kill switches and computes Ultimate Rampage floor rewards accurately', () => {
-    expect(KILL_SWITCHES).toHaveLength(18);
+  it('contains all 30 kill switches and computes Ultimate Rampage floor rewards accurately', () => {
+    expect(KILL_SWITCHES).toHaveLength(30);
     expect(KILL_SWITCHES.every((ks) => ks.iconUrl.startsWith('https://static.wikitide.net/'))).toBe(true);
     expect(calculateUltimateRampageFloorReward(1).coins).toBe(600);
     expect(calculateUltimateRampageFloorReward(3)).toEqual({
@@ -41,10 +41,13 @@ describe('Dungeon Rampage Real Data Integrity', () => {
       bonusChest: 'Small Item Box',
       unlocksTrophy: false,
       gemsReward: 0,
+      activeKillSwitchSlots: 0,
     });
+    expect(calculateUltimateRampageFloorReward(4).activeKillSwitchSlots).toBe(1);
     expect(calculateUltimateRampageFloorReward(7).bonusChest).toBe('Royal Item Box');
     expect(calculateUltimateRampageFloorReward(11).bonusChest).toBe('Rare Chest');
     expect(calculateUltimateRampageFloorReward(15).bonusChest).toBe('Legendary Chest');
+    expect(calculateUltimateRampageFloorReward(16).activeKillSwitchSlots).toBe(4);
     expect(calculateUltimateRampageFloorReward(20).gemsReward).toBe(25);
     expect(calculateUltimateRampageFloorReward(24).coins).toBe(7500);
     expect(calculateUltimateRampageFloorReward(25)).toEqual({
@@ -53,6 +56,7 @@ describe('Dungeon Rampage Real Data Integrity', () => {
       bonusChest: null,
       unlocksTrophy: true,
       gemsReward: 25,
+      activeKillSwitchSlots: 4,
     });
   });
 

@@ -1,9 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles, Maximize2, X } from 'lucide-react';
+import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb, Sparkles, Maximize2, X, Coins } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
+import { HERO_FARMING_GUIDES } from '@/data/farmingGuides';
 import { PETS } from '@/data/pets';
 import { CONSUMABLES } from '@/data/consumables';
 import {
@@ -611,6 +612,38 @@ export function HeroBuildCalculator({
           </ul>
         </div>
       </div>
+
+      {/* Guia de Farm: Ouro, XP, Gems & Baús por Herói */}
+      {(() => {
+        const farm = HERO_FARMING_GUIDES[hero.id];
+        return (
+          <div className="rpg-card rounded-2xl p-5 space-y-3 border-amber-500/30">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-amber-300">
+                <Coins className="h-4 w-4" />
+                <h3 className="text-sm font-bold text-white">Guia de Farm — {hero.name} (Ouro, XP, Gems & Baús)</h3>
+              </div>
+              <span className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
+                Melhor Modo: {farm.bestMode}
+              </span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-3 text-xs">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3 space-y-1">
+                <div className="font-bold text-amber-300">Ouro (Coins)</div>
+                <p className="text-zinc-300 leading-relaxed">{farm.goldTip}</p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3 space-y-1">
+                <div className="font-bold text-purple-300">XP & Ascensão</div>
+                <p className="text-zinc-300 leading-relaxed">{farm.xpTip}</p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3 space-y-1">
+                <div className="font-bold text-sky-300">Gems & Baús Lendários</div>
+                <p className="text-zinc-300 leading-relaxed">{farm.gemChestTip}</p>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Combo Meta Completo: Múltiplas Builds de Armas + Pet + Power-Ups */}
       {(() => {

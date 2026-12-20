@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Crown, Skull, Users, Sparkles } from 'lucide-react';
+import { Crown, Skull, Users, Sparkles, Coins } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { TEAM_COMPOSITIONS } from '@/data/metaGuides';
+import { GLOBAL_FARMING_TIPS } from '@/data/farmingGuides';
 import { HEROES, type HeroId } from '@/data/heroes';
 import {
-  DUNGEON_PROGRESSION,
   KILL_SWITCHES,
   calculateUltimateRampageFloorReward,
+  type KillSwitch,
 } from '@/data/killSwitches';
 import { eventBus } from '@/events/eventBus';
 
@@ -36,6 +37,7 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
   }, [activeHeroId]);
   const [floor, setFloor] = useState<number>(25);
   const [activeSwitches, setActiveSwitches] = useState<string[]>(['no-regen', 'iron-armor']);
+  const [ksCategory, setKsCategory] = useState<KillSwitch['category'] | 'ALL'>('ALL');
 
   const squadHeroes = useMemo(
     () => squad.map((id) => HEROES.find((h) => h.id === id) ?? HEROES[0]),
@@ -173,15 +175,15 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
-          <div className="flex items-center justify-between">
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-amber-300">
               <Crown className="h-5 w-5" />
               <h3 className="text-base font-bold text-white">Ultimate Rampage — Andar {floor}</h3>
             </div>
             <span className="text-xs text-zinc-400">
-              {DUNGEON_PROGRESSION.totalDungeons} masmorras ({DUNGEON_PROGRESSION.bossFights} chefes)
+              Debuffs ativos neste andar: <strong className="text-red-300">{floorReward.activeKillSwitchSlots}/4</strong>
             </span>
           </div>
 
@@ -194,37 +196,107 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
             className="w-full accent-amber-500"
           />
 
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-center text-xs">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-center text-xs sm:grid-cols-4">
             <div>
               <div className="text-zinc-400">Moedas / Andar</div>
-              <div className="mt-0.5 text-base font-bold text-amber-300">{floorReward.coins}</div>
+              <div className="mt-0.5 text-base font-bold text-amber-300">{floorReward.coins.toLocaleString('pt-BR')}</div>
             </div>
             <div>
               <div className="text-zinc-400">Baú Bônus</div>
-              <div className="mt-0.5 text-sm font-bold text-purple-300">
+              <div className="mt-0.5 text-xs font-bold text-purple-300">
                 {floorReward.bonusChest ?? 'Nenhum'}
               </div>
             </div>
             <div>
-              <div className="text-zinc-400">Troféu (Andar 25→26)</div>
-              <div className="mt-0.5 text-sm font-bold text-emerald-300">
+              <div className="text-zinc-400">Gems (Andar 20+)</div>
+              <div className="mt-0.5 text-xs font-bold text-sky-300">
+                {floorReward.gemsReward > 0 ? `+${floorReward.gemsReward} Gems` : 'Andar 20+'}
+              </div>
+            </div>
+            <div>
+              <div className="text-zinc-400">Troféu (25→26)</div>
+              <div className="mt-0.5 text-xs font-bold text-emerald-300">
                 {floorReward.unlocksTrophy ? 'Desbloqueado!' : 'Andar 25+'}
               </div>
             </div>
           </div>
+
+          {/* Linha do Tempo de Rotações & Marcos */}
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              Rotação de Debuffs & Recompensas (Clique para simular o andar)
+            </div>
+            <div className="flex flex-wrap gap-1.5 text-[11px]">
+              {[
+                { f: 3, label: 'F3 Small Box', cls: 'border-zinc-700 text-zinc-300' },
+                { f: 4, label: 'F4 Debuff #1', cls: 'border-red-500/40 text-red-300' },
+                { f: 7, label: 'F7 Royal Box', cls: 'border-amber-500/40 text-amber-300' },
+                { f: 8, label: 'F8 Debuff #2', cls: 'border-red-500/40 text-red-300' },
+                { f: 11, label: 'F11 Rare Chest', cls: 'border-amber-500/50 text-amber-200' },
+                { f: 12, label: 'F12 Debuff #3', cls: 'border-red-500/40 text-red-300' },
+                { f: 15, label: 'F15 Legendary Chest', cls: 'border-purple-500/50 text-purple-200' },
+                { f: 16, label: 'F16 Debuff #4 (Máx)', cls: 'border-red-500/60 text-red-200' },
+                { f: 20, label: 'F20 +25 Gems', cls: 'border-sky-500/50 text-sky-200' },
+                { f: 24, label: 'F24 Cap 7.500 Coins', cls: 'border-amber-500/50 text-amber-200' },
+                { f: 25, label: 'F25 Troféu', cls: 'border-emerald-500/50 text-emerald-200' },
+              ].map((m) => (
+                <button
+                  type="button"
+                  key={m.f}
+                  onClick={() => setFloor(m.f)}
+                  className={`rounded-lg border px-2 py-1 font-semibold transition ${
+                    floor === m.f ? 'bg-zinc-800 ring-1 ring-white/40' : 'bg-zinc-950/80 hover:bg-zinc-900'
+                  } ${m.cls}`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-zinc-800 pt-3">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <Coins className="h-3.5 w-3.5" /> Guia Global de Farm (Steam 1.0)
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {GLOBAL_FARMING_TIPS.map((item) => (
+                <div key={item.title} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-2.5 text-[11px]">
+                  <div className="font-bold text-white">{item.title}</div>
+                  <p className="mt-0.5 text-zinc-400">{item.tip}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3">
-          <div className="flex items-center justify-between">
+        <div className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-red-400">
               <Skull className="h-5 w-5" />
-              <h3 className="text-base font-bold text-white">Kill Switches (Máx 4 simultâneos)</h3>
+              <h3 className="text-base font-bold text-white">Todos os 30 Kill Switches (Máx 4 ativos)</h3>
             </div>
             <span className="text-xs text-zinc-400">{activeSwitches.length}/4 ativos</span>
           </div>
 
-          <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto">
-            {KILL_SWITCHES.map((ks) => {
+          <div className="flex flex-wrap gap-1.5">
+            {(['ALL', 'Sustain', 'Resistência', 'Controle', 'Perigo', 'Elite'] as const).map((cat) => (
+              <button
+                type="button"
+                key={cat}
+                onClick={() => setKsCategory(cat)}
+                className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold transition ${
+                  ksCategory === cat
+                    ? 'border-red-400 bg-red-500/20 text-red-200'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white'
+                }`}
+              >
+                {cat === 'ALL' ? `Todos (${KILL_SWITCHES.length})` : cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pr-1">
+            {KILL_SWITCHES.filter((ks) => ksCategory === 'ALL' || ks.category === ksCategory).map((ks) => {
               const active = activeSwitches.includes(ks.id);
               return (
                 <button
@@ -236,14 +308,12 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
                       : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700'
                   }`}
                 >
-                  {ks.iconUrl && (
-                    <GameAssetImage
-                      src={ks.iconUrl}
-                      alt={ks.name}
-                      fallbackLabel={ks.name}
-                      className="h-4 w-4 rounded object-contain"
-                    />
-                  )}
+                  <GameAssetImage
+                    src={ks.iconUrl}
+                    alt={ks.name}
+                    fallbackLabel={ks.name}
+                    className="h-4 w-4 rounded object-contain"
+                  />
                   {ks.name}
                 </button>
               );
@@ -252,9 +322,20 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
 
           <div className="space-y-1.5 pt-1">
             {KILL_SWITCHES.filter((ks) => activeSwitches.includes(ks.id)).map((ks) => (
-              <div key={ks.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-2 text-xs">
-                <strong className="text-red-300">{ks.name}:</strong> {ks.effect}{' '}
-                <span className="text-emerald-300">Counter: {ks.counterPlay}</span>
+              <div key={ks.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-xs">
+                <div className="flex items-center gap-2">
+                  <GameAssetImage
+                    src={ks.iconUrl}
+                    alt={ks.name}
+                    fallbackLabel={ks.name}
+                    className="h-5 w-5 rounded object-contain"
+                  />
+                  <strong className="text-red-300">{ks.name}</strong>
+                  <span className="rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-400">{ks.category}</span>
+                </div>
+                <p className="mt-1 text-zinc-300">
+                  {ks.effect} <span className="text-emerald-300">Counter: {ks.counterPlay}</span>
+                </p>
               </div>
             ))}
           </div>
