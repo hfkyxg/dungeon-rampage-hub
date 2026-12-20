@@ -15,6 +15,7 @@ import {
 } from '../weapons';
 import { PETS } from '../pets';
 import { CONSUMABLES } from '../consumables';
+import { LEGAL_MODS_BY_WEAPON } from '../weaponModifierPools';
 import { KILL_SWITCHES, calculateUltimateRampageFloorReward } from '../killSwitches';
 import { HERO_META_COMBOS, PARTY_SIZE_GUIDES, TEAM_COMPOSITIONS } from '../metaGuides';
 import { BEST_FARMING_MAPS, GLOBAL_FARMING_TIPS, HERO_FARMING_GUIDES } from '../farmingGuides';
@@ -45,9 +46,9 @@ describe('Dungeon Rampage Real Data Integrity', () => {
     }
   });
 
-  it('contains all 12 legendary modifiers, 21 standard modifiers, 4 chests, and valid weapon references', () => {
+  it('contains all 12 legendary modifiers, 23 standard modifiers, 4 chests, and valid weapon references', () => {
     expect(LEGENDARY_MODIFIERS).toHaveLength(12);
-    expect(STANDARD_MODIFIERS).toHaveLength(21);
+    expect(STANDARD_MODIFIERS).toHaveLength(23);
     expect(CHEST_TIERS).toHaveLength(4);
     expect(CONFIRMED_WEAPONS.length).toBeGreaterThanOrEqual(40);
 
@@ -152,60 +153,6 @@ describe('Dungeon Rampage Real Data Integrity', () => {
   });
 
   it('enforces official Miraheze weapon-subtype modifier roll compatibility on every recommended build slot', () => {
-    const LEGAL_MODS_BY_WEAPON: Record<string, string[]> = {
-      Wrath: ['Devastating', 'Speedy', 'Ergonomic', "Mammoth's", 'Blastback', 'Unyielding', 'Brilliant'],
-      Stardestroyer: ['Devastating', 'Speedy', 'Ergonomic', "Mammoth's", 'Blastback', 'Unyielding', 'Brilliant'],
-      "Robert's Hammer": ['Devastating', 'Ergonomic', "Mammoth's", 'Blastback', 'Unyielding', 'Brilliant'],
-      'Champions Boomerang Legendary': ['Freezing', 'Trapper', "Mammoth's", 'Speedy', 'Ergonomic', 'Unyielding', 'Dire', 'Toxic', 'Blazing'],
-      'Rogue Planet': ['Devastating', 'Blastback', 'Ergonomic', "Mammoth's", 'Unyielding', 'Impeding'],
-      Tabarzin: ['Unyielding', 'Speedy', 'Dire', 'Monstrous', 'Brilliant'],
-      "Olaf's Justice": ['Unyielding', 'Speedy', 'Dire', 'Monstrous', 'Brilliant'],
-      'War Scythe': ['Unyielding', 'Speedy', 'Dire', 'Monstrous', 'Blastback', 'Brilliant'],
-      "Artemis' Bow": ['Uber-Piercing', 'Unyielding', 'Dire', 'Monstrous', 'Speedy', 'Toxic', 'Brilliant'],
-      'True Shot': ['Unyielding', 'Dire', 'Monstrous', 'Speedy', 'Toxic', 'Brilliant'],
-      'Onyx Bow': ['Plethora', 'Unyielding', 'Dire', 'Monstrous', 'Speedy', 'Swift', 'Toxic', 'Brilliant'],
-      'Claidheamh Mor': ['Speedy', 'Unyielding', 'Dire', 'Monstrous', 'Brilliant', 'Muzzling', 'Toxic'],
-      'Forbidden Healing Scroll Legendary': ['Ergonomic', 'Brilliant', "Mammoth's", 'Unyielding', 'Dire', 'Monstrous'],
-      'Forbidden Speed Boost Scroll Legendary': ['Ergonomic', 'Brilliant', "Mammoth's"],
-      'Electromancer Staff': ['Uber-Piercing', 'Plethora', 'Speedy', 'Unyielding', 'Dire', 'Monstrous', 'Brilliant'],
-      'Warlock Staff': ['Uber-Piercing', 'Speedy', 'Unyielding', 'Dire', 'Monstrous', 'Brilliant'],
-      'Polaris Staff': ['Uber-Piercing', 'Speedy', 'Unyielding', 'Dire', 'Monstrous', 'Brilliant'],
-      'The Bolt-onomicon': ['Uber-Chaining', 'Blasting', 'Ergonomic', 'Unyielding', 'Dire', 'Monstrous', 'Brilliant'],
-      'The Eviscerator': ['Sous', "Epicure's", 'Speedy', 'Unyielding', 'Dire', 'Monstrous', 'Blazing', 'Toxic', 'Brilliant'],
-      'Dragon Dicer': ['Sous', "Epicure's", 'Speedy', 'Unyielding', 'Dire', 'Monstrous', 'Blazing', 'Toxic', 'Brilliant'],
-      "Porky's Revenge": ['Sous', "Epicure's", 'Speedy', 'Unyielding', 'Dire', 'Monstrous', 'Blazing', 'Toxic', 'Brilliant'],
-      'Hot Rod Fryer Legendary': ['Devastating', 'Ergonomic', "Mammoth's", 'Blastback', 'Freezing', 'Blasting', 'Sous', "Epicure's", 'Brilliant'],
-      'Frying Pan Legendary': ['Unyielding', 'Dire', 'Monstrous', 'Speedy', 'Blazing', 'Toxic', 'Brilliant'],
-      "Gordo's Pan": ['Ergonomic', 'Blastback', "Mammoth's", 'Impeding', 'Suspending', 'Sous', "Epicure's", 'Brilliant'],
-      'Power-Up Master Chef Pot Legendary': ['Ergonomic', 'Brilliant', 'Speedy'],
-      'Master Chef Pot Legendary': ['Ergonomic', 'Brilliant', 'Speedy'],
-      'Iron Rain': ['Uber-Piercing', 'Unyielding', 'Dire', 'Monstrous', 'Toxic', 'Brilliant'],
-      'Twin Executioners': ['Unyielding', 'Uber-Piercing', 'Speedy', 'Dire', 'Monstrous', 'Blazing', 'Toxic', 'Brilliant'],
-      'Blitz Crossbows': ['Unyielding', 'Uber-Piercing', 'Speedy', 'Dire', 'Monstrous', 'Blazing', 'Toxic', 'Brilliant'],
-      'The Needler': ['Unyielding', 'Uber-Piercing', 'Speedy', 'Dire', 'Monstrous', 'Blazing', 'Toxic', 'Brilliant'],
-      'Nasal Buster Garlic Legendary': ['Ergonomic', "Mammoth's", 'Brilliant', 'Blasting', 'Freezing', 'Blastback', 'Suspending', 'Impeding'],
-      'Napalm Mines Legendary': ['Unyielding', 'Ergonomic', "Mammoth's", 'Brilliant', 'Blazing', 'Blasting', 'Trapper', 'Blastback', 'Dire', 'Monstrous'],
-      'Monster Hotel Legendary': ['Ergonomic', 'Suspending', 'Unyielding', "Mammoth's", 'Brilliant', 'Trapper', 'Impeding', 'Toxic'],
-      Muramasa: ['Unyielding', "Mammoth's", 'Speedy', 'Dire', 'Monstrous', 'Blastback', 'Blazing', 'Toxic', 'Brilliant'],
-      Kusanagi: ['Speedy', 'Dire', 'Monstrous', 'Unyielding', 'Toxic', 'Impeding', 'Brilliant'],
-      Shichiseiken: ['Unyielding', 'Monstrous', 'Dire', 'Speedy', 'Suspending', 'Toxic', 'Brilliant'],
-      "Death's Stars": ['Speedy', 'Toxic', 'Unyielding', 'Dire', 'Monstrous', 'Brilliant'],
-      'Drake Glove': ['Uber-Piercing', 'Unyielding', 'Blazing', 'Speedy', 'Dire', 'Monstrous', 'Blastback', 'Brilliant'],
-      'Dragon Glove': ['Plethora', 'Blazing', 'Uber-Piercing', 'Unyielding', 'Speedy', 'Dire', 'Monstrous', 'Blastback', 'Brilliant'],
-      'Inferno Staff': ['Unyielding', 'Speedy', 'Blazing', 'Dire', 'Monstrous', 'Brilliant'],
-      Apophis: ['Devastating', 'Ergonomic', 'Blazing', 'Unyielding', 'Blastback', 'Brilliant', 'Impeding'],
-      'Ignis Impulsio Rune': ['Ergonomic', "Mammoth's", 'Devastating', 'Unyielding', 'Blazing', 'Dire', 'Brilliant'],
-      'Ignis Ictus Rune': ['Ergonomic', 'Blazing', 'Devastating', 'Unyielding', 'Dire', 'Brilliant'],
-      'Ignis Moirus Rune': ['Blazing', 'Brilliant', 'Unyielding', 'Dire', 'Monstrous'],
-      'Spear of the Heavens': ['Speedy', 'Unyielding', 'Dire', 'Monstrous'],
-      'Legendary Snare Spear': ['Uber-Piercing', 'Brilliant', 'Unyielding', 'Plethora'],
-      'Legendary Strike Spear': ['Uber-Piercing', 'Unyielding', 'Dire', 'Monstrous', 'Blastback', 'Brilliant'],
-      "Gunnar's Atgeir": ['Unyielding', 'Speedy', 'Dire', 'Monstrous', 'Blastback'],
-      'Moon Blade': ['Unyielding', 'Speedy', 'Dire', 'Monstrous', 'Blastback'],
-      "Tch'lok'vuu Lorx'nar's Scale": ['Ergonomic', 'Brilliant', "Mammoth's", 'Unyielding', 'Dire', 'Monstrous'],
-      "S'nar'ga'bleth Fler'darg's Claw": ['Ergonomic', 'Brilliant', "Mammoth's", 'Unyielding', 'Dire', 'Monstrous'],
-    };
-
     for (const hero of HEROES) {
       const combo = HERO_META_COMBOS[hero.id];
       const allLoadouts = [combo.weaponLoadout, ...combo.variants.map((v) => v.weaponLoadout)];
@@ -224,6 +171,27 @@ describe('Dungeon Rampage Real Data Integrity', () => {
           }
         }
       }
+    }
+  });
+
+  it('covers every confirmed weapon in the subtype matrix with resolvable modifier labels', () => {
+    const tierLabels = new Set(STANDARD_MODIFIERS.flatMap((m) => m.tiers.map((t) => t.label)));
+    const weaponNames = new Set(CONFIRMED_WEAPONS.map((w) => w.name));
+
+    for (const weapon of CONFIRMED_WEAPONS) {
+      const labels = LEGAL_MODS_BY_WEAPON[weapon.name];
+      expect(labels, `Weapon "${weapon.name}" missing from LEGAL_MODS_BY_WEAPON matrix`).toBeDefined();
+      expect(labels.length).toBeGreaterThanOrEqual(3);
+      for (const label of labels) {
+        expect(
+          tierLabels.has(label),
+          `Pool label "${label}" on "${weapon.name}" does not resolve to any STANDARD_MODIFIERS tier`
+        ).toBe(true);
+      }
+    }
+
+    for (const key of Object.keys(LEGAL_MODS_BY_WEAPON)) {
+      expect(weaponNames.has(key), `LEGAL_MODS_BY_WEAPON has orphan key "${key}"`).toBe(true);
     }
   });
 

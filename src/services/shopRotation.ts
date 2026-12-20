@@ -49,9 +49,11 @@ export function getDailyShopRotation(now: Date = new Date()): DailyShopRotation 
   }
 
   const featuredPet = PETS[seedNum % PETS.length];
+  // double-exp e mana-booster não são obtíveis na era Steam atual — nunca recomendados.
+  const obtainableConsumables = CONSUMABLES.filter((c) => c.id !== 'double-exp' && c.id !== 'mana-booster');
   const featuredConsumables = [
-    CONSUMABLES[seedNum % CONSUMABLES.length],
-    CONSUMABLES[(seedNum + 3) % CONSUMABLES.length],
+    obtainableConsumables[seedNum % obtainableConsumables.length],
+    obtainableConsumables[(seedNum + 3) % obtainableConsumables.length],
   ];
 
   const secondsRemaining = Math.max(0, Math.floor((nextReset.getTime() - currentUtc.getTime()) / 1000));

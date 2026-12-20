@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Bell, Package, ShoppingBag } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Bell, Package, RefreshCw, ShoppingBag, TriangleAlert } from 'lucide-react';
 import { HEROES, type HeroId } from '@/data/heroes';
 import { CONSUMABLES, CONSUMABLE_RULES } from '@/data/consumables';
 import { GameAssetImage } from '@/components/GameAssetImage';
@@ -16,17 +16,30 @@ interface DailyShopTrackerProps {
 
 export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId }: DailyShopTrackerProps) {
   const [rotation, setRotation] = useState<DailyShopRotation | null>(null);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
 
-  useEffect(() => {
-    fetch('/api/shop-rotation')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: DailyShopRotation | null) => {
-        if (data) setRotation(data);
-      })
-      .catch(() => {});
+  const loadRotation = useCallback(async () => {
+    setLoadState('loading');
+    try {
+      const res = await fetch('/api/shop-rotation');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as DailyShopRotation;
+      setRotation(data);
+      setLoadState('ready');
+    } catch {
+      setLoadState('error');
+    }
   }, []);
+
+  useEffect(() => {
+    void loadRotation();
+    const unsub = eventBus.on('SHOP_RESET', () => {
+      void loadRotation();
+    });
+    return unsub;
+  }, [loadRotation]);
 
   function toggleWishlist(itemName: string) {
     setWishlist((prev) => {
@@ -46,11 +59,37 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
             <div>
               <h2 className="text-lg font-bold text-white">Rotação Diária da Loja (09:00 UTC / 06:00 BRT)</h2>
               <p className="text-xs text-zinc-400">
-                Seed do dia: {rotation?.daySeed ?? 'Carregando...'} • Marque itens na Wishlist para alertas
+                Seed do dia:{' '}
+                {loadState === 'error'
+                  ? 'Falha ao carregar'
+                  : (rotation?.daySeed ?? 'Carregando...')}{' '}
+                • Marque itens na Wishlist para alertas
+                {loadState === 'error' && (
+                  <button
+                    type="button"
+                    onClick={() => void loadRotation()}
+                    className="ml-2 inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
+                  >
+                    <RefreshCw className="h-3 w-3" /> Tentar novamente
+                  </button>
+                )}
               </p>
             </div>
           </div>
         </div>
+
+        {loadState === 'error' && (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-xs text-red-300">
+            <TriangleAlert className="h-4 w-4 shrink-0" />
+            Não foi possível carregar a rotação da loja. Verifique sua conexão e tente novamente.
+          </div>
+        )}
+
+        {loadState === 'loading' && !rotation && (
+          <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-xs text-zinc-400">
+            Carregando rotação da loja...
+          </div>
+        )}
 
         {rotation && (
           <div className="mt-4 space-y-4">
@@ -179,6 +218,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                   }}
                   className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
                 >
+                  <option value="">— Vazio —</option>
                   {CONSUMABLES.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, Clock, ExternalLink, Sparkles } from 'lucide-react';
 import { eventBus } from '@/events/eventBus';
 
@@ -19,7 +19,24 @@ function formatCountdown(totalSeconds: number): string {
 export function LiveTelemetryBar() {
   const [steam, setSteam] = useState<SteamData>({ playerCount: null, status: 'unavailable' });
   const [secondsToReset, setSecondsToReset] = useState<number>(0);
+  const [shopTimerReady, setShopTimerReady] = useState<boolean>(false);
   const [toast, setToast] = useState<string | null>(null);
+  const resetHandledRef = useRef<boolean>(false);
+
+  const refreshShopTimer = useCallback(async (): Promise<string | null> => {
+    try {
+      const res = await fetch('/api/shop-rotation');
+      if (res.ok) {
+        const data = (await res.json()) as { secondsRemaining: number; nextResetIso: string };
+        setSecondsToReset(data.secondsRemaining);
+        setShopTimerReady(true);
+        return data.nextResetIso;
+      }
+    } catch {
+      // Keep previous state
+    }
+    return null;
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -36,20 +53,8 @@ export function LiveTelemetryBar() {
       }
     }
 
-    async function fetchShopTimer() {
-      try {
-        const res = await fetch('/api/shop-rotation');
-        if (res.ok && active) {
-          const data = (await res.json()) as { secondsRemaining: number };
-          setSecondsToReset(data.secondsRemaining);
-        }
-      } catch {
-        // Keep previous state
-      }
-    }
-
     fetchTelemetry();
-    fetchShopTimer();
+    void refreshShopTimer();
 
     const steamInterval = setInterval(fetchTelemetry, 60_000);
     const tickInterval = setInterval(() => {
@@ -74,7 +79,21 @@ export function LiveTelemetryBar() {
       unsubBuild();
       unsubTeam();
     };
-  }, []);
+  }, [refreshShopTimer]);
+
+  // Dispara SHOP_RESET quando a contagem chega a 0 (09:00 UTC) e recarrega o timer.
+  useEffect(() => {
+    if (!shopTimerReady) return;
+    if (secondsToReset > 0) {
+      resetHandledRef.current = false;
+      return;
+    }
+    if (resetHandledRef.current) return;
+    resetHandledRef.current = true;
+    void refreshShopTimer().then((nextResetIso) => {
+      eventBus.emit('SHOP_RESET', { nextResetIso: nextResetIso ?? new Date().toISOString() });
+    });
+  }, [secondsToReset, shopTimerReady, refreshShopTimer]);
 
   useEffect(() => {
     if (!toast) return;

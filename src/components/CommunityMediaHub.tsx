@@ -24,7 +24,6 @@ import {
   type VideoCategory,
 } from '@/data/community';
 import type { SteamNewsItem } from '@/services/steamNews';
-import { eventBus } from '@/events/eventBus';
 
 const STORAGE_KEY_VIDEOS = 'dr_hub_videos_v1';
 
@@ -167,10 +166,10 @@ export function CommunityMediaHub() {
     return videos.filter((v) => v.category === categoryFilter);
   }, [videos, categoryFilter]);
 
-  const activeVideo = useMemo(
-    () => videos.find((v) => v.id === activeVideoId) ?? filteredVideos[0] ?? null,
-    [videos, activeVideoId, filteredVideos]
-  );
+  const activeVideo = useMemo(() => {
+    const inFilter = filteredVideos.find((v) => v.id === activeVideoId);
+    return inFilter ?? filteredVideos[0] ?? null;
+  }, [filteredVideos, activeVideoId]);
 
   async function handlePostLfg(e: React.FormEvent) {
     e.preventDefault();
@@ -187,7 +186,6 @@ export function CommunityMediaHub() {
     };
 
     setLfgPosts((prev) => [post, ...prev]);
-    eventBus.emit('TEAM_UPDATE', { squadSize: 1, synergyScore: 100 });
 
     try {
       await fetch('/api/discord-share', {

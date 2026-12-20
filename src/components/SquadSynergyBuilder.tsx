@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Crown, Skull, Users, Sparkles, Coins } from 'lucide-react';
+import { Crown, Skull, Users, Coins } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { TEAM_COMPOSITIONS, PARTY_SIZE_GUIDES, type PartySizeGuide } from '@/data/metaGuides';
 import { GLOBAL_FARMING_TIPS, BEST_FARMING_MAPS } from '@/data/farmingGuides';
@@ -12,6 +12,7 @@ import {
   type KillSwitch,
 } from '@/data/killSwitches';
 import { eventBus } from '@/events/eventBus';
+import { calculateSquadSynergy } from '@/services/squadSynergy';
 
 interface SquadSynergyBuilderProps {
   activeHeroId: HeroId;
@@ -45,13 +46,7 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
     [squad]
   );
 
-  const synergy = useMemo(() => {
-    const types = new Set(squadHeroes.flatMap((h) => h.damageTypes));
-    const uniqueHeroes = new Set(squad).size;
-    const hasChef = squad.includes('battle_chef');
-    const score = Math.min(100, uniqueHeroes * 18 + types.size * 8 + (hasChef ? 10 : 0));
-    return { types: Array.from(types), uniqueHeroes, hasChef, score };
-  }, [squad, squadHeroes]);
+  const synergy = useMemo(() => calculateSquadSynergy(squad), [squad]);
 
   const floorReward = useMemo(() => calculateUltimateRampageFloorReward(floor), [floor]);
 
@@ -59,8 +54,7 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
     const next = [...squad];
     next[index] = heroId;
     setSquad(next);
-    const unique = new Set(next).size;
-    eventBus.emit('TEAM_UPDATE', { squadSize: next.length, synergyScore: Math.min(100, unique * 25) });
+    eventBus.emit('TEAM_UPDATE', { squadSize: next.length, synergyScore: calculateSquadSynergy(next).score });
   }
 
   function toggleKillSwitch(id: string) {
@@ -101,43 +95,103 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
               </div>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {guide.bestCombos.map((c) => (
-                <div key={c.name} className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3.5 space-y-2 text-xs">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="font-bold text-white">{c.name}</div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const filler = (['berserker', 'battle_chef', 'sorcerer', 'ranger'] as HeroId[]).filter(
-                          (h) => !c.heroes.includes(h)
-                        );
-                        setSquad([...c.heroes, ...filler].slice(0, 4));
-                        eventBus.emit('TEAM_UPDATE', { squadSize: 4, synergyScore: 100 });
-                      }}
-                      className="shrink-0 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/25"
-                    >
-                      Carregar
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    {c.heroes.map((hid) => {
-                      const h = HEROES.find((x) => x.id === hid) ?? HEROES[0];
-                      return (
-                        <GameAssetImage
-                          key={hid}
-                          src={h.imageUrl}
-                          alt={h.name}
-                          fallbackLabel={h.name}
-                          className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
-                        />
-                      );
-                    })}
-                  </div>
-                  <p className="text-[11px] leading-relaxed text-zinc-300">{c.whyItWorks}</p>
+            {guide.id === 'squad' ? (
+              <div className="space-y-3">
+                <p className="text-[11px] text-zinc-400">
+                  Composições oficiais meta de 4 jogadores — clique em &quot;Aplicar Composição&quot; para carregar o
+                  time completo nos slots abaixo.
+                </p>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {TEAM_COMPOSITIONS.map((comp) => (
+                    <div key={comp.id} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4 space-y-2.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-purple-300">{comp.mode}</span>
+                          <h3 className="text-sm font-bold text-white">{comp.name}</h3>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextSquad = [...comp.heroes];
+                            setSquad(nextSquad);
+                            eventBus.emit('TEAM_UPDATE', {
+                              squadSize: nextSquad.length,
+                              synergyScore: calculateSquadSynergy(nextSquad).score,
+                            });
+                          }}
+                          className="shrink-0 rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-purple-500"
+                        >
+                          Aplicar Composição
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {comp.heroes.map((hid, i) => {
+                          const h = HEROES.find((x) => x.id === hid) ?? HEROES[0];
+                          return (
+                            <GameAssetImage
+                              key={`${comp.id}-${i}`}
+                              src={h.imageUrl}
+                              alt={h.name}
+                              fallbackLabel={h.name}
+                              className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                            />
+                          );
+                        })}
+                      </div>
+                      <p className="text-zinc-300">{comp.description}</p>
+                      <div className="text-[11px] text-amber-300">
+                        <strong>Rotação de Busters:</strong> {comp.busterRotation}
+                      </div>
+                      <div className="text-[11px] text-emerald-300">
+                        <strong>Power-Ups & Pets:</strong> {comp.recommendedPowerUps} • {comp.recommendedPets}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {guide.bestCombos.map((c) => (
+                  <div key={c.name} className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3.5 space-y-2 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-bold text-white">{c.name}</div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const filler = (['berserker', 'battle_chef', 'sorcerer', 'ranger'] as HeroId[]).filter(
+                            (h) => !c.heroes.includes(h)
+                          );
+                          const nextSquad = [...c.heroes, ...filler].slice(0, 4);
+                          setSquad(nextSquad);
+                          eventBus.emit('TEAM_UPDATE', {
+                            squadSize: nextSquad.length,
+                            synergyScore: calculateSquadSynergy(nextSquad).score,
+                          });
+                        }}
+                        className="shrink-0 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/25"
+                      >
+                        Carregar
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {c.heroes.map((hid) => {
+                        const h = HEROES.find((x) => x.id === hid) ?? HEROES[0];
+                        return (
+                          <GameAssetImage
+                            key={hid}
+                            src={h.imageUrl}
+                            alt={h.name}
+                            fallbackLabel={h.name}
+                            className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                          />
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-zinc-300">{c.whyItWorks}</p>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="grid gap-3 md:grid-cols-3 text-xs">
               <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-1">
@@ -160,61 +214,6 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
           </div>
         );
       })()}
-
-      {/* Guias de Composições de Time (Meta 4-Player) */}
-      <div className="rpg-card rounded-2xl p-5 space-y-4">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-amber-400" />
-          <div>
-            <h2 className="text-base font-bold text-white">Guias de Composições de Time (Meta 4 Jogadores)</h2>
-            <p className="text-xs text-zinc-400">Clique em &quot;Aplicar Composição&quot; para carregar o time completo nos slots abaixo</p>
-          </div>
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-2">
-          {TEAM_COMPOSITIONS.map((comp) => (
-            <div key={comp.id} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4 space-y-2.5 text-xs">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-purple-300">{comp.mode}</span>
-                  <h3 className="text-sm font-bold text-white">{comp.name}</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSquad([...comp.heroes]);
-                    eventBus.emit('TEAM_UPDATE', { squadSize: 4, synergyScore: 100 });
-                  }}
-                  className="shrink-0 rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-purple-500"
-                >
-                  Aplicar Composição
-                </button>
-              </div>
-              <div className="flex items-center gap-2">
-                {comp.heroes.map((hid, i) => {
-                  const h = HEROES.find((x) => x.id === hid) ?? HEROES[0];
-                  return (
-                    <GameAssetImage
-                      key={`${comp.id}-${i}`}
-                      src={h.imageUrl}
-                      alt={h.name}
-                      fallbackLabel={h.name}
-                      className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
-                    />
-                  );
-                })}
-              </div>
-              <p className="text-zinc-300">{comp.description}</p>
-              <div className="text-[11px] text-amber-300">
-                <strong>Rotação de Busters:</strong> {comp.busterRotation}
-              </div>
-              <div className="text-[11px] text-emerald-300">
-                <strong>Power-Ups & Pets:</strong> {comp.recommendedPowerUps} • {comp.recommendedPets}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

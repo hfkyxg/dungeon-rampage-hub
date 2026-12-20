@@ -13,6 +13,7 @@ import {
   type WeaponItem,
   type WeaponRarity,
 } from '@/data/weapons';
+import { getLegalModifierLabels, getLegalStandardModifiers } from '@/data/weaponModifierPools';
 
 interface ForgedRoll {
   rarity: WeaponRarity;
@@ -57,9 +58,16 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
     const minStar = rarity === 'Legendary' ? 4 : 1;
     const maxStar = rarity === 'Uncommon' ? 2 : rarity === 'Rare' ? 4 : 5;
 
+    const weaponName = selectedWeapon?.name;
+    const legalPool = weaponName ? getLegalStandardModifiers(weaponName) : STANDARD_MODIFIERS;
+
     const picked: ForgedRoll['standardMods'] = [];
+    const usedIds = new Set<number>();
     for (let i = 0; i < modCount; i += 1) {
-      const mod = STANDARD_MODIFIERS[Math.floor(Math.random() * STANDARD_MODIFIERS.length)];
+      const candidates = legalPool.filter((m) => !usedIds.has(m.id));
+      const rollPool = candidates.length > 0 ? candidates : legalPool;
+      const mod = rollPool[Math.floor(Math.random() * rollPool.length)];
+      usedIds.add(mod.id);
       const star = Math.floor(Math.random() * (maxStar - minStar + 1)) + minStar;
       const tier = mod.tiers.find((t) => t.stars === star) ?? mod.tiers[0];
       picked.push({ name: mod.name, label: tier.label, value: tier.value, stars: tier.stars, iconUrl: mod.iconUrl });
@@ -143,6 +151,12 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
             }`}
           >
             <div className="text-sm font-bold text-white">Resultado do Baú: {rolled.rarity}</div>
+            {selectedWeapon && getLegalModifierLabels(selectedWeapon.name).length > 0 && (
+              <p className="mt-0.5 text-[11px] text-zinc-500">
+                Pool legal do subtipo &quot;{selectedWeapon.subType}&quot; ({selectedWeapon.name}) — apenas mods
+                roletáveis nesta arma.
+              </p>
+            )}
             {rolled.standardMods.length === 0 ? (
               <p className="mt-1 text-xs text-zinc-400">0 modificadores (Item Comum).</p>
             ) : (
@@ -236,6 +250,12 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
                       <strong>Atributos Ideais:</strong> {selectedWeapon.recommendedRoll}
                     </div>
                   )}
+                  {getLegalModifierLabels(selectedWeapon.name).length > 0 && (
+                    <div className="mt-0.5 text-[11px] text-zinc-400">
+                      <strong className="text-emerald-300">Mods roletáveis:</strong>{' '}
+                      {getLegalModifierLabels(selectedWeapon.name).join(' • ')}
+                    </div>
+                  )}
                 </div>
               </div>
               <button
@@ -295,7 +315,7 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
                   modTab === 'standard' ? 'bg-amber-500/20 text-amber-200 border border-amber-500/50' : 'bg-zinc-950 text-zinc-400 border border-zinc-800'
                 }`}
               >
-                21 Atributos Padrão (1★–5★)
+                {STANDARD_MODIFIERS.length} Atributos Padrão (1★–5★)
               </button>
               <button
                 type="button"

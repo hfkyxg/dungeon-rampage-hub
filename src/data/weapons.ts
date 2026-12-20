@@ -378,6 +378,32 @@ export const STANDARD_MODIFIERS: StandardModifier[] = [
       { stars: 5, label: 'Sous', value: '7%' },
     ],
   },
+  {
+    id: 22,
+    name: 'Comida ao Abater (Death-Food)',
+    category: 'Suporte',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f7/SpawnFood_Death_Modifier.png',
+    tiers: [
+      { stars: 1, label: "Cook's", value: '5%' },
+      { stars: 2, label: "Chef's", value: '10%' },
+      { stars: 3, label: "Gastronomist's", value: '15%' },
+      { stars: 4, label: "Gourmand's", value: '20%' },
+      { stars: 5, label: "Epicure's", value: '25%' },
+    ],
+  },
+  {
+    id: 23,
+    name: 'Dano Escalado (Scaling Damage)',
+    category: 'Carregado',
+    iconUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/0e/Chargetime_Reduction_Modifier.png',
+    tiers: [
+      { stars: 1, label: 'Charged', value: '+15%' },
+      { stars: 2, label: 'Overcharged', value: '+30%' },
+      { stars: 3, label: 'Wound Up', value: '+45%' },
+      { stars: 4, label: 'Supercharged', value: '+60%' },
+      { stars: 5, label: 'Hypercharged', value: '+75%' },
+    ],
+  },
 ];
 
 export const CONFIRMED_WEAPONS: WeaponItem[] = [
