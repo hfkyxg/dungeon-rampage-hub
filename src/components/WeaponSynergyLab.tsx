@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Dices, Search, Sparkles } from 'lucide-react';
 import { HEROES } from '@/data/heroes';
+import { GameAssetImage } from '@/components/GameAssetImage';
 import {
   CHEST_TIERS,
   CONFIRMED_WEAPONS,
@@ -168,11 +169,10 @@ export function WeaponSynergyLab() {
                   }`}
                 >
                   {(w.imageUrl || owner) && (
-                    <img
+                    <GameAssetImage
                       src={w.imageUrl ?? owner!.imageUrl}
                       alt={w.name}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
+                      fallbackLabel={w.name}
                       className="h-11 w-11 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
                     />
                   )}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Shield, Flame, Share2, RotateCcw, Check, ListOrdered, Swords, Lightbulb } from 'lucide-react';
+import { GameAssetImage } from '@/components/GameAssetImage';
 import {
   HEROES,
   PROGRESSION_RULES,
@@ -109,11 +110,10 @@ export function HeroBuildCalculator() {
                   : 'border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:-translate-y-0.5 hover:border-zinc-700 hover:bg-zinc-900'
               }`}
             >
-              <img
+              <GameAssetImage
                 src={h.imageUrl}
                 alt={h.name}
-                referrerPolicy="no-referrer"
-                loading="lazy"
+                fallbackLabel={h.name}
                 className="h-14 w-14 rounded-lg border border-zinc-700/80 bg-zinc-950 object-cover object-top"
               />
               <div className="mt-1.5 text-xs font-semibold">{h.name}</div>
@@ -127,10 +127,10 @@ export function HeroBuildCalculator() {
         <div className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
-              <img
+              <GameAssetImage
                 src={hero.imageUrl}
                 alt={hero.name}
-                referrerPolicy="no-referrer"
+                fallbackLabel={hero.name}
                 className="h-16 w-16 rounded-xl border border-purple-500/40 bg-zinc-950 object-cover object-top"
               />
               <div>
@@ -197,7 +197,30 @@ export function HeroBuildCalculator() {
                 <div key={stat.statName} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-zinc-100">{stat.statName}</span>
-                    <span className="text-sm font-bold text-purple-300">{val} / 75</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleStatChange(stat.statName, val - 5)}
+                        className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[10px] font-bold text-zinc-300 hover:border-purple-500/60"
+                      >
+                        -5
+                      </button>
+                      <span className="min-w-[46px] text-center text-sm font-bold text-purple-300">{val} / 75</span>
+                      <button
+                        type="button"
+                        onClick={() => handleStatChange(stat.statName, val + 5)}
+                        className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[10px] font-bold text-zinc-300 hover:border-purple-500/60"
+                      >
+                        +5
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatChange(stat.statName, 75)}
+                        className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20"
+                      >
+                        MAX
+                      </button>
+                    </div>
                   </div>
                   <input
                     type="range"
@@ -298,6 +321,14 @@ export function HeroBuildCalculator() {
                 <span className="text-lg font-bold text-sky-300">
                   {defenseResult.effectiveDefense}% / {defenseResult.cap}%
                 </span>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-900">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    defenseResult.isOvercapped ? 'bg-amber-400' : 'bg-sky-400'
+                  }`}
+                  style={{ width: `${Math.min(100, (defenseResult.effectiveDefense / defenseResult.cap) * 100)}%` }}
+                />
               </div>
               {defenseResult.isOvercapped && (
                 <p className="mt-1 text-[11px] text-amber-400">

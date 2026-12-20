@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { HeartHandshake, RotateCw } from 'lucide-react';
 import { PETS, PET_MECHANICS } from '@/data/pets';
+import { GameAssetImage } from '@/components/GameAssetImage';
 
 function renderStars(count: number) {
   return '★'.repeat(count) + '☆'.repeat(5 - count);
@@ -28,10 +29,10 @@ export function PetCompendium() {
 
         <div className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2 text-xs">
           <div className="flex items-center gap-2.5 border-r border-zinc-800 pr-3">
-            <img
+            <GameAssetImage
               src={equippedPet.imageUrl}
               alt={equippedPet.name}
-              referrerPolicy="no-referrer"
+              fallbackLabel={equippedPet.name}
               className="h-10 w-10 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
             />
             <div>
@@ -74,11 +75,10 @@ export function PetCompendium() {
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
-                <img
+                <GameAssetImage
                   src={pet.imageUrl}
                   alt={pet.name}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
+                  fallbackLabel={pet.name}
                   className="h-12 w-12 rounded-xl border border-zinc-700 bg-zinc-950 object-contain p-1"
                 />
                 <div>

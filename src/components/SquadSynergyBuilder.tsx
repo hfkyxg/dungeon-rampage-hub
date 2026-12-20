@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Crown, Skull, Users } from 'lucide-react';
+import { GameAssetImage } from '@/components/GameAssetImage';
 import { HEROES, type HeroId } from '@/data/heroes';
 import {
   DUNGEON_PROGRESSION,
@@ -70,11 +71,10 @@ export function SquadSynergyBuilder() {
             return (
               <div key={idx} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 space-y-2">
                 <div className="flex items-center gap-2.5">
-                  <img
+                  <GameAssetImage
                     src={h.imageUrl}
                     alt={h.name}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
+                    fallbackLabel={h.name}
                     className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
                   />
                   <div className="text-xs font-semibold text-zinc-400">Slot {idx + 1}</div>

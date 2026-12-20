@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Bell, Package, ShoppingBag } from 'lucide-react';
 import { HEROES } from '@/data/heroes';
 import { CONSUMABLES, CONSUMABLE_RULES } from '@/data/consumables';
+import { GameAssetImage } from '@/components/GameAssetImage';
 import type { DailyShopRotation } from '@/services/shopRotation';
 import { eventBus } from '@/events/eventBus';
 
@@ -15,6 +16,7 @@ export function DailyShopTracker() {
     'party-power-ups',
     'buster-potion',
   ]);
+  const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
 
   useEffect(() => {
     fetch('/api/shop-rotation')
@@ -60,11 +62,10 @@ export function DailyShopTracker() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         {owner && (
-                          <img
+                          <GameAssetImage
                             src={owner.imageUrl}
                             alt={owner.name}
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
+                            fallbackLabel={owner.name}
                             className="h-10 w-10 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
                           />
                         )}
@@ -100,11 +101,10 @@ export function DailyShopTracker() {
                 <span className="text-[11px] font-semibold uppercase text-amber-300">Pet em Destaque Hoje</span>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <img
+                    <GameAssetImage
                       src={rotation.featuredPet.imageUrl}
                       alt={rotation.featuredPet.name}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
+                      fallbackLabel={rotation.featuredPet.name}
                       className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
                     />
                     <h4 className="text-sm font-bold text-white">{rotation.featuredPet.name}</h4>
@@ -147,18 +147,25 @@ export function DailyShopTracker() {
           {quickSlots.map((slotId, idx) => {
             const item = CONSUMABLES.find((c) => c.id === slotId);
             return (
-              <div key={idx} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+              <div
+                key={idx}
+                onClick={() => setActiveSlotIdx(idx)}
+                className={`cursor-pointer rounded-xl border bg-zinc-950 p-3 transition ${
+                  activeSlotIdx === idx ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-zinc-800'
+                }`}
+              >
                 <div className="mb-2 flex items-center gap-2.5">
                   {item && (
-                    <img
+                    <GameAssetImage
                       src={item.imageUrl}
                       alt={item.name}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
+                      fallbackLabel={item.name}
                       className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
                     />
                   )}
-                  <div className="text-xs font-bold text-amber-300">Atalho [{idx + 1}] (9x)</div>
+                  <div className="text-xs font-bold text-amber-300">
+                    Atalho [{idx + 1}] (9x) {activeSlotIdx === idx && '• Ativo'}
+                  </div>
                 </div>
                 <select
                   value={slotId ?? ''}
@@ -183,16 +190,24 @@ export function DailyShopTracker() {
 
         <div className="pt-2">
           <h4 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
-            Galeria Completa de Power-Ups, Poções & Ensopados
+            Galeria Interativa de Power-Ups (clique para equipar no Atalho [{activeSlotIdx + 1}])
           </h4>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {CONSUMABLES.map((c) => (
-              <div key={c.id} className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
-                <img
+              <button
+                type="button"
+                key={c.id}
+                onClick={() => {
+                  const next = [...quickSlots];
+                  next[activeSlotIdx] = c.id;
+                  setQuickSlots(next);
+                }}
+                className="flex items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-left text-xs transition hover:-translate-y-0.5 hover:border-amber-500/50"
+              >
+                <GameAssetImage
                   src={c.imageUrl}
                   alt={c.name}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
+                  fallbackLabel={c.name}
                   className="h-10 w-10 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
                 />
                 <div className="min-w-0">
@@ -200,7 +215,7 @@ export function DailyShopTracker() {
                   <div className="text-[10px] text-amber-300">{c.cost}</div>
                   <p className="mt-0.5 line-clamp-2 text-[11px] text-zinc-400">{c.effect}</p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
