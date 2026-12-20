@@ -14,8 +14,20 @@ export interface RecommendedWeaponSlot {
   modBadges: ModBadge[];
 }
 
+export interface HeroWeaponBuildVariant {
+  id: string;
+  name: string;
+  mode: 'Ultimate Rampage' | 'Speed Farm' | 'Support' | 'Boss DPS';
+  allocationIndex: number;
+  summary: string;
+  weaponLoadout: RecommendedWeaponSlot[];
+  bestPetId: string;
+  bestQuickSlots: [string, string, string];
+}
+
 export interface HeroMetaCombo {
   weaponLoadout: RecommendedWeaponSlot[];
+  variants: HeroWeaponBuildVariant[];
   bestPetId: string;
   petReason: string;
   bestQuickSlots: [string, string, string];
@@ -103,6 +115,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
     powerUpReason: 'Health Bomb salva após o fim dos 12s de Berserk; Buster Keg mantém fúria constante.',
     rotationTip: 'Ative Berserk (12s invulnerável abaixo de 10% HP) → esmague com Battle Hammers → use Boomerang para empurrar.',
+    variants: [
+      {
+        id: 'berserker-ur',
+        name: 'Zone Control (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: '2 Battle Hammers com Stun/Barrier + Boomerang para empurrar hordas.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Controle de Área',
+            name: 'Legendary Battle Hammer',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_hammer01_lvlLgnd01.png',
+            whyUse: 'Impacto no chão atordoa hordas inteiras no Ultimate Rampage.',
+            modBadges: [
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Dano & Defesa',
+            name: 'Boss Buster Hammer',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/12/Wpn_hammer03_lvlLgnd01.png',
+            whyUse: 'Alterna golpes pesados com Barrier para segurar a linha de frente.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Barrier (-25% Melee)', isLegendary: true, iconUrl: MOD_ICONS.barrier },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • CC & Repulsão',
+            name: 'Heavy Throwing / Boomerang',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/36/Wpn_throwingHeavy_boulder_lvlLgnd01.png',
+            whyUse: 'Empurra inimigos explosivos (Dangerous Deaths) e protege aliados.',
+            modBadges: [
+              { label: '5★ Blastback (250")', iconUrl: MOD_ICONS.knockback },
+              { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+              { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
+            ],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+      },
+      {
+        id: 'berserker-speed',
+        name: 'Speed Farm (Machados)',
+        mode: 'Speed Farm',
+        allocationIndex: 2,
+        summary: 'Carnage Axe + Behemoth Axe + Tabarzin com Midas Touch e Brain Trust para farm rápido.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Dano Bruto',
+            name: 'Tabarzin (Hand Axe)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/ad/Wpn_axe01_lvlLgnd01.png',
+            whyUse: 'Ataques rápidos de machado com +25% de ouro via Midas Touch.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Midas Touch (+25% Ouro)', isLegendary: true, iconUrl: MOD_ICONS.midas },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • AoE Melee',
+            name: 'Behemoth Axe',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/db/Wpn_axe02_lvlLgnd01.png',
+            whyUse: 'Impacto em área com crítico explosivo para salas cheias.',
+            modBadges: [
+              { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Limpeza Rápida',
+            name: 'Carnage Axe',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/2b/Wpn_axe03_lvlLgnd01.png',
+            whyUse: 'Excelente DPS contínuo para subir do nível 1 ao 100 rápido.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
+            ],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'move-speed-up'],
+      },
+    ],
   },
   ranger: {
     weaponLoadout: [
@@ -145,6 +247,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'attack-power-up', 'mana-booster'],
     powerUpReason: 'Mana Booster (+20%) garante spam contínuo de Healing & Speed Scrolls.',
     rotationTip: 'Mire as 3 ondas do Arrowstorm em leque para limpar corredores e use Scrolls nos aliados melee.',
+    variants: [
+      {
+        id: 'ranger-ur',
+        name: 'DPS + Scrolls (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: "Artemis' Bow para perfuração máxima + Healing & Speed Scrolls.",
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • DPS Principal',
+            name: "Artemis' Bow (Long Bow)",
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/47/Wpn_bow01_lvlLgnd01.png',
+            whyUse: 'Maior alcance e perfuração em corredor para limpar ondas inteiras.',
+            modBadges: [
+              { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Cover (-25% Ranged)', isLegendary: true, iconUrl: MOD_ICONS.cover },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Cura do Time',
+            name: 'Legendary Healing Scroll',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
+            whyUse: 'Cura aliados melee em andares com Health Scare ou No Regen.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Aptitude (+Mana)', isLegendary: true, iconUrl: MOD_ICONS.aptitude },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Mobilidade',
+            name: 'Arcane Speed Boost Scroll',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
+            whyUse: 'Acelera todo o grupo para fugir de Scary Speed e Poison Gas.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
+      },
+      {
+        id: 'ranger-shortbow',
+        name: 'Short Bow Speedrun',
+        mode: 'Speed Farm',
+        allocationIndex: 2,
+        summary: 'Onyx Bow + True Shot com máxima velocidade de movimento (+50%).',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Kiting Rápido',
+            name: 'Onyx Bow (Short Bow)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/72/Wpn_bow03_lvlLgnd01.png',
+            whyUse: 'Disparos rápidos em movimento para cruzar salas sem parar.',
+            modBadges: [
+              { label: '5★ Plethora (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
+              { label: '5★ Swift (+40% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Midas Touch (+25% Ouro)', isLegendary: true, iconUrl: MOD_ICONS.midas },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Precisão',
+            name: 'True Shot (Regular Bow)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_bow02_lvlLgnd01.png',
+            whyUse: 'Ótimo DPS equilibrado para finalizar mini-chefes no caminho.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
+              { label: 'Cover (-25% Ranged)', isLegendary: true, iconUrl: MOD_ICONS.cover },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Sprint',
+            name: 'Arcane Speed Boost Scroll',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
+            whyUse: 'Buff de velocidade contínuo em speedruns.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'move-speed-up', 'attack-power-up'],
+      },
+    ],
   },
   sorcerer: {
     weaponLoadout: [
@@ -187,6 +379,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'buster-potion', 'mana-booster'],
     powerUpReason: 'Buster Potion garante Volt Shield imediato em salas de mini-chefes.',
     rotationTip: 'Ative Volt Shield e encoste nos aliados Berserker/Dragon Knight para atordoar quem os cercar.',
+    variants: [
+      {
+        id: 'sorcerer-ur',
+        name: 'Nova & Burst (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: 'Polaris Staff + Electromancer Staff + Healing Scroll.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Controle & AoE',
+            name: 'Polaris Staff (Nova Staff)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/06/Wpn_boltStaff03_lvlLgnd01.png',
+            whyUse: 'Explosão elétrica em 360° que ignora Thick Skin e paralisa hordas.',
+            modBadges: [
+              { label: '5★ Uber-Chaining (5 saltos)', iconUrl: MOD_ICONS.chain },
+              { label: '5★ Blasting (Choque 2.5s)', iconUrl: MOD_ICONS.shock },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Burst Mágico',
+            name: 'Electromancer Staff (Blast)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c1/Wpn_boltStaff01_lvlLgnd01.png',
+            whyUse: 'Maior crescimento de dano mágico após buff da Steam 1.0 (8→12).',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: 'Comprehend (-25% Magic)', isLegendary: true, iconUrl: MOD_ICONS.comprehend },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Suporte',
+            name: 'Legendary Healing Scroll',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
+            whyUse: 'Magic Power e Clockwork 75/75 maximizam a cura do time.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Aptitude (+Mana)', isLegendary: true, iconUrl: MOD_ICONS.aptitude },
+            ],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'buster-potion', 'defense-up'],
+      },
+      {
+        id: 'sorcerer-grimoire',
+        name: 'Full Support (Grimoire + 2 Scrolls)',
+        mode: 'Support',
+        allocationIndex: 1,
+        summary: 'Lightning Grimoire para choque contínuo + 2 Scrolls para manter o time imortal.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Livro de Raio',
+            name: 'Lightning Grimoire',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f8/Wpn_spellBook_lightning_lvlLgnd01.png',
+            whyUse: 'Dano mágico em cadeia buffed na Steam 1.0 (8→10) com ótima geração de Buster.',
+            modBadges: [
+              { label: '5★ Uber-Chaining (5 saltos)', iconUrl: MOD_ICONS.chain },
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Cura Massiva',
+            name: 'Legendary Healing Scroll',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/cb/Wpn_scroll_heal_lvlLgnd01.png',
+            whyUse: 'Mantém Berserkers e Chef vivos em No Regen.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Aptitude (+Mana)', isLegendary: true, iconUrl: MOD_ICONS.aptitude },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Velocidade',
+            name: 'Arcane Speed Boost Scroll',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/c/c8/Wpn_scroll_speed_lvlLgnd01.png',
+            whyUse: 'Acelera todo o grupo para esquivar de armadilhas e chefes.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Comprehend (-25% Magic)', isLegendary: true, iconUrl: MOD_ICONS.comprehend },
+            ],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+      },
+    ],
   },
   battle_chef: {
     weaponLoadout: [
@@ -229,6 +511,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'party-power-ups', 'brown-stew'],
     powerUpReason: 'Brown Stew (+25% Steam 1.0) + Party Power-Ups levam o time ao Defense Cap (75%).',
     rotationTip: 'Mantenha Brown Stew ativo em andares com Swift Attacks e use Meateors para curar em No Regen.',
+    variants: [
+      {
+        id: 'chef-ur',
+        name: 'Suporte & Stews (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: 'The Eviscerator + Frying Pan + Cooking Pot com Brown Stew (+25% Steam 1.0).',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Cutelo Principal',
+            name: 'The Eviscerator (Heavy Cleaver)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/Wpn_cleaver02_lvlLgnd01.png',
+            whyUse: 'Gera comida continuamente (Peru 100% HP com Cooking 59–75).',
+            modBadges: [
+              { label: "5★ Epicure's (25% Comida)", iconUrl: MOD_ICONS.food },
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: 'Midas Touch (+25% Ouro)', isLegendary: true, iconUrl: MOD_ICONS.midas },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Stun & Defesa',
+            name: 'Battle Pan',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png',
+            whyUse: 'Atordoa chefes e garante Barrier para sobreviver cozinhando.',
+            modBadges: [
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Barrier (-25% Melee)', isLegendary: true, iconUrl: MOD_ICONS.barrier },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Buff do Time',
+            name: 'Power-Up Bistro Pot',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/e/eb/Party_defense.webp',
+            whyUse: 'Brown Stew (+25% Defesa Steam 1.0, até 26.75s com Cooking).',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'brown-stew'],
+      },
+      {
+        id: 'chef-melee',
+        name: 'Melee Cleaver DPS',
+        mode: 'Boss DPS',
+        allocationIndex: 2,
+        summary: "Porky's Revenge + Dragon Dicer + The Eviscerator focados em dano bruto.",
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Burst Pesado',
+            name: "Porky's Revenge",
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/6/6d/Wpn_cleaver01_lvlLgnd01.png',
+            whyUse: 'Alto dano corpo a corpo aproveitando Melee Power 75/75.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Barrier (-25% Melee)', isLegendary: true, iconUrl: MOD_ICONS.barrier },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Cadência',
+            name: 'Dragon Dicer (Light Cleaver)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/f5/Wpn_cleaver03_lvlLgnd01.png',
+            whyUse: 'Cortes rápidos para gerar estrelas de Buster e curar com Meateors.',
+            modBadges: [
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: "5★ Epicure's (25% Comida)", iconUrl: MOD_ICONS.food },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Stun',
+            name: 'Battle Pan',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/73/Wpn_pan01_lvlLgnd01.png',
+            whyUse: 'Interrompe ataques de mini-chefes enquanto causa alto dano.',
+            modBadges: [
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
+            ],
+          },
+        ],
+        bestPetId: 'vorpal-bunny',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'red-stew'],
+      },
+    ],
   },
   vampire_hunter: {
     weaponLoadout: [
@@ -271,6 +643,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'attack-speed-up', 'move-speed-up'],
     powerUpReason: 'Move Speed-Up (+50%) facilita desviar de Poison Gas e Dangerous Deaths.',
     rotationTip: 'Plante Garlic Nukes em anel ao redor do time quando hordas ou mini-chefes fecharem o cerco.',
+    variants: [
+      {
+        id: 'hunter-ur',
+        name: 'Sobrevivência + Traps (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: 'Twin Executioners + Blitz Crossbows + Nasal Buster Garlic Legendary.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • DPS Principal (Crossbow)',
+            name: 'Twin Executioners (Heavy Crossbows)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/Wpn_crossbow03_lvlLgnd01.png',
+            whyUse: 'Dano físico à distância superior às Seeker Crossbows.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
+              { label: 'Cover (-25% Ranged)', isLegendary: true, iconUrl: MOD_ICONS.cover },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Cadência & Buster',
+            name: 'Blitz Crossbows (Repeating)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/99/Blitz-Crossbows.webp',
+            whyUse: 'Disparo contínuo veloz para recarregar Garlic Nukes.',
+            modBadges: [
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Garlic Bomb (Stun)',
+            name: 'Nasal Buster Garlic Legendary',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/0/05/HealthBomb_small.png',
+            whyUse: 'Atordoa chefes no contato para encaixar tiros livres e minas.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
+            ],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'attack-speed-up', 'move-speed-up'],
+      },
+      {
+        id: 'hunter-boss',
+        name: 'Crossbow DPS (Boss Melt)',
+        mode: 'Boss DPS',
+        allocationIndex: 1,
+        summary: 'The Needler + Bolt Storm Crossbows + Twin Executioners para máximo DPS físico.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Burst Crítico',
+            name: 'Twin Executioners (Heavy)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/9d/Wpn_crossbow03_lvlLgnd01.png',
+            whyUse: 'Explosão de dano crítico contra chefes em Ultimate Rampage.',
+            modBadges: [
+              { label: '5★ Monstrous (400% Crit)', iconUrl: MOD_ICONS.critDamage },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Dual Crossbows',
+            name: 'The Needler',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/7/76/Wpn_crossbow01_lvlLgnd01.png',
+            whyUse: 'Excelente cadência com baixo recuo para derreter alvos únicos.',
+            modBadges: [
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: 'Cover (-25% Ranged)', isLegendary: true, iconUrl: MOD_ICONS.cover },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Chuva de Virotes',
+            name: 'Bolt Storm Crossbows',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/99/Blitz-Crossbows.webp',
+            whyUse: 'Atravessa hordas inteiras com perfuração máxima.',
+            modBadges: [
+              { label: '5★ Uber-Piercing (5 alvos)', iconUrl: MOD_ICONS.piercing },
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
+            ],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'attack-speed-up'],
+      },
+    ],
   },
   ghost_samurai: {
     weaponLoadout: [
@@ -313,6 +775,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
     powerUpReason: 'Attack Power-Up (+100%) multiplica o burst da Katana e dos clones.',
     rotationTip: 'Invoque Iron Legion (3 clones por 30s) antes de teleportar com Kusanagi no meio dos inimigos.',
+    variants: [
+      {
+        id: 'samurai-ur',
+        name: 'Triple Katana (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: 'Muramasa + Kusanagi + Shichiseiken com Barrier, Buster Gen e Stamina.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • AoE & Sobrevivência',
+            name: 'Muramasa (AoE Katana)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
+            whyUse: 'Cortes em área com Stun e Barrier (-25% Melee).',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: 'Barrier (-25% Melee)', isLegendary: true, iconUrl: MOD_ICONS.barrier },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Teleporte & Iron Legion',
+            name: 'Kusanagi (Teleport Katana)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+            whyUse: 'Teleporte + Shadow Strike com Buster Gen para 3 clones sempre ativos.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Controle de Chão & HP',
+            name: 'Shichiseiken (Ground Strike)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/9/97/Wpn_katana02_lvlLgnd01.png',
+            whyUse: 'Impacto em área com Mammoth AoE e Stamina (+HP).',
+            modBadges: [
+              { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
+            ],
+          },
+        ],
+        bestPetId: 'night-wolf',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
+      },
+      {
+        id: 'samurai-speed',
+        name: 'Speed Farm (Kusanagi + Forbidden)',
+        mode: 'Speed Farm',
+        allocationIndex: 1,
+        summary: 'Alta mobilidade (+33% Move Speed) para farm rápido de Ouro e XP.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Teleporte & Ouro',
+            name: 'Kusanagi (Teleport Katana)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+            whyUse: 'Cruza salas em segundos e ativa Midas Touch (+25% Ouro).',
+            modBadges: [
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Midas Touch (+25% Ouro)', isLegendary: true, iconUrl: MOD_ICONS.midas },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Corte Pesado',
+            name: 'Forbidden Katana',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/4/4d/Wpn_katana01_lvlLgnd01.png',
+            whyUse: 'Alto dano bruto com Barrier para limpar grupos sem cair.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: 'Barrier (-25% Melee)', isLegendary: true, iconUrl: MOD_ICONS.barrier },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • AoE',
+            name: 'Muramasa (AoE Katana)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/fb/Wpn_katana03_lvlLgnd01.png',
+            whyUse: 'Limpa hordas agrupadas enquanto recarrega Iron Legion.',
+            modBadges: [
+              { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+        ],
+        bestPetId: 'shadow-wolf',
+        bestQuickSlots: ['health-bomb', 'move-speed-up', 'attack-power-up'],
+      },
+    ],
   },
   pyromancer: {
     weaponLoadout: [
@@ -355,6 +907,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'mana-booster', 'buster-potion'],
     powerUpReason: 'Mana Booster sustenta Fire Gloves e Meteor Orb sem secar a mana.',
     rotationTip: 'Use Flame Vortex para puxar todos os inimigos ao centro e finalize com Meteor Orb.',
+    variants: [
+      {
+        id: 'pyro-ur',
+        name: 'Burst & Controle (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: 'Drake Glove + Meteor Orb + Flame Staff com Max Health 75/75.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Explosão & Burn',
+            name: 'Drake Glove (Fire Blob)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png',
+            whyUse: 'Aplica queimadura em área gigante escalando com Fire Burst.',
+            modBadges: [
+              { label: '5★ Blazing (50%/5s)', iconUrl: MOD_ICONS.burning },
+              { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+              { label: 'Comprehend (-25% Magic)', isLegendary: true, iconUrl: MOD_ICONS.comprehend },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Chuva de Meteoros',
+            name: 'Meteor Orb (Fire Orb)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/2/26/Wpn_orbs01_lvlLgnd01.png',
+            whyUse: 'Combo letal logo após puxar todos com o Flame Vortex.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Aptitude (+Mana)', isLegendary: true, iconUrl: MOD_ICONS.aptitude },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Sustain de Buster',
+            name: 'Legendary Flame Staff',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png',
+            whyUse: 'Gera estrelas de Buster com segurança a média distância.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Blazing (50%/5s)', iconUrl: MOD_ICONS.burning },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'defense-up', 'buster-potion'],
+      },
+      {
+        id: 'pyro-dps',
+        name: 'Full DPS (Glove + Runes)',
+        mode: 'Boss DPS',
+        allocationIndex: 1,
+        summary: 'Blazing Glove + Arcane Flamediver Rune + Meteor Orb para máximo dano de fogo.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Spread Shot',
+            name: 'Dragon Glove',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/3/3a/Wpn_staffPyro01_lvlLgnd01.png',
+            whyUse: 'Múltiplos projéteis de fogo que derretem chefes de perto.',
+            modBadges: [
+              { label: '5★ Plethora (+5 projéteis)', iconUrl: MOD_ICONS.piercing },
+              { label: '5★ Blazing (50%/5s)', iconUrl: MOD_ICONS.burning },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Runa de Impacto',
+            name: 'Arcane Flamediver Rune',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/dc/Wpn_rune01_lvlLgnd01.png',
+            whyUse: 'Dano explosivo contínuo aproveitando Fire Burst 75/75.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Comprehend (-25% Magic)', isLegendary: true, iconUrl: MOD_ICONS.comprehend },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • AoE',
+            name: 'Blazing Glove',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png',
+            whyUse: 'Alterna explosões de fogo sem pausa.',
+            modBadges: [
+              { label: '5★ Blazing (50%/5s)', iconUrl: MOD_ICONS.burning },
+              { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
+              { label: 'Aptitude (+Mana)', isLegendary: true, iconUrl: MOD_ICONS.aptitude },
+            ],
+          },
+        ],
+        bestPetId: 'red-dragon',
+        bestQuickSlots: ['health-bomb', 'attack-power-up', 'buster-potion'],
+      },
+    ],
   },
   dragon_knight: {
     weaponLoadout: [
@@ -397,6 +1039,96 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
     bestQuickSlots: ['health-bomb', 'party-power-ups', 'attack-power-up'],
     powerUpReason: 'Dragon Charms + Party Power-Ups criam o maior pico de DPS em grupo do jogo.',
     rotationTip: 'Ative Dragon Hatchlings (4 dragões por 30s) + Dragon Charms antes de iniciar o chefe.',
+    variants: [
+      {
+        id: 'dk-ur',
+        name: 'Spears + Charm (Rampage)',
+        mode: 'Ultimate Rampage',
+        allocationIndex: 0,
+        summary: 'Heavy Dragon Spear + Light Dragon Spear + Legendary Dragon Charm.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Controle & Pet DPS',
+            name: 'Heavy Dragon Spear (Poleaxe)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/df/Wpn_dragonSpear01_lvlLgnd01.png',
+            whyUse: 'Alcance longo com Stun e Animal Fury para multiplicar dano dos Dragões.',
+            modBadges: [
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: 'Animal Fury (+Pet Dano)', isLegendary: true, iconUrl: MOD_ICONS.animalFury },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Avanço Rápido',
+            name: 'Light Dragon Spear (Dash)',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5d/Wpn_dragonSpear02_lvlLgnd01.png',
+            whyUse: 'Combina com Super Speed 75/75 para reposicionar instantaneamente.',
+            modBadges: [
+              { label: '5★ Speedy (+50% Vel)', iconUrl: MOD_ICONS.attackSpeed },
+              { label: '5★ Dire (25% Crit)', iconUrl: MOD_ICONS.critChance },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Aura do Time',
+            name: 'Legendary Dragon Charm',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
+            whyUse: 'Buffs de Ataque, Defesa e Velocidade em área (inclui Horn Charm 1.0).',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Stamina (+HP)', isLegendary: true, iconUrl: MOD_ICONS.stamina },
+            ],
+          },
+        ],
+        bestPetId: 'vorpal-bunny',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'attack-power-up'],
+      },
+      {
+        id: 'dk-support',
+        name: 'Double Charm & Snare (Support)',
+        mode: 'Support',
+        allocationIndex: 1,
+        summary: 'Baron Spear + Attack Charm + Legendary Dragon Charm com Max Mana 75/75.',
+        weaponLoadout: [
+          {
+            slotLabel: 'Slot 1 • Snare Spear',
+            name: 'Baron Spear',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/5/5d/Wpn_dragonSpear02_lvlLgnd01.png',
+            whyUse: 'Prende inimigos e chefes para o time inteiro acertar livremente.',
+            modBadges: [
+              { label: '5★ Devastating (Stun 4s)', iconUrl: MOD_ICONS.stun },
+              { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
+              { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
+            ],
+          },
+          {
+            slotLabel: 'Slot 2 • Buff Ofensivo',
+            name: 'Attack Charm',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/1/13/Wpn_dragonArtifact02_lvlLgnd01.png',
+            whyUse: 'Empilha dano em área para todo o esquadrão durante chefes.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Aptitude (+Mana)', isLegendary: true, iconUrl: MOD_ICONS.aptitude },
+            ],
+          },
+          {
+            slotLabel: 'Slot 3 • Aura Completa',
+            name: 'Legendary Dragon Charm',
+            imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/a/a4/Wpn_dragonArtifact01_lvlLgnd01.png',
+            whyUse: 'Alterna com o Attack Charm mantendo buffs quase infinitos.',
+            modBadges: [
+              { label: '5★ Ergonomic (-60% CD)', iconUrl: MOD_ICONS.cooldown },
+              { label: '5★ Brilliant (-60% Mana)', iconUrl: MOD_ICONS.manaCost },
+              { label: 'Barrier (-25% Melee)', isLegendary: true, iconUrl: MOD_ICONS.barrier },
+            ],
+          },
+        ],
+        bestPetId: 'war-rhino',
+        bestQuickSlots: ['health-bomb', 'party-power-ups', 'buster-potion'],
+      },
+    ],
   },
 };
 

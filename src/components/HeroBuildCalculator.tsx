@@ -49,6 +49,7 @@ export function HeroBuildCalculator({
   const [hasChefBrownStew, setHasChefBrownStew] = useState(false);
   const [hasDefensePotion, setHasDefensePotion] = useState(false);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState<number>(0);
   const [lightboxSkin, setLightboxSkin] = useState<{ name: string; imageUrl: string } | null>(null);
 
   const maxLevel = isAscended ? PROGRESSION_RULES.maxAscendedLevel : PROGRESSION_RULES.maxBaseLevel;
@@ -74,6 +75,7 @@ export function HeroBuildCalculator({
   function handleSelectHero(id: HeroDefinition['id']) {
     const nextHero = HEROES.find((h) => h.id === id) ?? HEROES[0];
     onSelectHero(id);
+    setSelectedVariantIdx(0);
     setAllocation({ ...nextHero.metaBuilds[0].allocation });
     setShareStatus(null);
   }
@@ -386,11 +388,27 @@ export function HeroBuildCalculator({
                 const pct = Math.round((val / 75) * 100);
                 return (
                   <div key={stat.statName} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5 text-xs">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-white">
                         {idx + 1}. {stat.statName}
                       </span>
-                      <span className="font-bold text-purple-300">{val}/75</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleStatChange(stat.statName, val - 5)}
+                          className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[10px] font-bold text-zinc-300 hover:border-purple-500/60"
+                        >
+                          -
+                        </button>
+                        <span className="min-w-[40px] text-center font-bold text-purple-300">{val}/75</span>
+                        <button
+                          type="button"
+                          onClick={() => handleStatChange(stat.statName, val + 5)}
+                          className="rounded border border-zinc-700 bg-zinc-900 px-1.5 py-0.5 text-[10px] font-bold text-zinc-300 hover:border-purple-500/60"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
                       <div
@@ -594,19 +612,25 @@ export function HeroBuildCalculator({
         </div>
       </div>
 
-      {/* Combo Meta Completo: Armas + Pet + Power-Ups */}
+      {/* Combo Meta Completo: Múltiplas Builds de Armas + Pet + Power-Ups */}
       {(() => {
         const combo = HERO_META_COMBOS[hero.id];
-        const bestPet = PETS.find((p) => p.id === combo.bestPetId) ?? PETS[0];
-        const bestItems = combo.bestQuickSlots.map((id) => CONSUMABLES.find((c) => c.id === id)).filter(Boolean);
+        const variant = combo.variants[selectedVariantIdx] ?? combo.variants[0];
+        const activeWeapons = variant?.weaponLoadout ?? combo.weaponLoadout;
+        const activePetId = variant?.bestPetId ?? combo.bestPetId;
+        const activeSlots = variant?.bestQuickSlots ?? combo.bestQuickSlots;
+        const bestPet = PETS.find((p) => p.id === activePetId) ?? PETS[0];
+        const bestItems = activeSlots.map((id) => CONSUMABLES.find((c) => c.id === id)).filter(Boolean);
         return (
           <div className="rpg-card rounded-2xl p-5 space-y-4 border-purple-500/35">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-purple-400" />
                 <div>
-                  <h3 className="text-sm font-bold text-white">Combo Meta Completo — {hero.name}</h3>
-                  <p className="text-[11px] text-zinc-400">{combo.rotationTip}</p>
+                  <h3 className="text-sm font-bold text-white">
+                    Builds de Armas & Combos — {hero.name} ({combo.variants.length} opções)
+                  </h3>
+                  <p className="text-[11px] text-zinc-400">{variant?.summary ?? combo.rotationTip}</p>
                 </div>
               </div>
               {onApplyFullCombo && (
@@ -614,16 +638,37 @@ export function HeroBuildCalculator({
                   type="button"
                   onClick={() => {
                     if (level < 100) onLevelChange(100);
-                    setAllocation({ ...hero.metaBuilds[0].allocation });
-                    onApplyFullCombo(combo.bestPetId, [...combo.bestQuickSlots]);
-                    eventBus.emit('BUILD_SAVED', { heroName: hero.name, buildName: 'Combo Meta Completo' });
+                    const targetMeta = hero.metaBuilds[variant?.allocationIndex ?? 0] ?? hero.metaBuilds[0];
+                    setAllocation({ ...targetMeta.allocation });
+                    onApplyFullCombo(activePetId, [...activeSlots]);
+                    eventBus.emit('BUILD_SAVED', { heroName: hero.name, buildName: variant?.name ?? 'Combo Meta' });
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-purple-500"
                 >
-                  <Sparkles className="h-3.5 w-3.5" /> Equipar Combo Completo no Loadout
+                  <Sparkles className="h-3.5 w-3.5" /> Equipar Esta Build no Loadout
                 </button>
               )}
             </div>
+
+            {combo.variants.length > 1 && (
+              <div className="flex flex-wrap gap-2">
+                {combo.variants.map((v, idx) => (
+                  <button
+                    type="button"
+                    key={v.id}
+                    onClick={() => setSelectedVariantIdx(idx)}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                      idx === selectedVariantIdx
+                        ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                        : 'border-zinc-800 bg-zinc-950/80 text-zinc-400 hover:border-zinc-600 hover:text-white'
+                    }`}
+                  >
+                    <span className="mr-1.5 text-[10px] uppercase opacity-80">{v.mode}</span>
+                    {v.name}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Armas Recomendadas (3 Slots) — Full Width com Ícones dos Melhores Modificadores */}
             <div className="space-y-2.5">
@@ -631,7 +676,7 @@ export function HeroBuildCalculator({
                 Armas Recomendadas & Melhores Modificadores (3 Slots)
               </div>
               <div className="grid gap-3 md:grid-cols-3 text-xs">
-                {combo.weaponLoadout.map((w, idx) => (
+                {activeWeapons.map((w, idx) => (
                   <div
                     key={idx}
                     className="flex flex-col justify-between rounded-xl border border-purple-500/35 bg-zinc-950/85 p-3.5 space-y-3"
