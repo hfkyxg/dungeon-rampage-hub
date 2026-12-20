@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Crown, Skull, Users, Sparkles } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { TEAM_COMPOSITIONS } from '@/data/metaGuides';
@@ -17,7 +17,23 @@ interface SquadSynergyBuilderProps {
 }
 
 export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) {
-  const [squad, setSquad] = useState<HeroId[]>([activeHeroId, 'ranger', 'sorcerer', 'battle_chef']);
+  const [squad, setSquad] = useState<HeroId[]>(() => {
+    const others = (['berserker', 'ranger', 'sorcerer', 'battle_chef'] as HeroId[]).filter((h) => h !== activeHeroId);
+    return [activeHeroId, ...others.slice(0, 3)];
+  });
+  useEffect(() => {
+    setSquad((prev) => {
+      if (prev[0] === activeHeroId) return prev;
+      const existingIdx = prev.indexOf(activeHeroId);
+      const next = [...prev];
+      if (existingIdx > 0) {
+        [next[0], next[existingIdx]] = [next[existingIdx], next[0]];
+      } else {
+        next[0] = activeHeroId;
+      }
+      return next;
+    });
+  }, [activeHeroId]);
   const [floor, setFloor] = useState<number>(25);
   const [activeSwitches, setActiveSwitches] = useState<string[]>(['no-regen', 'iron-armor']);
 

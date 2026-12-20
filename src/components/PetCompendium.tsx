@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { HeartHandshake, RotateCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { RotateCw } from 'lucide-react';
 import { HEROES, type HeroId } from '@/data/heroes';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { PETS, PET_MECHANICS } from '@/data/pets';
@@ -20,6 +20,9 @@ interface PetCompendiumProps {
 
 export function PetCompendium({ equippedPetId, onEquipPet, activeLevel, activeHeroId }: PetCompendiumProps) {
   const [weaponLevel, setWeaponLevel] = useState(activeLevel);
+  useEffect(() => {
+    setWeaponLevel(activeLevel);
+  }, [activeLevel]);
   const beastMasterBonus = Math.round(10 + weaponLevel * 0.9);
   const animalFuryBonus = Math.round(20 + weaponLevel * 1.8);
   const equippedPet = PETS.find((p) => p.id === equippedPetId) ?? PETS[0];

@@ -196,7 +196,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/f/ff/Wpn_cleaver02_lvlLgnd01.png',
         whyUse: 'Gera comida continuamente (Peru 100% HP com Cooking 59–75) enquanto limpa inimigos.',
         modBadges: [
-          { label: '5★ Epicure (Comida)', iconUrl: MOD_ICONS.food },
+          { label: "5★ Epicure's (25% Comida)", iconUrl: MOD_ICONS.food },
           { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
           { label: 'Midas Touch (+25% Ouro)', isLegendary: true, iconUrl: MOD_ICONS.midas },
         ],
@@ -322,7 +322,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         imageUrl: 'https://static.wikitide.net/dungeonrampagewiki/d/d7/Wpn_gloves01_lvlLgnd01.png',
         whyUse: 'Aplica queimadura em área gigante escalando com Fire Burst Damage (Steam 1.0).',
         modBadges: [
-          { label: '5★ Blazing (15% Burn)', iconUrl: MOD_ICONS.burning },
+          { label: '5★ Blazing (50%/5s)', iconUrl: MOD_ICONS.burning },
           { label: '5★ Mammoth (+35% AoE)', iconUrl: MOD_ICONS.aoe },
           { label: 'Comprehend (-25% Magic)', isLegendary: true, iconUrl: MOD_ICONS.comprehend },
         ],
@@ -345,7 +345,7 @@ export const HERO_META_COMBOS: Record<HeroId, HeroMetaCombo> = {
         whyUse: 'Gera estrelas de Buster de forma segura a média distância.',
         modBadges: [
           { label: '5★ Unyielding (+50% Dano)', iconUrl: MOD_ICONS.damage },
-          { label: '5★ Blazing (15% Burn)', iconUrl: MOD_ICONS.burning },
+          { label: '5★ Blazing (50%/5s)', iconUrl: MOD_ICONS.burning },
           { label: 'Buster Gen', isLegendary: true, iconUrl: MOD_ICONS.busterGen },
         ],
       },

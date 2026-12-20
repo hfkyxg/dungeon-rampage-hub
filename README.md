@@ -43,10 +43,10 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 | **Ranger** | `Arrowstorm` | `Shooting Power` → `Shooting Speed` → `Max Mana` → `Movement Speed` | Artemis' Bow / Scrolls (`Uber-Piercing`, `Multi`, `Ergonomic`) |
 | **Sorcerer** | `Volt Shield` | `Clockwork` → `Magic Power` → `Mana Regen` → `Max Mana` | Electromancer / Polaris Staff (`Uber-Chaining`, `Blasting`, `Buster Gen`) |
 | **Battle Chef** | `Meateors` | `Cooking` → `Max Health` → `Melee Power` → `Mana Regen` | Porky's Revenge / Eviscerator (`Epicure`, `Unyielding`, `Midas Touch`) |
-| **Vampire Hunter** | `Garlic Nukes` | `Mana Regen` → `Max Health` → `Shooting Power` → `Shooting Defense` | Apex / Blitz Crossbows (`Multi`, `Uber-Piercing`, `Cover`) |
-| **Ghost Samurai** | `Iron Legion` (30s) | `Spirit Energy` → `Max Health` → `Melee Power` → `Movement Speed` | Kusanagi / Muramasa (`Swift`, `Dire`, `Buster Gen`) |
-| **Pyromancer** | `Flame Vortex` | `Burning Damage` → `Max Health` → `Mana Upgrade` → `Fire Burst Damage` | Drake / Dragon Glove (`Blazing`, `Mammoth's`, `Comprehend`) |
-| **Dragon Knight** | `Dragon Hatchlings` (30s) | `Melee Power` → `Super Speed` → `Max Health` → `Max Mana` | Light/Heavy Spears + Dragon Charms (`Unyielding`, `Paralyzing`, `Animal Fury`) |
+| **Vampire Hunter** | `Garlic Nukes` | `Max Health` → `Mana Regen` → `Shooting Power` → `Trap Power` | Twin Executioners / Blitz Crossbows + Hunter Traps (`Unyielding`, `Uber-Piercing`, `Cover`) |
+| **Ghost Samurai** | `Iron Legion` (30s) | `Spirit Energy` → `Max Health` → `Melee Power` → `Movement Speed` | Muramasa / Kusanagi / Shichiseiken (`Unyielding`, `Devastating`, `Barrier`/`Buster Gen`) |
+| **Pyromancer** | `Flame Vortex` | `Max Health` → `Mana Upgrade` → `Fire Burst Damage` → `Burning Damage` | Drake Glove / Meteor Orb (`Blazing 50%/5s`, `Mammoth's`, `Comprehend`) |
+| **Dragon Knight** | `Dragon Hatchlings` (30s) | `Super Speed` → `Max Health` → `Max Mana` → `Melee Power` | Heavy/Light Dragon Spears + Dragon Charms (`Unyielding`, `Devastating`, `Animal Fury`) |
 
 </details>
 
@@ -57,7 +57,7 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 <details open>
 <summary><strong>1. Calculadora de Heróis, Defense Cap & Ordem de Progressão</strong></summary>
 
-- Simulador de **Training Points** (`2` pontos por nível, até `200` no **Nível 100** base; ao fazer **Ascensão**, ganha `+10` pontos iniciais e desbloqueia até o **Nível 150** = `310` pontos).
+- Simulador de **Training Points** (`2` pontos por nível, até `200` no **Nível 100** base; cada **Ascensão** reseta e concede **`+10` pontos iniciais**, até `10` ascensões = **`300` pontos totais** = `4 × 75`, com nível exibido até `150`).
 - Simulador de **Defense Cap** para **Steam (`75%`)** e **Clássico (`50%`)**, somando pontos de treinamento, modificadores lendários (*Barrier*, *Cover*, *Comprehend*), *Brown Stew* e poções, com alerta automático de *overcap*.
 - **Guia de Progressão** integrado com ordem exata de skills, armas para comprar/roletar e dicas práticas.
 

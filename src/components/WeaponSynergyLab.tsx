@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Dices, Search, Sparkles } from 'lucide-react';
 import { HEROES, type HeroId } from '@/data/heroes';
 import { GameAssetImage } from '@/components/GameAssetImage';
@@ -30,6 +30,9 @@ export function WeaponSynergyLab({ activeHeroId, activeLevel }: WeaponSynergyLab
   const [rarityFilter, setRarityFilter] = useState<string>('ALL');
   const [onlyMyHero, setOnlyMyHero] = useState<boolean>(false);
   const [weaponLevel, setWeaponLevel] = useState<number>(activeLevel);
+  useEffect(() => {
+    setWeaponLevel(activeLevel);
+  }, [activeLevel]);
   const [rolled, setRolled] = useState<ForgedRoll | null>(null);
   const [selectedWeapon, setSelectedWeapon] = useState<WeaponItem | null>(CONFIRMED_WEAPONS[0]);
   const [modTab, setModTab] = useState<'legendary' | 'standard'>('standard');

@@ -57,8 +57,7 @@ export function HeroBuildCalculator({
   const usedPoints = calculateTrainingTotal(allocation);
   const remainingPoints = availablePoints - usedPoints;
 
-  const defenseStatPoints =
-    allocation['Ultimate Defense'] ?? allocation['Shooting Defense'] ?? 0;
+  const defenseStatPoints = allocation['Ultimate Defense'] ?? 0;
 
   const defenseResult = useMemo(
     () =>
@@ -198,7 +197,7 @@ export function HeroBuildCalculator({
                     }}
                     className="accent-amber-500"
                   />
-                  Ascensão (+10 pts, até Nível 150)
+                  Ascensão (10x = +100 pts, até Nível 150)
                 </label>
                 <span className="font-bold text-amber-300">Nível {effectiveLevel}</span>
               </div>
@@ -268,7 +267,7 @@ export function HeroBuildCalculator({
               <button
                 key={mb.name}
                 onClick={() => {
-                  onLevelChange(100);
+                  if (level < 100) onLevelChange(100);
                   setAllocation({ ...mb.allocation });
                 }}
                 className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
@@ -338,7 +337,7 @@ export function HeroBuildCalculator({
                   onChange={(e) => setHasChefBrownStew(e.target.checked)}
                   className="accent-purple-500"
                 />
-                Brown Stew do Battle Chef (+50%)
+                Brown Stew do Battle Chef ({mode === 'steam' ? '+25% Steam 1.0' : '+50% Clássico'})
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -614,7 +613,7 @@ export function HeroBuildCalculator({
                 <button
                   type="button"
                   onClick={() => {
-                    onLevelChange(100);
+                    if (level < 100) onLevelChange(100);
                     setAllocation({ ...hero.metaBuilds[0].allocation });
                     onApplyFullCombo(combo.bestPetId, [...combo.bestQuickSlots]);
                     eventBus.emit('BUILD_SAVED', { heroName: hero.name, buildName: 'Combo Meta Completo' });

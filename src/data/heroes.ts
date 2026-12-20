@@ -81,7 +81,7 @@ export const PROGRESSION_RULES = {
   pointsPerLevel: 2,
   ascensionBonusPoints: 10,
   maxTrainingPointsBase: 200,
-  maxTrainingPointsAscended: 310,
+  maxTrainingPointsAscended: 300,
   maxPointsPerStat: 75,
   retrainCostGems: 20,
   defenseCapSteam: 75,
@@ -155,9 +155,9 @@ export const HEROES: HeroDefinition[] = [
     ],
     progressionGuide: {
       skillUpgradeOrder: [
-        '1º Fury (até 75/75) — garante velocidade de ataque e +45 HP regen no máximo.',
+        '1º Fury (até 75/75) — garante +24.98% velocidade de ataque e +44 HP regen no máximo.',
         '2º Max Health (até 75/75) — sobrevivência na linha de frente.',
-        '3º Ultimate Defense (50/75 no Ultimate Rampage) — ou 0/75 se usar Barrier + Brown Stew.',
+        '3º Ultimate Defense (50/75 no Ultimate Rampage, ou 75/75 para 49.5% + Barrier 25% = 74.5%).',
         '4º Melee Power (0/75 no Rampage com Battle Hammers, ou 50/75 para Speed Farm).',
       ],
       weaponsToBuyAndRoll: [
@@ -252,7 +252,7 @@ export const HEROES: HeroDefinition[] = [
     progressionGuide: {
       skillUpgradeOrder: [
         '1º Shooting Power (até 75/75) — escala o dano base de todos os arcos.',
-        '2º Shooting Speed (até 75/75) — +75% cadência de disparo.',
+        '2º Shooting Speed (até 75/75) — +33% cadência de disparo.',
         '3º Max Mana (50/75) — essencial para spammar Healing Scrolls e Speed Scrolls.',
         '4º Movement Speed (0/75 ou 25/75) — complete com o mod Acceleration (+10%).',
       ],
@@ -518,7 +518,7 @@ export const HEROES: HeroDefinition[] = [
       name: 'Iron Legion',
       durationSeconds: 30,
       description:
-        'Invoca 3 Clones de Armadura que lutam ao seu lado por 30 segundos (em versões clássicas, Iron Legion pertencia ao Ghost Samurai).',
+        'Invoca 3 Clones de Armadura que lutam ao seu lado por 30 segundos (488–635 dano/hit cada).',
     },
     trainableStats: [
       { statName: 'Melee Power', maxPoints: 75, perPointEffect: '+3 dano corpo a corpo/pt', maxEffectAt75: '+225 Melee Power no 75/75' },
@@ -614,10 +614,10 @@ export const HEROES: HeroDefinition[] = [
     ],
     progressionGuide: {
       skillUpgradeOrder: [
-        '1º Burning Damage (até 75/75) — maior fonte de DPS contínuo do Pyromancer.',
-        '2º Max Health (até 75/75) — compensa o ganho menor de +2 HP/ponto.',
-        '3º Mana Upgrade (50/75) — sustenta Fire Gloves e Meteor Orb.',
-        '4º Fire Burst Damage (0/75) — priorize Burn em vez de Burst no Rampage.',
+        '1º Max Health (até 75/75) — compensa o ganho menor de +2 HP/ponto.',
+        '2º Mana Upgrade (até 75/75) — +75 Max Mana & +18.75 MP Regen para Drake Glove e Meteor Orb.',
+        '3º Fire Burst Damage (50/75 no Rampage, ou 75/75 Full DPS) — +1 dano de ataque base/pt.',
+        '4º Burning Damage (0/75 no Rampage padrão, ou 50/75 na variante Full DPS).',
       ],
       weaponsToBuyAndRoll: [
         {
@@ -686,10 +686,10 @@ export const HEROES: HeroDefinition[] = [
     ],
     progressionGuide: {
       skillUpgradeOrder: [
-        '1º Melee Power (até 75/75) — ganha +4 por ponto (maior escala melee do jogo).',
-        '2º Super Speed (50/75 a 75/75) — mobilidade e velocidade de ataque.',
-        '3º Max Health (50/75 a 75/75) — firmeza para segurar a linha de frente.',
-        '4º Max Mana (0/75) — Dragon Charms consomem pouca mana.',
+        '1º Super Speed (até 75/75) — +33% Vel. Ataque & +50.25% Move Speed.',
+        '2º Max Health (até 75/75) — firmeza para segurar a linha de frente (+225 HP).',
+        '3º Max Mana (50/75, ou 75/75 em Range Casting) — sustenta Dragon Charms e Throwing Spears.',
+        '4º Melee Power (0/75 no Rampage, ou 75/75 em Campanha Burst; +3 dano/pt na Steam 1.0).',
       ],
       weaponsToBuyAndRoll: [
         {
