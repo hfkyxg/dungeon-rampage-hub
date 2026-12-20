@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Crown, Skull, Users, Sparkles, Coins } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
-import { TEAM_COMPOSITIONS } from '@/data/metaGuides';
+import { TEAM_COMPOSITIONS, PARTY_SIZE_GUIDES, type PartySizeGuide } from '@/data/metaGuides';
 import { GLOBAL_FARMING_TIPS } from '@/data/farmingGuides';
 import { HEROES, type HeroId } from '@/data/heroes';
 import {
@@ -38,6 +38,7 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
   const [floor, setFloor] = useState<number>(25);
   const [activeSwitches, setActiveSwitches] = useState<string[]>(['no-regen', 'iron-armor']);
   const [ksCategory, setKsCategory] = useState<KillSwitch['category'] | 'ALL'>('ALL');
+  const [partyMode, setPartyMode] = useState<PartySizeGuide['id']>('solo');
 
   const squadHeroes = useMemo(
     () => squad.map((id) => HEROES.find((h) => h.id === id) ?? HEROES[0]),
@@ -72,6 +73,94 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
 
   return (
     <section className="space-y-6">
+      {/* Guias por Tamanho de Grupo: Solo / Duo / Trio / Squad Full */}
+      {(() => {
+        const guide = PARTY_SIZE_GUIDES.find((g) => g.id === partyMode) ?? PARTY_SIZE_GUIDES[0];
+        return (
+          <div className="rpg-card rounded-2xl p-5 space-y-4 border-sky-500/30">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+              <div>
+                <h2 className="text-base font-bold text-white">Guias por Grupo: Solo, Duo, Trio & Squad Full</h2>
+                <p className="text-xs text-zinc-400">{guide.headline}</p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {PARTY_SIZE_GUIDES.map((g) => (
+                  <button
+                    type="button"
+                    key={g.id}
+                    onClick={() => setPartyMode(g.id)}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                      partyMode === g.id
+                        ? 'border-sky-400 bg-sky-500/20 text-sky-200'
+                        : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600 hover:text-white'
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {guide.bestCombos.map((c) => (
+                <div key={c.name} className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3.5 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="font-bold text-white">{c.name}</div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const filler = (['berserker', 'battle_chef', 'sorcerer', 'ranger'] as HeroId[]).filter(
+                          (h) => !c.heroes.includes(h)
+                        );
+                        setSquad([...c.heroes, ...filler].slice(0, 4));
+                        eventBus.emit('TEAM_UPDATE', { squadSize: 4, synergyScore: 100 });
+                      }}
+                      className="shrink-0 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/25"
+                    >
+                      Carregar
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {c.heroes.map((hid) => {
+                      const h = HEROES.find((x) => x.id === hid) ?? HEROES[0];
+                      return (
+                        <GameAssetImage
+                          key={hid}
+                          src={h.imageUrl}
+                          alt={h.name}
+                          fallbackLabel={h.name}
+                          className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-zinc-300">{c.whyItWorks}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-3 text-xs">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-1">
+                <div className="font-bold text-emerald-300">Estratégia ({guide.label})</div>
+                <ul className="space-y-1 text-[11px] text-zinc-300">
+                  {guide.strategyTips.map((t, i) => (
+                    <li key={i}>• {t}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-1">
+                <div className="font-bold text-purple-300">Pets Ideais</div>
+                <p className="text-[11px] leading-relaxed text-zinc-300">{guide.petSetup}</p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-1">
+                <div className="font-bold text-amber-300">Power-Ups & Poções</div>
+                <p className="text-[11px] leading-relaxed text-zinc-300">{guide.powerUpSetup}</p>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Guias de Composições de Time (Meta 4-Player) */}
       <div className="rpg-card rounded-2xl p-5 space-y-4">
         <div className="flex items-center gap-2">

@@ -1178,3 +1178,131 @@ export const TEAM_COMPOSITIONS: TeamComposition[] = [
     recommendedPets: 'War Rhino (1.250 Gems Steam) como primeiro investimento.',
   },
 ];
+
+export interface PartySizeGuide {
+  id: 'solo' | 'duo' | 'trio' | 'squad';
+  label: string;
+  size: 1 | 2 | 3 | 4;
+  headline: string;
+  bestCombos: {
+    name: string;
+    heroes: HeroId[];
+    whyItWorks: string;
+  }[];
+  strategyTips: string[];
+  petSetup: string;
+  powerUpSetup: string;
+}
+
+export const PARTY_SIZE_GUIDES: PartySizeGuide[] = [
+  {
+    id: 'solo',
+    label: 'Solo (1)',
+    size: 1,
+    headline: 'Autossustentação, Controle de Área & Sobrevivência até F20/F25',
+    bestCombos: [
+      {
+        name: 'Vampire Hunter (Melhor Solo UR)',
+        heroes: ['vampire_hunter'],
+        whyItWorks: 'Crossbows regulares/pesadas + Garlic Bombs (stun) + Minas. Sempre use Max Health 75/75 e Cover.',
+      },
+      {
+        name: 'Berserker (Tanque Imortal)',
+        heroes: ['berserker'],
+        whyItWorks: 'Maior HP base (200 + 5/lvl), Ultimate Defense (49.5% no 75/75) e 12s de Berserk sem cair abaixo de 10% HP.',
+      },
+      {
+        name: 'Ghost Samurai (Speed Farm)',
+        heroes: ['ghost_samurai'],
+        whyItWorks: 'Kusanagi (Teleport) + Muramasa (AoE) + Iron Legion (3 clones por 30s). Exige Barrier + Stamina.',
+      },
+    ],
+    strategyTips: [
+      'Nunca pegue comida no chão com HP cheio (especialmente de Vampire Hunter, que quase não regenera HP).',
+      'Garanta pelo menos 1 arma com Buster Gen e 1 arma defensiva (Barrier ou Cover) para reduzir 25% do dano.',
+      'Meta semanal solo: complete o Andar 20 (alcance o 21) para receber +25 Gems por herói e o Baú Lendário no Andar 15.',
+    ],
+    petSetup: 'War Rhino (1.250 Gems) para classes frágeis/ranged; Night Wolf (750 Gems) para Berserker/Samurai.',
+    powerUpSetup: 'Health Bombs (revive HP+Mana) + Defense-Up (+25% por 60s) + Buster Potion.',
+  },
+  {
+    id: 'duo',
+    label: 'Duo (2)',
+    size: 2,
+    headline: 'Sinergia Tanque + Suporte ou DPS + Controle para Dominar UR',
+    bestCombos: [
+      {
+        name: 'Berserker + Battle Chef',
+        heroes: ['berserker', 'battle_chef'],
+        whyItWorks: 'Dupla mais segura do jogo: Battle Hammers seguram as hordas enquanto o Chef cura (Peru 100% HP) e aplica Brown Stew (+25% Defesa Steam 1.0).',
+      },
+      {
+        name: 'Vampire Hunter + Sorcerer',
+        heroes: ['vampire_hunter', 'sorcerer'],
+        whyItWorks: 'Volt Shield protege a Caçadora de perto enquanto ela derrete chefes com Crossbows + Garlic Nukes.',
+      },
+      {
+        name: 'Dragon Knight + Battle Chef',
+        heroes: ['dragon_knight', 'battle_chef'],
+        whyItWorks: 'Dragon Charms + Red Stew (Berserk) criam altíssimo DPS mantendo o Dragon Knight vivo.',
+      },
+    ],
+    strategyTips: [
+      'Alternem os Dungeon Busters: nunca gastem os 2 Busters na mesma onda fraca — revezem entre salas difíceis.',
+      'Em andares com Iron Armor ou Arcane Resistance, combinem pelo menos 2 tipos de dano diferentes (ex.: Melee + Shooting ou Magic).',
+      'Royal Item Box (5.000 Coins) rende o dobro do valor em Duo/Trio/Squad com drops de Party Power-Ups.',
+    ],
+    petSetup: '1x War Rhino (para segurar aggro) + 1x Night Wolf (coleta automática de estrelas de Buster).',
+    powerUpSetup: 'Royal Item Box (Party Defense 60s + Party Attack 30s) + Health Bombs + Brown Stew.',
+  },
+  {
+    id: 'trio',
+    label: 'Trio (3)',
+    size: 3,
+    headline: 'Cobertura Completa (Melee + Shooting + Magic) Anti-Kill-Switch',
+    bestCombos: [
+      {
+        name: 'Trindade Clássica (UR)',
+        heroes: ['berserker', 'battle_chef', 'ranger'],
+        whyItWorks: 'Frontline com Stun, cura infinita + buffs de ensopado e DPS à distância com Healing/Speed Scrolls.',
+      },
+      {
+        name: 'Anti-Resistência Total',
+        heroes: ['dragon_knight', 'sorcerer', 'vampire_hunter'],
+        whyItWorks: 'Cobre Melee, Magic e Shooting, anulando Iron Armor, Quick Reflexes e Arcane Resistance ao mesmo tempo.',
+      },
+    ],
+    strategyTips: [
+      'Definam um jogador para focar em Midas Touch (+25% ouro) e Brain Trust (+25% XP) nos slots secundários (não acumulam).',
+      'Usem Healing Scroll (Ranger/Sorcerer) em conjunto com Meateors (Chef) para ignorar Health Scare e No Regen.',
+      'Contra Miniboss Mayhem, juntem os inimigos com Battle Hammers ou Flame Vortex antes do Burst.',
+    ],
+    petSetup: '1x War Rhino + 2x Night Wolf (ou Flame Dragon/Vorpal Bunny se já houver bom controle de área).',
+    powerUpSetup: 'Buster Keg (enche 100% do Buster de aliados próximos) + Party Power-Ups + Health Bombs.',
+  },
+  {
+    id: 'squad',
+    label: 'Squad Full (4)',
+    size: 4,
+    headline: 'Máxima Eficiência para Andar 25+ (Troféu 26) & Speed Farm',
+    bestCombos: [
+      {
+        name: 'Meta Push Andar 25+ (Troféu)',
+        heroes: ['berserker', 'battle_chef', 'sorcerer', 'ranger'],
+        whyItWorks: 'A composição mais estável do Ultimate Rampage: 2 Battle Hammers + Stews/Cura + Volt Shield + Arrowstorm/Scrolls.',
+      },
+      {
+        name: 'Speed Farm Grindhouse',
+        heroes: ['ghost_samurai', 'dragon_knight', 'pyromancer', 'ranger'],
+        whyItWorks: 'Mobilidade máxima para farmar o teto de 7.500 Coins/andar a partir do Andar 24.',
+      },
+    ],
+    strategyTips: [
+      'Rotação exata de Busters: 1º Volt Shield (Sorcerer) → 2º Berserk (Berserker) → 3º Meateors (Chef) → 4º Arrowstorm (Ranger).',
+      'Mantenham o grupo próximo para que Volt Shield, Dragon Charms, Red/Brown Stew e Buster Keg atinjam todos os 4 jogadores.',
+      'Cada jogador deve carregar apenas 1 slot de sobrevivência (Health Bomb) e alternar o uso de Royal Item Box.',
+    ],
+    petSetup: '2x War Rhino (linha de frente) + 2x Night Wolf (estrelas de Buster constantes para os 4).',
+    powerUpSetup: 'Royal Item Box (Party Defense +25% 60s, Party Attack 30s, Party Speed 30s) + Buster Keg + Health Bombs.',
+  },
+];
