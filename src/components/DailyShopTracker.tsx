@@ -1,12 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Bell, Package, RefreshCw, ShoppingBag, TriangleAlert } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Bell, Clock, Crown, Package, RefreshCw, ShoppingBag, Sparkles, TriangleAlert } from 'lucide-react';
 import { HEROES, type HeroId } from '@/data/heroes';
+import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { CONSUMABLES, CONSUMABLE_RULES } from '@/data/consumables';
+import { CHEST_TIERS } from '@/data/weapons';
+import { PETS } from '@/data/pets';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import type { DailyShopRotation } from '@/services/shopRotation';
 import { eventBus } from '@/events/eventBus';
+
+const WISHLIST_STORAGE_KEY = 'dr_hub_wishlist_v1';
 
 interface DailyShopTrackerProps {
   quickSlots: (string | null)[];
@@ -14,19 +19,56 @@ interface DailyShopTrackerProps {
   activeHeroId: HeroId;
 }
 
+function formatCountdown(totalSeconds: number): string {
+  const hrs = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
+  return `${String(hrs).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+}
+
 export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId }: DailyShopTrackerProps) {
   const [rotation, setRotation] = useState<DailyShopRotation | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number>(0);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
 
+  const activeHero = useMemo(
+    () => HEROES.find((h) => h.id === activeHeroId) ?? HEROES[0],
+    [activeHeroId]
+  );
+  const activeCombo = HERO_META_COMBOS[activeHeroId];
+  const recommendedHeroPet = useMemo(
+    () => PETS.find((p) => p.id === activeCombo.bestPetId) ?? PETS[0],
+    [activeCombo.bestPetId]
+  );
+
+  // Top priority purchases across the entire game (verified Steam 1.0 economy)
+  const topBuyConsumables = useMemo(
+    () =>
+      activeCombo.bestQuickSlots
+        .map((id) => CONSUMABLES.find((c) => c.id === id))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c)),
+    [activeCombo.bestQuickSlots]
+  );
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(WISHLIST_STORAGE_KEY);
+      if (saved) setWishlist(JSON.parse(saved) as string[]);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const loadRotation = useCallback(async () => {
     setLoadState('loading');
     try {
-      const res = await fetch('/api/shop-rotation');
+      const res = await fetch('/api/shop-rotation', { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as DailyShopRotation;
       setRotation(data);
+      setSecondsLeft(data.secondsRemaining);
       setLoadState('ready');
     } catch {
       setLoadState('error');
@@ -41,10 +83,23 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
     return unsub;
   }, [loadRotation]);
 
+  useEffect(() => {
+    if (loadState !== 'ready') return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [loadState]);
+
   function toggleWishlist(itemName: string) {
     setWishlist((prev) => {
       const exists = prev.includes(itemName);
       const next = exists ? prev.filter((x) => x !== itemName) : [...prev, itemName];
+      try {
+        localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore quota errors
+      }
       eventBus.emit('WISHLIST_ALERT', { itemName, action: exists ? 'removed' : 'added' });
       return next;
     });
@@ -52,42 +107,60 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
 
   return (
     <section className="space-y-6">
+      {/* 1. Rotação Diária Sincronizada (09:00 UTC / 06:00 BRT) */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-amber-400" />
             <div>
               <h2 className="text-lg font-bold text-white">Rotação Diária da Loja (09:00 UTC / 06:00 BRT)</h2>
               <p className="text-xs text-zinc-400">
-                Seed do dia:{' '}
-                {loadState === 'error'
-                  ? 'Falha ao carregar'
-                  : (rotation?.daySeed ?? 'Carregando...')}{' '}
-                • Marque itens na Wishlist para alertas
-                {loadState === 'error' && (
-                  <button
-                    type="button"
-                    onClick={() => void loadRotation()}
-                    className="ml-2 inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
-                  >
-                    <RefreshCw className="h-3 w-3" /> Tentar novamente
-                  </button>
-                )}
+                Ciclo ativo:{' '}
+                <strong className="text-zinc-200">
+                  {loadState === 'error' ? 'Falha ao sincronizar' : (rotation?.daySeed ?? 'Sincronizando...')}
+                </strong>{' '}
+                • Wishlist salva automaticamente neste dispositivo
               </p>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {rotation && (
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-200">
+                <Clock className="h-3.5 w-3.5 text-amber-400" />
+                Próximo reset: {formatCountdown(secondsLeft)}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => void loadRotation()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-purple-500/60 hover:text-white"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loadState === 'loading' ? 'animate-spin' : ''}`} />
+              Sincronizar
+            </button>
           </div>
         </div>
 
         {loadState === 'error' && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-xs text-red-300">
-            <TriangleAlert className="h-4 w-4 shrink-0" />
-            Não foi possível carregar a rotação da loja. Verifique sua conexão e tente novamente.
+          <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-xs text-red-300">
+            <span className="flex items-center gap-2">
+              <TriangleAlert className="h-4 w-4 shrink-0" />
+              Não foi possível carregar a rotação da loja. Verifique sua conexão e tente novamente.
+            </span>
+            <button
+              type="button"
+              onClick={() => void loadRotation()}
+              className="rounded-lg border border-red-500/40 bg-red-500/15 px-2.5 py-1 font-semibold hover:bg-red-500/25"
+            >
+              Tentar novamente
+            </button>
           </div>
         )}
 
         {loadState === 'loading' && !rotation && (
           <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-xs text-zinc-400">
-            Carregando rotação da loja...
+            Sincronizando rotação diária da loja...
           </div>
         )}
 
@@ -97,8 +170,20 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
               {rotation.featuredWeapons.map((w) => {
                 const wished = wishlist.includes(w.name);
                 const owner = HEROES.find((h) => h.id === w.heroId);
+                const isForActiveHero = w.heroId === activeHeroId;
+                const isCoreMeta = activeCombo.weaponLoadout.some((slot) => slot.name === w.name);
+
                 return (
-                  <div key={w.id} className="rounded-xl border border-purple-500/40 bg-zinc-950/80 p-4 space-y-2">
+                  <div
+                    key={w.id}
+                    className={`rounded-xl border bg-zinc-950/85 p-4 space-y-2.5 ${
+                      isCoreMeta
+                        ? 'border-amber-400/70 shadow-md shadow-amber-500/10'
+                        : isForActiveHero
+                        ? 'border-emerald-500/60'
+                        : 'border-purple-500/35'
+                    }`}
+                  >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         {(w.imageUrl || owner) && (
@@ -106,19 +191,36 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                             src={w.imageUrl ?? owner!.imageUrl}
                             alt={w.name}
                             fallbackLabel={w.name}
-                            className="h-11 w-11 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
+                            className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
                           />
                         )}
                         <div>
-                          <span className="text-[11px] font-semibold uppercase text-purple-300">{w.rarity}</span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-bold uppercase text-purple-300">{w.rarity}</span>
+                            {isCoreMeta ? (
+                              <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-zinc-950">
+                                ★ Compra Obrigatória
+                              </span>
+                            ) : isForActiveHero ? (
+                              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                                Seu Herói
+                              </span>
+                            ) : (
+                              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-400">
+                                {owner?.name ?? w.heroId}
+                              </span>
+                            )}
+                          </div>
                           <h3 className="text-sm font-bold text-white">{w.name}</h3>
-                          <p className="text-xs text-zinc-400">
+                          <p className="text-[11px] text-zinc-400">
                             {w.subType} • {w.category}
                           </p>
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={() => toggleWishlist(w.name)}
+                        title={wished ? 'Remover da Wishlist' : 'Adicionar à Wishlist'}
                         className={`rounded-lg border px-2 py-1 text-xs transition ${
                           wished
                             ? 'border-amber-400 bg-amber-500/20 text-amber-200'
@@ -128,41 +230,52 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                         <Bell className="inline h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1.5 text-[11px] text-amber-200">
-                      {w.heroId === activeHeroId
-                        ? '★ Combina com seu Herói Ativo! Busque 4★–5★ + Mod Lendário.'
-                        : 'Dica: busque 4★–5★ + Mod Lendário se for seu herói principal.'}
-                    </div>
+
+                    {w.recommendedRoll && (
+                      <div className="rounded-lg border border-zinc-800 bg-zinc-900/75 px-2.5 py-1.5 text-[11px] text-amber-200">
+                        <strong className="text-amber-300">Roll alvo:</strong> {w.recommendedRoll}
+                      </div>
+                    )}
                   </div>
                 );
               })}
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-amber-500/30 bg-zinc-950/80 p-4">
-                <span className="text-[11px] font-semibold uppercase text-amber-300">Pet em Destaque Hoje</span>
-                <div className="mt-1.5 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <GameAssetImage
-                      src={rotation.featuredPet.imageUrl}
-                      alt={rotation.featuredPet.name}
-                      fallbackLabel={rotation.featuredPet.name}
-                      className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
-                    />
-                    <h4 className="text-sm font-bold text-white">{rotation.featuredPet.name}</h4>
-                  </div>
-                  <span className="text-xs font-semibold text-amber-300">{rotation.featuredPet.shopPrice}</span>
+              <div className="rounded-xl border border-amber-500/35 bg-zinc-950/80 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase text-amber-300">Pet em Destaque Hoje</span>
+                  <span className="text-xs font-bold text-amber-200">{rotation.featuredPet.shopPrice}</span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-400">{rotation.featuredPet.ability}</p>
+                <div className="mt-2 flex items-center gap-3">
+                  <GameAssetImage
+                    src={rotation.featuredPet.imageUrl}
+                    alt={rotation.featuredPet.name}
+                    fallbackLabel={rotation.featuredPet.name}
+                    className="h-11 w-11 rounded-lg border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                  />
+                  <div>
+                    <h4 className="text-sm font-bold text-white">{rotation.featuredPet.name}</h4>
+                    <p className="text-xs text-zinc-400">{rotation.featuredPet.ability}</p>
+                  </div>
+                </div>
               </div>
 
-              <div className="rounded-xl border border-emerald-500/30 bg-zinc-950/80 p-4">
-                <span className="text-[11px] font-semibold uppercase text-emerald-300">Consumíveis Recomendados Hoje</span>
-                <div className="mt-1.5 space-y-1.5">
+              <div className="rounded-xl border border-emerald-500/35 bg-zinc-950/80 p-4">
+                <span className="text-[11px] font-bold uppercase text-emerald-300">Consumíveis em Destaque Hoje</span>
+                <div className="mt-2 space-y-2">
                   {rotation.featuredConsumables.map((c) => (
-                    <div key={c.id} className="text-xs">
-                      <strong className="text-white">{c.name}</strong>{' '}
-                      <span className="text-zinc-400">({c.cost})</span>
+                    <div key={c.id} className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <GameAssetImage
+                          src={c.imageUrl}
+                          alt={c.name}
+                          fallbackLabel={c.name}
+                          className="h-7 w-7 rounded border border-zinc-700 bg-zinc-900 object-contain p-0.5"
+                        />
+                        <strong className="text-white">{c.name}</strong>
+                      </div>
+                      <span className="shrink-0 font-semibold text-emerald-300">{c.cost}</span>
                     </div>
                   ))}
                 </div>
@@ -172,6 +285,128 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
         )}
       </div>
 
+      {/* 2. Melhores Itens para Comprar Agora (Prioridade Real Steam 1.0) */}
+      <div className="rounded-2xl border border-amber-500/35 bg-zinc-900/70 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+          <div className="flex items-center gap-2">
+            <Crown className="h-5 w-5 text-amber-400" />
+            <div>
+              <h3 className="text-base font-bold text-white">
+                Melhores Itens para Comprar — {activeHero.name} & Economia Geral
+              </h3>
+              <p className="text-xs text-zinc-400">
+                Onde investir suas Coins e Gems primeiro para maior ganho de poder imediato
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onQuickSlotsChange([...activeCombo.bestQuickSlots])}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25"
+          >
+            <Sparkles className="h-3.5 w-3.5" /> Equipar Melhores Poções nos Slots 1–3
+          </button>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          {/* Prioridade 1: Armas Meta do Herói Ativo */}
+          <div className="rounded-xl border border-purple-500/35 bg-zinc-950/85 p-4 space-y-2.5">
+            <div className="text-xs font-bold uppercase tracking-wider text-purple-300">
+              1º Armas Prioritárias ({activeHero.name})
+            </div>
+            <div className="space-y-2">
+              {activeCombo.weaponLoadout.map((slot) => (
+                <div key={slot.name} className="flex items-center gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/70 p-2">
+                  <GameAssetImage
+                    src={slot.imageUrl}
+                    alt={slot.name}
+                    fallbackLabel={slot.name}
+                    className="h-9 w-9 shrink-0 rounded border border-purple-500/30 bg-zinc-950 object-contain p-0.5"
+                  />
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold text-white">{slot.name}</div>
+                    <div className="truncate text-[10px] text-amber-200">
+                      {slot.modBadges.map((m) => m.label.replace(/^5★\s*/, '')).join(' + ')}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Prioridade 2: Melhor Pet & Baús */}
+          <div className="rounded-xl border border-amber-500/35 bg-zinc-950/85 p-4 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+              2º Melhor Pet (Gems) & Baús (Coins)
+            </div>
+            <div className="flex items-center gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5">
+              <GameAssetImage
+                src={recommendedHeroPet.imageUrl}
+                alt={recommendedHeroPet.name}
+                fallbackLabel={recommendedHeroPet.name}
+                className="h-10 w-10 shrink-0 rounded-lg border border-amber-400/40 bg-zinc-950 object-contain p-0.5"
+              />
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-white">
+                  {recommendedHeroPet.name}{' '}
+                  <span className="text-amber-300">({recommendedHeroPet.shopPrice})</span>
+                </div>
+                <p className="line-clamp-2 text-[10px] text-zinc-300">{activeCombo.petReason}</p>
+              </div>
+            </div>
+            <div className="space-y-1.5 text-[11px]">
+              {CHEST_TIERS.slice(2).map((chest) => (
+                <div
+                  key={chest.rarity}
+                  className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <GameAssetImage
+                      src={chest.imageUrl}
+                      alt={chest.name}
+                      fallbackLabel={chest.name}
+                      className="h-6 w-6 object-contain"
+                    />
+                    <span className="font-bold text-white">{chest.name}</span>
+                  </div>
+                  <span className="text-amber-300 font-semibold">{chest.costCoins}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Prioridade 3: Melhores Consumíveis para Estocar */}
+          <div className="rounded-xl border border-emerald-500/35 bg-zinc-950/85 p-4 space-y-2.5">
+            <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+              3º Melhores Power-Ups para Estocar
+            </div>
+            <div className="space-y-2">
+              {topBuyConsumables.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 p-2"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <GameAssetImage
+                      src={item.imageUrl}
+                      alt={item.name}
+                      fallbackLabel={item.name}
+                      className="h-8 w-8 shrink-0 rounded border border-zinc-700 bg-zinc-950 object-contain p-0.5"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-bold text-white">{item.name}</div>
+                      <div className="truncate text-[10px] text-zinc-400">{item.effect}</div>
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-bold text-emerald-300">{item.cost}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Planejador de Atalhos Rápidos (Slots 1, 2, 3) */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
