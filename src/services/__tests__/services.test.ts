@@ -18,6 +18,11 @@ describe('Backend Services', () => {
     expect(rotAfter.totalDailyWeapons).toBeGreaterThanOrEqual(24);
     for (const items of Object.values(rotAfter.weaponsByHero)) {
       expect(items.length).toBeGreaterThanOrEqual(3);
+      for (const item of items) {
+        expect(item.shopModifiers).toHaveLength(3);
+        expect(item.shopModifiers.filter((m) => m.isLegendary)).toHaveLength(1);
+        expect(item.buyReason.length).toBeGreaterThan(15);
+      }
     }
     expect(rotAfter.featuredConsumables.length).toBeGreaterThanOrEqual(4);
     expect(rotAfter.featuredPet).toBeDefined();

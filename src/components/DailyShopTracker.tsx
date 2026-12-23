@@ -228,96 +228,138 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
               ).map((w) => {
                 const wished = wishlist.includes(w.name);
                 const owner = HEROES.find((h) => h.id === w.heroId);
-                const ownerCombo = HERO_META_COMBOS[w.heroId];
-                const matchingSlot =
-                  ownerCombo.weaponLoadout.find((slot) => slot.name === w.name) ??
-                  ownerCombo.variants.flatMap((v) => v.weaponLoadout).find((slot) => slot.name === w.name);
                 const isForActiveHero = w.heroId === activeHeroId;
-                const isCoreMeta = activeCombo.weaponLoadout.some((slot) => slot.name === w.name);
-                const isAvoidWeapon = w.id === 'apex-crossbows';
-
-                const whyBuyText = isAvoidWeapon
-                  ? 'Evite comprar: Seeker Crossbows não roletam Piercing e têm DPS inferior a Twin Executioners.'
-                  : matchingSlot
-                  ? matchingSlot.whyUse
-                  : `Lendária oficial de ${owner?.name ?? w.heroId} (${w.subType}) — vale comprar se vier com 4★–5★ + Mod Lendário.`;
+                const isSkip = w.buyVerdict === 'skip';
+                const isGodRoll = w.buyVerdict === 'god_roll';
+                const isRecommended = w.buyVerdict === 'recommended';
 
                 return (
                   <div
                     key={w.id}
-                    className={`rounded-xl border bg-zinc-950/85 p-4 space-y-2.5 ${
-                      isAvoidWeapon
+                    className={`flex flex-col justify-between rounded-xl border bg-zinc-950/85 p-4 space-y-3 ${
+                      isSkip
                         ? 'border-red-500/45'
-                        : isCoreMeta
-                        ? 'border-amber-400/70 shadow-md shadow-amber-500/10'
+                        : isGodRoll
+                        ? 'border-amber-400/80 shadow-md shadow-amber-500/15'
                         : isForActiveHero
                         ? 'border-emerald-500/60'
                         : 'border-purple-500/35'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        {(w.imageUrl || owner) && (
-                          <GameAssetImage
-                            src={w.imageUrl ?? owner!.imageUrl}
-                            alt={w.name}
-                            fallbackLabel={w.name}
-                            className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
-                          />
-                        )}
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[10px] font-bold uppercase text-purple-300">{w.rarity}</span>
-                            {isAvoidWeapon ? (
-                              <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-red-300">
-                                Pular
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          {(w.imageUrl || owner) && (
+                            <GameAssetImage
+                              src={w.imageUrl ?? owner!.imageUrl}
+                              alt={w.name}
+                              fallbackLabel={w.name}
+                              className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
+                            />
+                          )}
+                          <div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {isSkip ? (
+                                <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-red-300">
+                                  Pular
+                                </span>
+                              ) : isGodRoll ? (
+                                <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-zinc-950">
+                                  ★ Comprar Agora (God Roll)
+                                </span>
+                              ) : isRecommended ? (
+                                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                                  ✓ Recomendada
+                                </span>
+                              ) : (
+                                <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-zinc-300">
+                                  Situacional
+                                </span>
+                              )}
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${
+                                  isForActiveHero
+                                    ? 'bg-purple-500/25 text-purple-200'
+                                    : 'bg-zinc-900 text-zinc-400'
+                                }`}
+                              >
+                                {owner?.name ?? w.heroId}
                               </span>
-                            ) : isCoreMeta ? (
-                              <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-zinc-950">
-                                ★ Comprar Agora
-                              </span>
-                            ) : isForActiveHero ? (
-                              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
-                                Recomendada ({activeHero.name})
-                              </span>
-                            ) : (
-                              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-300">
-                                Meta • {owner?.name ?? w.heroId}
-                              </span>
-                            )}
+                            </div>
+                            <h3 className="mt-0.5 text-sm font-bold text-white">{w.name}</h3>
+                            <p className="text-[11px] text-zinc-400">
+                              {w.subType} • {w.category}
+                            </p>
                           </div>
-                          <h3 className="text-sm font-bold text-white">{w.name}</h3>
-                          <p className="text-[11px] text-zinc-400">
-                            {w.subType} • {w.category}
-                          </p>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleWishlist(w.name)}
+                          title={wished ? 'Remover da Wishlist' : 'Adicionar à Wishlist'}
+                          className={`rounded-lg border px-2 py-1 text-xs transition ${
+                            wished
+                              ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                              : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
+                          }`}
+                        >
+                          <Bell className="inline h-3.5 w-3.5" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleWishlist(w.name)}
-                        title={wished ? 'Remover da Wishlist' : 'Adicionar à Wishlist'}
-                        className={`rounded-lg border px-2 py-1 text-xs transition ${
-                          wished
-                            ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                            : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
-                        }`}
-                      >
-                        <Bell className="inline h-3.5 w-3.5" />
-                      </button>
+
+                      {/* Modificadores carregados nesta arma hoje */}
+                      <div className="space-y-1.5">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                          Modificadores na Arma Hoje:
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {w.shopModifiers.map((mod) => (
+                            <span
+                              key={`${w.id}-${mod.label}`}
+                              title={mod.effect}
+                              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                                mod.isLegendary
+                                  ? 'border-purple-500/50 bg-purple-500/15 text-purple-200'
+                                  : 'border-amber-500/35 bg-amber-500/10 text-amber-200'
+                              }`}
+                            >
+                              {mod.iconUrl && (
+                                <GameAssetImage
+                                  src={mod.iconUrl}
+                                  alt={mod.label}
+                                  fallbackLabel={mod.label}
+                                  className="h-3.5 w-3.5 shrink-0 object-contain"
+                                />
+                              )}
+                              <span>{mod.label}</span>
+                            </span>
+                          ))}
+                        </div>
+                        <ul className="space-y-0.5 text-[10px] text-zinc-400">
+                          {w.shopModifiers.map((mod) => (
+                            <li key={`${w.id}-eff-${mod.label}`} className="truncate">
+                              • <strong className={mod.isLegendary ? 'text-purple-300' : 'text-amber-300'}>{mod.label}:</strong>{' '}
+                              {mod.effect}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
 
-                    <p className="text-[11px] leading-relaxed text-zinc-300">
-                      <strong className={isAvoidWeapon ? 'text-red-300' : 'text-emerald-300'}>
-                        {isAvoidWeapon ? 'Por que pular:' : 'Por que comprar:'}
+                    {/* Motivo do porquê comprar */}
+                    <div
+                      className={`rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed ${
+                        isSkip
+                          ? 'border-red-500/30 bg-red-500/10 text-red-200'
+                          : isGodRoll
+                          ? 'border-amber-500/35 bg-amber-500/10 text-amber-100'
+                          : 'border-zinc-800 bg-zinc-900/75 text-zinc-300'
+                      }`}
+                    >
+                      <strong className={isSkip ? 'text-red-300' : isGodRoll ? 'text-amber-300' : 'text-emerald-300'}>
+                        {isSkip ? 'Por que pular:' : 'Por que comprar:'}
                       </strong>{' '}
-                      {whyBuyText}
-                    </p>
-
-                    {w.recommendedRoll && (
-                      <div className="rounded-lg border border-zinc-800 bg-zinc-900/75 px-2.5 py-1.5 text-[11px] text-amber-200">
-                        <strong className="text-amber-300">Roll alvo:</strong> {w.recommendedRoll}
-                      </div>
-                    )}
+                      {w.buyReason}
+                    </div>
                   </div>
                 );
               })}
