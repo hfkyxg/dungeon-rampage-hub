@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
 import {
   BookOpen,
   Swords,
@@ -18,47 +17,14 @@ import { CONSUMABLES } from '@/data/consumables';
 import { LiveTelemetryBar } from '@/components/LiveTelemetryBar';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { HeroBuildCalculator } from '@/components/HeroBuildCalculator';
+import { GuideCodex } from '@/components/GuideCodex';
+import { WeaponSynergyLab } from '@/components/WeaponSynergyLab';
+import { PetCompendium } from '@/components/PetCompendium';
+import { DailyShopTracker } from '@/components/DailyShopTracker';
+import { SquadSynergyBuilder } from '@/components/SquadSynergyBuilder';
+import { CommunityMediaHub } from '@/components/CommunityMediaHub';
 
 type TabId = 'guides' | 'heroes' | 'weapons' | 'squad' | 'pets' | 'shop' | 'community';
-
-function TabSkeleton() {
-  return (
-    <div className="animate-pulse space-y-4" aria-hidden="true">
-      <div className="h-8 w-64 rounded-xl bg-zinc-900" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="h-28 rounded-xl bg-zinc-900/80" />
-        ))}
-      </div>
-      <div className="h-64 rounded-2xl bg-zinc-900/60" />
-    </div>
-  );
-}
-
-const GuideCodex = dynamic(
-  () => import('@/components/GuideCodex').then((m) => m.GuideCodex),
-  { loading: TabSkeleton }
-);
-const WeaponSynergyLab = dynamic(
-  () => import('@/components/WeaponSynergyLab').then((m) => m.WeaponSynergyLab),
-  { loading: TabSkeleton }
-);
-const PetCompendium = dynamic(
-  () => import('@/components/PetCompendium').then((m) => m.PetCompendium),
-  { loading: TabSkeleton }
-);
-const DailyShopTracker = dynamic(
-  () => import('@/components/DailyShopTracker').then((m) => m.DailyShopTracker),
-  { loading: TabSkeleton }
-);
-const SquadSynergyBuilder = dynamic(
-  () => import('@/components/SquadSynergyBuilder').then((m) => m.SquadSynergyBuilder),
-  { loading: TabSkeleton }
-);
-const CommunityMediaHub = dynamic(
-  () => import('@/components/CommunityMediaHub').then((m) => m.CommunityMediaHub),
-  { loading: TabSkeleton }
-);
 
 const TABS: { id: TabId; label: string; badge?: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'heroes', label: 'Heróis & Builds', badge: '8 Classes', icon: ShieldAlert },
