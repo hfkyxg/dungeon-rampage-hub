@@ -86,10 +86,16 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
   useEffect(() => {
     if (loadState !== 'ready') return;
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          void loadRotation();
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => clearInterval(timer);
-  }, [loadState]);
+  }, [loadState, loadRotation]);
 
   function toggleWishlist(itemName: string) {
     setWishlist((prev) => {
@@ -170,14 +176,27 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
               {rotation.featuredWeapons.map((w) => {
                 const wished = wishlist.includes(w.name);
                 const owner = HEROES.find((h) => h.id === w.heroId);
+                const ownerCombo = HERO_META_COMBOS[w.heroId];
+                const matchingSlot =
+                  ownerCombo.weaponLoadout.find((slot) => slot.name === w.name) ??
+                  ownerCombo.variants.flatMap((v) => v.weaponLoadout).find((slot) => slot.name === w.name);
                 const isForActiveHero = w.heroId === activeHeroId;
                 const isCoreMeta = activeCombo.weaponLoadout.some((slot) => slot.name === w.name);
+                const isAvoidWeapon = w.id === 'apex-crossbows';
+
+                const whyBuyText = isAvoidWeapon
+                  ? 'Evite comprar: Seeker Crossbows não roletam Piercing e têm DPS inferior a Twin Executioners.'
+                  : matchingSlot
+                  ? matchingSlot.whyUse
+                  : `Lendária oficial de ${owner?.name ?? w.heroId} (${w.subType}) — vale comprar se vier com 4★–5★ + Mod Lendário.`;
 
                 return (
                   <div
                     key={w.id}
                     className={`rounded-xl border bg-zinc-950/85 p-4 space-y-2.5 ${
-                      isCoreMeta
+                      isAvoidWeapon
+                        ? 'border-red-500/45'
+                        : isCoreMeta
                         ? 'border-amber-400/70 shadow-md shadow-amber-500/10'
                         : isForActiveHero
                         ? 'border-emerald-500/60'
@@ -197,17 +216,21 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-[10px] font-bold uppercase text-purple-300">{w.rarity}</span>
-                            {isCoreMeta ? (
+                            {isAvoidWeapon ? (
+                              <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-red-300">
+                                Pular
+                              </span>
+                            ) : isCoreMeta ? (
                               <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-zinc-950">
-                                ★ Compra Obrigatória
+                                ★ Comprar Agora
                               </span>
                             ) : isForActiveHero ? (
                               <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
-                                Seu Herói
+                                Recomendada ({activeHero.name})
                               </span>
                             ) : (
-                              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-400">
-                                {owner?.name ?? w.heroId}
+                              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-300">
+                                Meta • {owner?.name ?? w.heroId}
                               </span>
                             )}
                           </div>
@@ -231,6 +254,13 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                       </button>
                     </div>
 
+                    <p className="text-[11px] leading-relaxed text-zinc-300">
+                      <strong className={isAvoidWeapon ? 'text-red-300' : 'text-emerald-300'}>
+                        {isAvoidWeapon ? 'Por que pular:' : 'Por que comprar:'}
+                      </strong>{' '}
+                      {whyBuyText}
+                    </p>
+
                     {w.recommendedRoll && (
                       <div className="rounded-lg border border-zinc-800 bg-zinc-900/75 px-2.5 py-1.5 text-[11px] text-amber-200">
                         <strong className="text-amber-300">Roll alvo:</strong> {w.recommendedRoll}
@@ -242,12 +272,23 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-amber-500/35 bg-zinc-950/80 p-4">
+              <div className="rounded-xl border border-amber-500/35 bg-zinc-950/80 p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase text-amber-300">Pet em Destaque Hoje</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold uppercase text-amber-300">Pet em Destaque Hoje</span>
+                    {rotation.featuredPet.id === activeCombo.bestPetId ? (
+                      <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-zinc-950">
+                        ★ Ideal p/ {activeHero.name}
+                      </span>
+                    ) : rotation.featuredPet.id === 'war-rhino' || rotation.featuredPet.id === 'night-wolf' ? (
+                      <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                        Top Tier Geral
+                      </span>
+                    ) : null}
+                  </div>
                   <span className="text-xs font-bold text-amber-200">{rotation.featuredPet.shopPrice}</span>
                 </div>
-                <div className="mt-2 flex items-center gap-3">
+                <div className="flex items-center gap-3">
                   <GameAssetImage
                     src={rotation.featuredPet.imageUrl}
                     alt={rotation.featuredPet.name}
@@ -259,25 +300,47 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                     <p className="text-xs text-zinc-400">{rotation.featuredPet.ability}</p>
                   </div>
                 </div>
+                <p className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-2.5 py-1.5 text-[11px] text-zinc-300">
+                  <strong className="text-amber-300">Por que comprar:</strong>{' '}
+                  {rotation.featuredPet.id === activeCombo.bestPetId
+                    ? activeCombo.petReason
+                    : `${rotation.featuredPet.type} (Poder ${rotation.featuredPet.powerStars}★ / Defesa ${rotation.featuredPet.defenseStars}★) — excelente para ${rotation.featuredPet.bestForHeroes.join(', ')}.`}
+                </p>
               </div>
 
-              <div className="rounded-xl border border-emerald-500/35 bg-zinc-950/80 p-4">
+              <div className="rounded-xl border border-emerald-500/35 bg-zinc-950/80 p-4 space-y-2">
                 <span className="text-[11px] font-bold uppercase text-emerald-300">Consumíveis em Destaque Hoje</span>
-                <div className="mt-2 space-y-2">
-                  {rotation.featuredConsumables.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        <GameAssetImage
-                          src={c.imageUrl}
-                          alt={c.name}
-                          fallbackLabel={c.name}
-                          className="h-7 w-7 rounded border border-zinc-700 bg-zinc-900 object-contain p-0.5"
-                        />
-                        <strong className="text-white">{c.name}</strong>
+                <div className="space-y-2">
+                  {rotation.featuredConsumables.map((c) => {
+                    const inHeroKit = activeCombo.bestQuickSlots.includes(c.id);
+                    return (
+                      <div
+                        key={c.id}
+                        className="rounded-lg border border-zinc-800/90 bg-zinc-900/70 p-2 text-xs space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <GameAssetImage
+                              src={c.imageUrl}
+                              alt={c.name}
+                              fallbackLabel={c.name}
+                              className="h-7 w-7 rounded border border-zinc-700 bg-zinc-950 object-contain p-0.5"
+                            />
+                            <strong className="text-white">{c.name}</strong>
+                            {inHeroKit && (
+                              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                                ★ Kit {activeHero.name}
+                              </span>
+                            )}
+                          </div>
+                          <span className="shrink-0 font-semibold text-emerald-300">{c.cost}</span>
+                        </div>
+                        <p className="text-[11px] text-zinc-400">
+                          <strong className="text-emerald-300">Por que comprar:</strong> {c.effect}
+                        </p>
                       </div>
-                      <span className="shrink-0 font-semibold text-emerald-300">{c.cost}</span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -316,7 +379,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
             </div>
             <div className="space-y-2">
               {activeCombo.weaponLoadout.map((slot) => (
-                <div key={slot.name} className="flex items-center gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/70 p-2">
+                <div key={slot.name} className="flex items-start gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/70 p-2.5">
                   <GameAssetImage
                     src={slot.imageUrl}
                     alt={slot.name}
@@ -328,6 +391,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                     <div className="truncate text-[10px] text-amber-200">
                       {slot.modBadges.map((m) => m.label.replace(/^5★\s*/, '')).join(' + ')}
                     </div>
+                    <p className="mt-0.5 line-clamp-2 text-[10px] text-zinc-400">{slot.whyUse}</p>
                   </div>
                 </div>
               ))}
