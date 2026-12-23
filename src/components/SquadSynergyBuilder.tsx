@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Crown, Skull, Users, Coins } from 'lucide-react';
+import { Clock, Crown, Map as MapIcon, RotateCcw, ShieldAlert, Skull, Sparkles, Users, Coins } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { TEAM_COMPOSITIONS, PARTY_SIZE_GUIDES, type PartySizeGuide } from '@/data/metaGuides';
 import { GLOBAL_FARMING_TIPS, BEST_FARMING_MAPS } from '@/data/farmingGuides';
@@ -11,8 +11,15 @@ import {
   calculateUltimateRampageFloorReward,
   type KillSwitch,
 } from '@/data/killSwitches';
+import {
+  ULTIMATE_RAMPAGE_MAPS,
+  getWeeklyRampageResetInfo,
+  recommendCounterBuildsForMap,
+} from '@/data/ultimateMaps';
 import { eventBus } from '@/events/eventBus';
 import { calculateSquadSynergy } from '@/services/squadSynergy';
+
+const MAP_SWITCHES_STORAGE_KEY = 'dr_hub_ur_map_switches_v1';
 
 interface SquadSynergyBuilderProps {
   activeHeroId: HeroId;
@@ -40,6 +47,73 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
   const [activeSwitches, setActiveSwitches] = useState<string[]>(['no-regen', 'iron-armor']);
   const [ksCategory, setKsCategory] = useState<KillSwitch['category'] | 'ALL'>('ALL');
   const [partyMode, setPartyMode] = useState<PartySizeGuide['id']>('solo');
+  const [selectedMapId, setSelectedMapId] = useState<string>(ULTIMATE_RAMPAGE_MAPS[0].id);
+  const [customMapSwitches, setCustomMapSwitches] = useState<Record<string, [string, string, string, string]>>({});
+
+  const weeklyReset = useMemo(() => getWeeklyRampageResetInfo(), []);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(MAP_SWITCHES_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { weekSeed?: string; maps?: Record<string, [string, string, string, string]> };
+        if (parsed.weekSeed === weeklyReset.weekSeed && parsed.maps) {
+          setCustomMapSwitches(parsed.maps);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [weeklyReset.weekSeed]);
+
+  const selectedMap = useMemo(
+    () => ULTIMATE_RAMPAGE_MAPS.find((m) => m.id === selectedMapId) ?? ULTIMATE_RAMPAGE_MAPS[0],
+    [selectedMapId]
+  );
+
+  const selectedMapSwitchIds = useMemo<[string, string, string, string]>(
+    () => customMapSwitches[selectedMap.id] ?? selectedMap.defaultKillSwitches,
+    [customMapSwitches, selectedMap]
+  );
+
+  const mapAnalysis = useMemo(
+    () => recommendCounterBuildsForMap(selectedMapSwitchIds),
+    [selectedMapSwitchIds]
+  );
+
+  function updateMapFloorSwitch(floorIdx: number, newSwitchId: string) {
+    setCustomMapSwitches((prev) => {
+      const current = prev[selectedMap.id] ?? [...selectedMap.defaultKillSwitches];
+      const nextTuple = [...current] as [string, string, string, string];
+      nextTuple[floorIdx] = newSwitchId;
+      const next = { ...prev, [selectedMap.id]: nextTuple };
+      try {
+        localStorage.setItem(
+          MAP_SWITCHES_STORAGE_KEY,
+          JSON.stringify({ weekSeed: weeklyReset.weekSeed, maps: next })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
+
+  function resetSelectedMapSwitches() {
+    setCustomMapSwitches((prev) => {
+      const next = { ...prev };
+      delete next[selectedMap.id];
+      try {
+        localStorage.setItem(
+          MAP_SWITCHES_STORAGE_KEY,
+          JSON.stringify({ weekSeed: weeklyReset.weekSeed, maps: next })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
 
   const squadHeroes = useMemo(
     () => squad.map((id) => HEROES.find((h) => h.id === id) ?? HEROES[0]),
@@ -67,6 +141,231 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
 
   return (
     <section className="space-y-6">
+      {/* 0. Mapas do Ultimate Rampage, Debuffs (F4/F8/F12/F16) & Builds Variadas Anti-Debuff */}
+      <div className="rpg-card rounded-2xl p-5 space-y-5 border-amber-500/35">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+          <div className="flex items-center gap-2.5">
+            <MapIcon className="h-5 w-5 text-amber-400" />
+            <div>
+              <h2 className="text-lg font-bold text-white">
+                Mapas do Ultimate Rampage — Debuffs & Builds Anti-Debuff
+              </h2>
+              <p className="text-xs text-zinc-400">
+                Selecione o mapa semanal para ver os 4 Kill Switches (F4 / F8 / F12 / F16) e as melhores builds variadas para quebrar cada debuff
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-200">
+              <Clock className="h-3.5 w-3.5 text-amber-400" />
+              Novas Dungeons em: {weeklyReset.daysRemaining}d {weeklyReset.hoursRemaining}h
+            </span>
+            {customMapSwitches[selectedMap.id] && (
+              <button
+                type="button"
+                onClick={resetSelectedMapSwitches}
+                className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Restaurar Padrão
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Grade de 9 Mapas Semanais */}
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {ULTIMATE_RAMPAGE_MAPS.map((m) => {
+            const active = m.id === selectedMap.id;
+            const swIds = customMapSwitches[m.id] ?? m.defaultKillSwitches;
+            const swObjs = swIds.map((id) => KILL_SWITCHES.find((k) => k.id === id)).filter(Boolean) as KillSwitch[];
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => {
+                  setSelectedMapId(m.id);
+                  setActiveSwitches([...swIds]);
+                }}
+                className={`rounded-xl border p-3 text-left transition ${
+                  active
+                    ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10'
+                    : 'border-zinc-800 bg-zinc-950/80 hover:border-zinc-700 hover:bg-zinc-900'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-white">{m.name}</span>
+                  {m.verifiedLive ? (
+                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                      ● Verificado
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-zinc-500">{m.biome}</span>
+                  )}
+                </div>
+                <div className="mt-2 flex items-center gap-1.5">
+                  {swObjs.map((ks, i) => (
+                    <span
+                      key={`${m.id}-${ks.id}-${i}`}
+                      title={`Floor ${(i + 1) * 4}: ${ks.name}`}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-300"
+                    >
+                      <GameAssetImage src={ks.iconUrl} alt={ks.name} fallbackLabel={ks.name} className="h-3.5 w-3.5 rounded object-contain" />
+                      F{(i + 1) * 4}
+                    </span>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Detalhes dos 4 Kill Switches do Mapa Selecionado (Editáveis para sincronizar qualquer rotação semanal) */}
+        <div className="rounded-xl border border-zinc-800 bg-zinc-950/85 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-extrabold text-amber-200">
+                {selectedMap.name} — Kill Switches Ativos (F4, F8, F12, F16)
+              </h3>
+              <p className="text-[11px] text-zinc-400">{selectedMap.mapNote}</p>
+            </div>
+            <span className="text-[10px] text-zinc-500">
+              Pode ajustar qualquer andar abaixo para sincronizar com sua semana
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[4, 8, 12, 16].map((fl, idx) => {
+              const currentId = selectedMapSwitchIds[idx];
+              const ks = KILL_SWITCHES.find((k) => k.id === currentId) ?? KILL_SWITCHES[0];
+              return (
+                <div key={fl} className="rounded-xl border border-red-500/30 bg-zinc-900/80 p-3 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <GameAssetImage
+                      src={ks.iconUrl}
+                      alt={ks.name}
+                      fallbackLabel={ks.name}
+                      className="h-8 w-8 shrink-0 rounded-lg border border-red-500/40 bg-zinc-950 object-contain p-0.5"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] font-extrabold uppercase text-red-300">Floor {fl}</div>
+                      <select
+                        value={currentId}
+                        onChange={(e) => updateMapFloorSwitch(idx, e.target.value)}
+                        aria-label={`Kill Switch do Floor ${fl}`}
+                        className="mt-0.5 w-full rounded-md border border-zinc-700 bg-zinc-950 px-1.5 py-1 text-[11px] font-bold text-white"
+                      >
+                        {KILL_SWITCHES.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.name} ({opt.category})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-zinc-300">{ks.effect}</p>
+                  <p className="text-[10px] text-emerald-300">
+                    <strong>Counter:</strong> {ks.counterPlay}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {mapAnalysis.avoidNotes.length > 0 && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 space-y-1">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-red-300">
+                <ShieldAlert className="h-3.5 w-3.5" /> O que evitar neste mapa:
+              </div>
+              <ul className="space-y-0.5 text-[11px] text-red-100">
+                {mapAnalysis.avoidNotes.map((note) => (
+                  <li key={note}>• {note}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {/* Builds Variadas Recomendadas para Quebrar os Debuffs */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-emerald-400" />
+              <h3 className="text-sm font-extrabold text-white">
+                Melhores Builds Variadas para Quebrar {selectedMap.name} ({mapAnalysis.topBuilds.length} Heróis)
+              </h3>
+            </div>
+            <span className="text-[11px] text-zinc-400">
+              Ordenadas automaticamente contra os 4 debuffs ativos acima
+            </span>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {mapAnalysis.topBuilds.map((rec, rank) => (
+              <div
+                key={`${rec.heroId}-${rec.variant.id}`}
+                className={`flex flex-col justify-between rounded-xl border bg-zinc-950/85 p-3.5 space-y-2.5 ${
+                  rank < 2 ? 'border-emerald-500/50 shadow-md shadow-emerald-500/10' : 'border-zinc-800'
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <GameAssetImage
+                        src={rec.heroImageUrl}
+                        alt={rec.heroName}
+                        fallbackLabel={rec.heroName}
+                        className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                      />
+                      <div>
+                        <div className="text-xs font-extrabold text-white">
+                          #{rank + 1} {rec.heroName}
+                        </div>
+                        <div className="text-[11px] font-semibold text-amber-300">{rec.variant.name}</div>
+                      </div>
+                    </div>
+                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-bold uppercase text-zinc-300">
+                      {rec.variant.mode}
+                    </span>
+                  </div>
+
+                  {rec.counteredDebuffs.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {rec.counteredDebuffs.map((d) => (
+                        <span
+                          key={d}
+                          className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300"
+                        >
+                          ✓ Quebra {d}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <p className="text-[11px] leading-relaxed text-zinc-200">{rec.whyBreaksDebuffs}</p>
+
+                  <div className="space-y-1 border-t border-zinc-800/80 pt-2">
+                    {rec.variant.weaponLoadout.map((w) => (
+                      <div key={w.name} className="flex items-center gap-2 text-[10px]">
+                        <GameAssetImage
+                          src={w.imageUrl}
+                          alt={w.name}
+                          fallbackLabel={w.name}
+                          className="h-5 w-5 shrink-0 rounded bg-zinc-900 object-contain"
+                        />
+                        <span className="truncate font-semibold text-white">{w.name}</span>
+                        <span className="truncate text-zinc-400">
+                          ({w.modBadges.map((m) => m.label.replace(/^5★\s*/, '').split(' (')[0]).join(' + ')})
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Guias por Tamanho de Grupo: Solo / Duo / Trio / Squad Full */}
       {(() => {
         const guide = PARTY_SIZE_GUIDES.find((g) => g.id === partyMode) ?? PARTY_SIZE_GUIDES[0];

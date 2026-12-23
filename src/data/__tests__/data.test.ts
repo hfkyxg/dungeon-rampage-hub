@@ -17,6 +17,7 @@ import { PETS } from '../pets';
 import { CONSUMABLES, POWER_UP_LOADOUTS } from '../consumables';
 import { LEGAL_MODS_BY_WEAPON } from '../weaponModifierPools';
 import { KILL_SWITCHES, calculateUltimateRampageFloorReward } from '../killSwitches';
+import { ULTIMATE_RAMPAGE_MAPS, recommendCounterBuildsForMap } from '../ultimateMaps';
 import { HERO_META_COMBOS, PARTY_SIZE_GUIDES, TEAM_COMPOSITIONS } from '../metaGuides';
 import { BEST_FARMING_MAPS, GLOBAL_FARMING_TIPS, HERO_FARMING_GUIDES } from '../farmingGuides';
 import { CURATED_TX_LUCDR_VIDEOS, COMMUNITY_CHANNELS } from '../community';
@@ -266,6 +267,18 @@ describe('Dungeon Rampage Real Data Integrity', () => {
       gemsReward: 25,
       activeKillSwitchSlots: 4,
     });
+
+    const ksIds = new Set(KILL_SWITCHES.map((k) => k.id));
+    expect(ULTIMATE_RAMPAGE_MAPS).toHaveLength(9);
+    for (const map of ULTIMATE_RAMPAGE_MAPS) {
+      expect(map.defaultKillSwitches).toHaveLength(4);
+      for (const id of map.defaultKillSwitches) {
+        expect(ksIds.has(id), `Map "${map.id}" references unknown Kill Switch "${id}"`).toBe(true);
+      }
+      const analysis = recommendCounterBuildsForMap(map.defaultKillSwitches);
+      expect(analysis.topBuilds).toHaveLength(6);
+      expect(new Set(analysis.topBuilds.map((b) => b.heroId)).size).toBe(6);
+    }
   });
 
   it('calculates training totals, Ascension (0-10 tiers -> 300 pts), and defense caps', () => {
