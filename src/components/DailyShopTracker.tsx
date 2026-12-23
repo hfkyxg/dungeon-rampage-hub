@@ -1,17 +1,82 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, Clock, Crown, Package, RefreshCw, ShoppingBag, Sparkles, TriangleAlert } from 'lucide-react';
+import { Bell, CheckCircle2, Clock, Crown, Package, RefreshCw, Scale, ShoppingBag, Sparkles, TriangleAlert } from 'lucide-react';
 import { HEROES, type HeroId } from '@/data/heroes';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { CONSUMABLES, CONSUMABLE_RULES } from '@/data/consumables';
-import { CHEST_TIERS } from '@/data/weapons';
+import { CHEST_TIERS, CONFIRMED_WEAPONS, LEGENDARY_MODIFIERS, type LegendaryModifierName } from '@/data/weapons';
+import { getLegalStandardModifiers } from '@/data/weaponModifierPools';
 import { PETS } from '@/data/pets';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import type { DailyShopRotation } from '@/services/shopRotation';
 import { eventBus } from '@/events/eventBus';
 
 const WISHLIST_STORAGE_KEY = 'dr_hub_wishlist_v1';
+
+interface ShopEvalPreset {
+  id: string;
+  label: string;
+  heroId: HeroId;
+  weaponId: string;
+  priceTier: '50k' | '150k';
+  mod1Id: number;
+  mod1Stars: 4 | 5;
+  mod2Id: number;
+  mod2Stars: 4 | 5;
+  legendary: LegendaryModifierName;
+}
+
+const REAL_SHOP_PRESETS: ShopEvalPreset[] = [
+  {
+    id: 'dk-spear-150k',
+    label: 'DK • Spear of the Heavens (150k)',
+    heroId: 'dragon_knight',
+    weaponId: 'spear-of-the-heavens',
+    priceTier: '150k',
+    mod1Id: 1,
+    mod1Stars: 5,
+    mod2Id: 3,
+    mod2Stars: 5,
+    legendary: 'Midas Touch',
+  },
+  {
+    id: 'dk-gungnir-50k',
+    label: 'DK • Gungnir (50k)',
+    heroId: 'dragon_knight',
+    weaponId: 'gungnir',
+    priceTier: '50k',
+    mod1Id: 4,
+    mod1Stars: 4,
+    mod2Id: 1,
+    mod2Stars: 5,
+    legendary: 'Barrier',
+  },
+  {
+    id: 'pyro-moirus-150k',
+    label: 'Pyro • Ignis Moirus Rune (150k)',
+    heroId: 'pyromancer',
+    weaponId: 'ignis-moirus-rune',
+    priceTier: '150k',
+    mod1Id: 3,
+    mod1Stars: 5,
+    mod2Id: 1,
+    mod2Stars: 5,
+    legendary: 'Buster Gen',
+  },
+  {
+    id: 'pyro-apophis-50k',
+    label: 'Pyro • Apophis (50k)',
+    heroId: 'pyromancer',
+    weaponId: 'apophis',
+    priceTier: '50k',
+    mod1Id: 19,
+    mod1Stars: 5,
+    mod2Id: 6,
+    mod2Stars: 4,
+    legendary: 'Cover',
+  },
+];
 
 interface DailyShopTrackerProps {
   quickSlots: (string | null)[];
@@ -33,6 +98,163 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
   const [shopHeroFilter, setShopHeroFilter] = useState<'ALL' | HeroId>('ALL');
+
+  // Avaliador real de "TODAY'S WEAPONS" (Página 2: 50k Lvl ~70 vs 150k Lvl 100)
+  const [evalWeaponId, setEvalWeaponId] = useState<string>('spear-of-the-heavens');
+  const [evalPriceTier, setEvalPriceTier] = useState<'50k' | '150k'>('150k');
+  const [evalMod1Id, setEvalMod1Id] = useState<number>(1);
+  const [evalMod1Stars, setEvalMod1Stars] = useState<4 | 5>(5);
+  const [evalMod2Id, setEvalMod2Id] = useState<number>(3);
+  const [evalMod2Stars, setEvalMod2Stars] = useState<4 | 5>(5);
+  const [evalLgnd, setEvalLgnd] = useState<LegendaryModifierName>('Midas Touch');
+
+  const evalWeapon = useMemo(
+    () => CONFIRMED_WEAPONS.find((w) => w.id === evalWeaponId) ?? CONFIRMED_WEAPONS[0],
+    [evalWeaponId]
+  );
+  const evalLegalMods = useMemo(() => getLegalStandardModifiers(evalWeapon.name), [evalWeapon.name]);
+
+  const evalResult = useMemo(() => {
+    const ownerCombo = HERO_META_COMBOS[evalWeapon.heroId];
+    const matchingSlot =
+      ownerCombo.weaponLoadout.find((s) => s.name === evalWeapon.name) ??
+      ownerCombo.variants.flatMap((v) => v.weaponLoadout).find((s) => s.name === evalWeapon.name);
+    const isCoreMeta = ownerCombo.weaponLoadout.some((s) => s.name === evalWeapon.name);
+    const isAvoid = evalWeapon.id === 'apex-crossbows';
+
+    const mod1 = evalLegalMods.find((m) => m.id === evalMod1Id) ?? evalLegalMods[0];
+    const mod2 = evalLegalMods.find((m) => m.id === evalMod2Id) ?? evalLegalMods[1] ?? evalLegalMods[0];
+    const mod1Tier = mod1?.tiers.find((t) => t.stars === evalMod1Stars) ?? mod1?.tiers[mod1.tiers.length - 1];
+    const mod2Tier = mod2?.tiers.find((t) => t.stars === evalMod2Stars) ?? mod2?.tiers[mod2.tiers.length - 1];
+    const lgndObj = LEGENDARY_MODIFIERS.find((l) => l.name === evalLgnd) ?? LEGENDARY_MODIFIERS[0];
+
+    const idealLabels = matchingSlot
+      ? matchingSlot.modBadges.filter((b) => !b.isLegendary).map((b) => b.label)
+      : [];
+    const mod1MatchesIdeal = Boolean(
+      mod1 && mod1.tiers.some((t) => idealLabels.some((lbl) => lbl.includes(t.label)))
+    );
+    const mod2MatchesIdeal = Boolean(
+      mod2 && mod2.tiers.some((t) => idealLabels.some((lbl) => lbl.includes(t.label)))
+    );
+    const topLgnds = new Set<LegendaryModifierName>([
+      'Buster Gen',
+      'Barrier',
+      'Cover',
+      'Comprehend',
+      'Midas Touch',
+      'Brain Trust',
+      'Aptitude',
+      'Stamina',
+    ]);
+    const lgndIsMeta = topLgnds.has(evalLgnd);
+    const idealCount = (mod1MatchesIdeal ? 1 : 0) + (mod2MatchesIdeal ? 1 : 0);
+    const fiveStarCount = (evalMod1Stars === 5 ? 1 : 0) + (evalMod2Stars === 5 ? 1 : 0);
+
+    if (isAvoid) {
+      return {
+        tone: 'skip' as const,
+        badge: '✗ PULAR (Guardar Coins)',
+        summary: 'Seeker Crossbows não roletam Piercing e têm DPS inferior às Heavy/Dual Crossbows.',
+        reasons: [
+          'Economize suas Coins para Twin Executioners ou Blitz Crossbows.',
+        ],
+        mod1Tier,
+        mod2Tier,
+        mod1,
+        mod2,
+        lgndObj,
+      };
+    }
+
+    if (evalPriceTier === '50k') {
+      const strong50k = (isCoreMeta || Boolean(matchingSlot)) && lgndIsMeta && (idealCount >= 1 || fiveStarCount === 2);
+      return {
+        tone: strong50k ? ('buy' as const) : ('situational' as const),
+        badge: strong50k ? '✓ BOA COMPRA POR 50k (Custo-Benefício)' : '⚠ PULAR (Esperar Nv.100 / 150k)',
+        summary: strong50k
+          ? `Por apenas 50.000 Coins (menos da metade de um Baú Lendário de 125k), vale comprar se você ainda está subindo de nível ou precisa do lendário ${evalLgnd}.`
+          : `Armas de 50k têm nível reduzido (~Nv.70–75) e menos Power que a versão Nv.100 (150k). Sem 2 mods ideais, melhor guardar para 150k ou Baú Lendário (125k).`,
+        reasons: [
+          matchingSlot ? `Papel da arma: ${matchingSlot.whyUse}` : `Subtipo: ${evalWeapon.subType}.`,
+          `Mod Lendário (${evalLgnd}): ${lgndObj.effect}.`,
+          idealCount === 2
+            ? 'Os 2 modificadores padrão batem com o meta da arma!'
+            : `Mods padrão: ${idealCount}/2 batem com o roll alvo (${evalWeapon.recommendedRoll ?? 'ver aba Heróis'}).`,
+        ],
+        mod1Tier,
+        mod2Tier,
+        mod1,
+        mod2,
+        lgndObj,
+      };
+    }
+
+    // 150k Coins (Level 100 Legendary)
+    if (idealCount === 2 && fiveStarCount === 2 && lgndIsMeta) {
+      return {
+        tone: 'god' as const,
+        badge: '★ COMPRAR AGORA! (Vale mais que Baú 125k)',
+        summary: `Lendária Nv.100 com 2 mods 5★ do meta + ${evalLgnd}: pagar 150k garantidos economiza milhões em Baús Lendários aleatórios (125k cada)!`,
+        reasons: [
+          matchingSlot ? `Papel da arma: ${matchingSlot.whyUse}` : `Subtipo: ${evalWeapon.subType}.`,
+          `Mod Lendário (${evalLgnd}): ${lgndObj.effect}.`,
+          'Ambos os modificadores padrão são 5★ e encaixam perfeitamente na build.',
+        ],
+        mod1Tier,
+        mod2Tier,
+        mod1,
+        mod2,
+        lgndObj,
+      };
+    }
+
+    if ((idealCount >= 1 || isCoreMeta) && fiveStarCount === 2 && lgndIsMeta) {
+      return {
+        tone: 'buy' as const,
+        badge: '✓ VALE COMPRAR (Nv.100 Forte)',
+        summary: `Boa oferta Nv.100: ${evalWeapon.name} com 2 mods 5★ + ${evalLgnd} (${lgndObj.effect}). Excelente se você ainda não tem uma versão melhor.`,
+        reasons: [
+          matchingSlot ? `Papel da arma: ${matchingSlot.whyUse}` : `Subtipo: ${evalWeapon.subType}.`,
+          idealCount >= 1
+            ? `Pelo menos 1 modificador padrão já é o ideal da build (${evalWeapon.recommendedRoll ?? ''}).`
+            : `Para God Roll perfeito, busque: ${evalWeapon.recommendedRoll ?? 'ver aba Heróis'}.`,
+          `Comparação: apenas +25k acima de um Baú Lendário (125k), sem depender da sorte do RNG.`,
+        ],
+        mod1Tier,
+        mod2Tier,
+        mod1,
+        mod2,
+        lgndObj,
+      };
+    }
+
+    return {
+      tone: 'skip' as const,
+      badge: '✗ PULAR (150k caro para estes mods)',
+      summary: `Guarde seus 150.000 Coins: os modificadores desta oferta não justificam o preço cheio frente ao roll ideal.`,
+      reasons: [
+        `Roll ideal para ${evalWeapon.name}: ${evalWeapon.recommendedRoll ?? 'ver aba Heróis'}.`,
+        matchingSlot ? `Papel da arma: ${matchingSlot.whyUse}` : `Subtipo: ${evalWeapon.subType}.`,
+        'Espere o próximo reset (09:00 UTC / 06:00 BRT) ou invista em Baú Lendário (125k).',
+      ],
+      mod1Tier,
+      mod2Tier,
+      mod1,
+      mod2,
+      lgndObj,
+    };
+  }, [evalWeapon, evalLegalMods, evalMod1Id, evalMod1Stars, evalMod2Id, evalMod2Stars, evalLgnd, evalPriceTier]);
+
+  function applyPreset(preset: ShopEvalPreset) {
+    setEvalWeaponId(preset.weaponId);
+    setEvalPriceTier(preset.priceTier);
+    setEvalMod1Id(preset.mod1Id);
+    setEvalMod1Stars(preset.mod1Stars);
+    setEvalMod2Id(preset.mod2Id);
+    setEvalMod2Stars(preset.mod2Stars);
+    setEvalLgnd(preset.legendary);
+  }
 
   const activeHero = useMemo(
     () => HEROES.find((h) => h.id === activeHeroId) ?? HEROES[0],
@@ -114,6 +336,219 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
 
   return (
     <section className="space-y-6">
+      {/* 0. Avaliador Real da Loja de Hoje (TODAY'S WEAPONS — Página 2: 50k & 150k Coins) */}
+      <div className="rounded-2xl border border-amber-500/45 bg-zinc-900/75 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <Scale className="h-5 w-5 text-amber-400" />
+            <div>
+              <h2 className="text-base font-bold text-white">
+                Avaliador da Loja Real — &quot;TODAY&apos;S WEAPONS&quot; (Vale Comprar?)
+              </h2>
+              <p className="text-xs text-zinc-400">
+                Na loja real (Pág. 1: 500 / 2k / 10k • Pág. 2: <strong className="text-amber-300">50k</strong> e{' '}
+                <strong className="text-amber-300">150k Coins</strong>), selecione a arma e os mods que apareceram hoje para saber se vale comprar:
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Presets reais capturados da loja */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-bold text-zinc-400 mr-1">Exemplos reais da loja:</span>
+          {REAL_SHOP_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applyPreset(p)}
+              className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                evalWeaponId === p.weaponId && evalPriceTier === p.priceTier
+                  ? 'border-amber-400 bg-amber-500/20 text-amber-100'
+                  : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-purple-500/60 hover:text-white'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+            <label className="space-y-1 text-xs">
+              <span className="font-semibold text-zinc-300">Arma na Loja</span>
+              <select
+                value={evalWeaponId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  setEvalWeaponId(nextId);
+                  const w = CONFIRMED_WEAPONS.find((item) => item.id === nextId);
+                  if (w) {
+                    const mods = getLegalStandardModifiers(w.name);
+                    if (mods[0]) setEvalMod1Id(mods[0].id);
+                    if (mods[1]) setEvalMod2Id(mods[1].id);
+                  }
+                }}
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
+              >
+                {CONFIRMED_WEAPONS.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name} ({HEROES.find((h) => h.id === w.heroId)?.name})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="space-y-1 text-xs">
+              <span className="font-semibold text-zinc-300">Preço na Página 2</span>
+              <select
+                value={evalPriceTier}
+                onChange={(e) => setEvalPriceTier(e.target.value as '50k' | '150k')}
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
+              >
+                <option value="150k">150.000 Coins (Nv. 100 — Endgame)</option>
+                <option value="50k">50.000 Coins (Nv. ~70–75 — Intermediário)</option>
+              </select>
+            </label>
+
+            <div className="flex gap-2 text-xs">
+              <label className="flex-1 space-y-1">
+                <span className="font-semibold text-zinc-300">Modificador 1</span>
+                <select
+                  value={evalMod1Id}
+                  onChange={(e) => setEvalMod1Id(Number(e.target.value))}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                >
+                  {evalLegalMods.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} ({m.tiers[4]?.label})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="w-20 space-y-1">
+                <span className="font-semibold text-zinc-300">Tier</span>
+                <select
+                  value={evalMod1Stars}
+                  onChange={(e) => setEvalMod1Stars(Number(e.target.value) as 4 | 5)}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2 text-xs text-amber-300"
+                >
+                  <option value={5}>5★</option>
+                  <option value={4}>4★</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="flex gap-2 text-xs">
+              <label className="flex-1 space-y-1">
+                <span className="font-semibold text-zinc-300">Modificador 2</span>
+                <select
+                  value={evalMod2Id}
+                  onChange={(e) => setEvalMod2Id(Number(e.target.value))}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                >
+                  {evalLegalMods.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} ({m.tiers[4]?.label})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="w-20 space-y-1">
+                <span className="font-semibold text-zinc-300">Tier</span>
+                <select
+                  value={evalMod2Stars}
+                  onChange={(e) => setEvalMod2Stars(Number(e.target.value) as 4 | 5)}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2 text-xs text-amber-300"
+                >
+                  <option value={5}>5★</option>
+                  <option value={4}>4★</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="space-y-1 text-xs sm:col-span-2">
+              <span className="font-semibold text-zinc-300">Modificador Lendário (Slot Roxo)</span>
+              <select
+                value={evalLgnd}
+                onChange={(e) => setEvalLgnd(e.target.value as LegendaryModifierName)}
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-purple-200"
+              >
+                {LEGENDARY_MODIFIERS.map((l) => (
+                  <option key={l.name} value={l.name}>
+                    {l.name} — {l.effect}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {/* Veredito Instantâneo */}
+          <div
+            className={`lg:col-span-5 rounded-xl border p-4 space-y-2.5 ${
+              evalResult.tone === 'god'
+                ? 'border-amber-400/80 bg-amber-500/15'
+                : evalResult.tone === 'buy'
+                ? 'border-emerald-500/60 bg-emerald-500/10'
+                : evalResult.tone === 'situational'
+                ? 'border-sky-500/50 bg-sky-500/10'
+                : 'border-red-500/50 bg-red-500/10'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              {evalWeapon.imageUrl && (
+                <GameAssetImage
+                  src={evalWeapon.imageUrl}
+                  alt={evalWeapon.name}
+                  fallbackLabel={evalWeapon.name}
+                  className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-950 object-contain p-0.5"
+                />
+              )}
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-wide text-white">{evalResult.badge}</div>
+                <div className="text-sm font-bold text-amber-200">
+                  {evalWeapon.name} • {evalPriceTier === '150k' ? '150.000 Coins' : '50.000 Coins'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {evalResult.mod1 && evalResult.mod1Tier && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                  {evalResult.mod1.iconUrl && (
+                    <GameAssetImage src={evalResult.mod1.iconUrl} alt={evalResult.mod1Tier.label} fallbackLabel={evalResult.mod1Tier.label} className="h-3.5 w-3.5 object-contain" />
+                  )}
+                  {evalMod1Stars}★ {evalResult.mod1Tier.label} ({evalResult.mod1Tier.value})
+                </span>
+              )}
+              {evalResult.mod2 && evalResult.mod2Tier && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                  {evalResult.mod2.iconUrl && (
+                    <GameAssetImage src={evalResult.mod2.iconUrl} alt={evalResult.mod2Tier.label} fallbackLabel={evalResult.mod2Tier.label} className="h-3.5 w-3.5 object-contain" />
+                  )}
+                  {evalMod2Stars}★ {evalResult.mod2Tier.label} ({evalResult.mod2Tier.value})
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 rounded-md border border-purple-500/50 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-purple-200">
+                {evalResult.lgndObj.iconUrl && (
+                  <GameAssetImage src={evalResult.lgndObj.iconUrl} alt={evalResult.lgndObj.name} fallbackLabel={evalResult.lgndObj.name} className="h-3.5 w-3.5 object-contain" />
+                )}
+                {evalResult.lgndObj.name}
+              </span>
+            </div>
+
+            <p className="text-xs leading-relaxed text-zinc-100">{evalResult.summary}</p>
+            <ul className="space-y-1 text-[11px] text-zinc-300">
+              {evalResult.reasons.map((r, i) => (
+                <li key={i} className="flex items-start gap-1.5">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
       {/* 1. Rotação Diária Sincronizada (09:00 UTC / 06:00 BRT) */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
@@ -176,10 +611,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
             {/* Explicação da rotação diária + filtro rápido para todos os 8 personagens */}
             <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2.5 text-xs text-purple-100">
               <strong className="text-purple-200">Como funciona a rotação diária:</strong> todo dia às{' '}
-              <strong>09:00 UTC (06:00 BRT)</strong> a loja renova automaticamente{' '}
-              <strong>{rotation.totalDailyWeapons} armas</strong> (vários itens para cada um dos{' '}
-              <strong>8 personagens</strong>), além do <strong>Pet em destaque</strong> e{' '}
-              <strong>{rotation.featuredConsumables.length} consumíveis</strong>. Filtre abaixo por personagem ou veja a vitrine completa do dia:
+              <strong>09:00 UTC (06:00 BRT)</strong> a loja renova automaticamente (Pág. 1: 500 / 2k / 10k Coins • Pág. 2: 50k e 150k Coins). Como a Steam não fornece API pública do RNG do servidor, a vitrine abaixo simula <strong>{rotation.totalDailyWeapons} ofertas válidas</strong> para os <strong>8 personagens</strong> — use o <strong>Avaliador acima</strong> para conferir exatamente a arma que apareceu no seu jogo hoje!
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
