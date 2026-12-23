@@ -181,15 +181,32 @@ function evaluateOffer(params: {
   if (rarity !== 'Legendary') {
     return {
       buyVerdict: 'skip',
-      buyReason: `Item ${rarity} (${priceCoins.toLocaleString('pt-BR')} Coins, Nv.${requiredLevel}) — no endgame guarde suas Coins para as Lendárias da Página 2 (50k/150k) ou Baú Lendário (125k).`,
+      buyReason: `Pule (${rarity} • ${priceCoins.toLocaleString('pt-BR')} Coins, Nv.${requiredLevel}): guarde Coins para Lendárias Nv.100 (150k) com roll forte ou Baú Lendário (125k).`,
       isGodRoll: false,
     };
   }
 
+  // Regras rígidas de descarte: armas fora do meta ou subtipos fracos para a classe
   if (weaponId === 'apex-crossbows' || normalizeName(name).includes('apexcrossbow')) {
     return {
       buyVerdict: 'skip',
-      buyReason: 'Pule: Seeker Crossbows não roletam Piercing e têm DPS inferior a Twin Executioners / Blitz Crossbows.',
+      buyReason: 'Pule: Seeker Crossbows não roletam Piercing e têm DPS bem inferior a Twin Executioners / Blitz Crossbows.',
+      isGodRoll: false,
+    };
+  }
+
+  if (!matchingSlot) {
+    const lgndMod = shopModifiers.find((m) => m.isLegendary);
+    if (lgndMod && (lgndMod.label === 'Brain Trust' || lgndMod.label === 'Midas Touch')) {
+      return {
+        buyVerdict: 'situational',
+        buyReason: `Fora das builds principais deste herói, mas traz ${lgndMod.label} (${lgndMod.effect}). Só compre se precisar de um slot secundário barato para farm.`,
+        isGodRoll: false,
+      };
+    }
+    return {
+      buyVerdict: 'skip',
+      buyReason: `Pule: ${name} (${subType}) não entra nas builds meta deste herói — guarde suas ${priceCoins.toLocaleString('pt-BR')} Coins.`,
       isGodRoll: false,
     };
   }
@@ -198,15 +215,18 @@ function evaluateOffer(params: {
   const lgndMod = shopModifiers.find((m) => m.isLegendary);
   const fiveStarCount = stdMods.filter((m) => m.stars === 5).length;
 
-  const idealLabels = matchingSlot
-    ? matchingSlot.modBadges.filter((b) => !b.isLegendary).map((b) => b.label)
-    : [];
+  const idealLabels = matchingSlot.modBadges.filter((b) => !b.isLegendary).map((b) => b.label);
   const idealMatches = stdMods.filter((m) => {
     const clean = m.label.replace(/^\d★\s*/, '');
     return idealLabels.some((lbl) => lbl.includes(clean));
   }).length;
+  const idealFiveStarMatches = stdMods.filter((m) => {
+    if (m.stars !== 5) return false;
+    const clean = m.label.replace(/^\d★\s*/, '');
+    return idealLabels.some((lbl) => lbl.includes(clean));
+  }).length;
 
-  const topLgnds = new Set([
+  const sTierLgnds = new Set([
     'Buster Gen',
     'Barrier',
     'Cover',
@@ -215,46 +235,72 @@ function evaluateOffer(params: {
     'Brain Trust',
     'Aptitude',
     'Stamina',
-    'Acceleration',
   ]);
-  const hasTopLgnd = Boolean(lgndMod && topLgnds.has(lgndMod.label));
+  const aTierLgnds = new Set([...sTierLgnds, 'Acceleration']);
+  const hasSTierLgnd = Boolean(lgndMod && sTierLgnds.has(lgndMod.label));
+  const hasATierLgnd = Boolean(lgndMod && aTierLgnds.has(lgndMod.label));
+  const isFarmLgnd = Boolean(lgndMod && (lgndMod.label === 'Brain Trust' || lgndMod.label === 'Midas Touch'));
 
-  if (priceCoins >= 100000 && (isCoreMeta || Boolean(matchingSlot)) && idealMatches >= 2 && fiveStarCount === 2 && hasTopLgnd) {
+  // Armas puramente de utilidade (Panelas/Scrolls) não dependem tanto de Power do Nv.100
+  const isUtilityWeapon = /pot|scroll/i.test(subType) || /pot|scroll/i.test(name);
+
+  // 1) GOD ROLL (apenas Nv.100 / 150k, 2/2 mods 5★ ideais da build + Lendário S-Tier)
+  if (priceCoins >= 100000 && requiredLevel >= 95 && idealFiveStarMatches === 2 && hasSTierLgnd) {
     return {
       buyVerdict: 'god_roll',
       isGodRoll: true,
-      buyReason: `God Roll Nv.${requiredLevel} por 150k! Vale MUITO mais que arriscar Baú Lendário (125k): veio com 2 mods 5★ ideais + ${lgndMod?.label}. ${matchingSlot?.whyUse ?? ''}`.trim(),
+      buyReason: `★ GOD ROLL Nv.${requiredLevel}! Veio com os 2 modificadores 5★ exatos da build + ${lgndMod?.label} (${lgndMod?.effect}). Por 150k garantidos, vale muito mais que arriscar Baús Lendários (125k).`,
     };
   }
 
-  if (priceCoins <= 60000 && (isCoreMeta || Boolean(matchingSlot)) && hasTopLgnd && (idealMatches >= 1 || fiveStarCount >= 1)) {
+  // 2) RECOMENDADA (critério rígido):
+  // - Nv.100 (150k): 2 mods 5★ + pelo menos 1 mod 5★ ideal da build + Lendário S/A-Tier
+  // - 50k utilidade (Pot/Scroll): 2/2 mods ideais (pelo menos 1 5★) + Lendário S-Tier
+  if (priceCoins >= 100000 && requiredLevel >= 95 && fiveStarCount === 2 && idealFiveStarMatches >= 1 && hasATierLgnd) {
     return {
       buyVerdict: 'recommended',
       isGodRoll: false,
-      buyReason: `Ótimo custo-benefício por 50k (Nv.${requiredLevel}): garante ${lgndMod?.label} e boa base de ${subType}. ${matchingSlot?.whyUse ?? ''}`.trim(),
+      buyReason: `✓ Forte compra Nv.${requiredLevel} (150k): arma meta (${subType}) com dois mods 5★ (${stdMods.map((m) => m.label).join(' + ')}) e Lendário ${lgndMod?.label}. ${matchingSlot.whyUse}`,
     };
   }
 
-  if ((isCoreMeta || Boolean(matchingSlot)) && hasTopLgnd && (idealMatches >= 1 || fiveStarCount === 2)) {
+  if (priceCoins <= 60000 && isUtilityWeapon && idealMatches === 2 && fiveStarCount >= 1 && hasSTierLgnd) {
     return {
       buyVerdict: 'recommended',
       isGodRoll: false,
-      buyReason: `Vale comprar hoje (${priceCoins.toLocaleString('pt-BR')} Coins, Nv.${requiredLevel}): ${matchingSlot?.whyUse ?? `arma meta (${subType})`} Traz ${lgndMod?.label} + ${stdMods.map((m) => m.label).join(' / ')}.`,
+      buyReason: `✓ Excelente utilidade por 50k: ${subType} não depende de Power Nv.100 e veio com os 2 mods ideais (${stdMods.map((m) => m.label).join(' + ')}) + ${lgndMod?.label}!`,
     };
   }
 
-  if (hasTopLgnd && lgndMod && (lgndMod.label === 'Brain Trust' || lgndMod.label === 'Midas Touch')) {
+  // 3) SITUACIONAL: apenas se for arma meta com Farm Legendary (Brain Trust / Midas Touch) OU 150k com 1 mod ideal + 4★ + Lendário S-Tier
+  if (isFarmLgnd && (isCoreMeta || idealMatches >= 1)) {
     return {
-      buyVerdict: 'recommended',
+      buyVerdict: 'situational',
       isGodRoll: false,
-      buyReason: `Vale pelo Lendário ${lgndMod.label} (${lgndMod.effect}) — ótimo para equipar no slot secundário de farm (${priceCoins.toLocaleString('pt-BR')} Coins).`,
+      buyReason: `Situacional (Farm): não é roll perfeito (${idealMatches}/2 mods da build), mas traz ${lgndMod?.label} (${lgndMod?.effect}) — só compre se ainda não tiver esse bônus de farm.`,
     };
   }
+
+  if (priceCoins >= 100000 && isCoreMeta && idealMatches >= 1 && hasSTierLgnd) {
+    return {
+      buyVerdict: 'situational',
+      isGodRoll: false,
+      buyReason: `Situacional (150k): é arma da build principal com ${lgndMod?.label}, mas faltou fechar 2 mods 5★ ideais (${matchingSlot.modBadges.map((b) => b.label).join(' + ')}).`,
+    };
+  }
+
+  // 4) PULAR (todo o resto: 50k de dano com Power baixo, Lendário fraco como Admiral's Luck/Beast Master, ou 150k sem mods-chave)
+  const missingReason =
+    priceCoins <= 60000
+      ? `Nv.${requiredLevel} (50k) tem bem menos Power que Nv.100 (150k) e não fechou os 2 mods ideais.`
+      : !hasATierLgnd
+      ? `Mod Lendário fraco (${lgndMod?.label ?? 'nenhum'}) para pagar 150k Coins.`
+      : `Faltam os modificadores-chave da build (${idealLabels.join(' + ')}).`;
 
   return {
-    buyVerdict: 'situational',
+    buyVerdict: 'skip',
     isGodRoll: false,
-    buyReason: `Situacional (${priceCoins.toLocaleString('pt-BR')} Coins, Nv.${requiredLevel}): ${matchingSlot?.whyUse ?? `base Lendária de ${subType}`}. Se já tiver roll melhor, guarde Coins para o próximo reset.`,
+    buyReason: `Pule (${priceCoins.toLocaleString('pt-BR')} Coins): ${missingReason} Guarde suas Coins para o próximo reset.`,
   };
 }
 
