@@ -32,6 +32,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
+  const [shopHeroFilter, setShopHeroFilter] = useState<'ALL' | HeroId>('ALL');
 
   const activeHero = useMemo(
     () => HEROES.find((h) => h.id === activeHeroId) ?? HEROES[0],
@@ -125,7 +126,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                 <strong className="text-zinc-200">
                   {loadState === 'error' ? 'Falha ao sincronizar' : (rotation?.daySeed ?? 'Sincronizando...')}
                 </strong>{' '}
-                • Wishlist salva automaticamente neste dispositivo
+                • Rotação renovada a cada 24h com vários itens para todos os 8 personagens
               </p>
             </div>
           </div>
@@ -172,8 +173,59 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
 
         {rotation && (
           <div className="mt-4 space-y-4">
-            <div className="grid gap-4 md:grid-cols-3">
-              {rotation.featuredWeapons.map((w) => {
+            {/* Explicação da rotação diária + filtro rápido para todos os 8 personagens */}
+            <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2.5 text-xs text-purple-100">
+              <strong className="text-purple-200">Como funciona a rotação diária:</strong> todo dia às{' '}
+              <strong>09:00 UTC (06:00 BRT)</strong> a loja renova automaticamente{' '}
+              <strong>{rotation.totalDailyWeapons} armas</strong> (vários itens para cada um dos{' '}
+              <strong>8 personagens</strong>), além do <strong>Pet em destaque</strong> e{' '}
+              <strong>{rotation.featuredConsumables.length} consumíveis</strong>. Filtre abaixo por personagem ou veja a vitrine completa do dia:
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShopHeroFilter('ALL')}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                  shopHeroFilter === 'ALL'
+                    ? 'border-amber-400 bg-amber-500/20 text-amber-100'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                }`}
+              >
+                Todos os 8 Heróis ({rotation.totalDailyWeapons})
+              </button>
+              <button
+                type="button"
+                onClick={() => setShopHeroFilter(activeHeroId)}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                  shopHeroFilter === activeHeroId
+                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-100'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                }`}
+              >
+                ★ Meu Herói ({activeHero.name})
+              </button>
+              {HEROES.filter((h) => h.id !== activeHeroId).map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => setShopHeroFilter(h.id)}
+                  className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                    shopHeroFilter === h.id
+                      ? 'border-purple-400 bg-purple-500/20 text-purple-100'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                  }`}
+                >
+                  {h.name} ({rotation.weaponsByHero[h.id]?.length ?? 0})
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {(shopHeroFilter === 'ALL'
+                ? HEROES.flatMap((h) => rotation.weaponsByHero[h.id] ?? [])
+                : (rotation.weaponsByHero[shopHeroFilter] ?? [])
+              ).map((w) => {
                 const wished = wishlist.includes(w.name);
                 const owner = HEROES.find((h) => h.id === w.heroId);
                 const ownerCombo = HERO_META_COMBOS[w.heroId];

@@ -13,7 +13,13 @@ describe('Backend Services', () => {
 
     expect(rotBefore.daySeed).toBe('2026-12-18');
     expect(rotAfter.daySeed).toBe('2026-12-19');
-    expect(rotAfter.featuredWeapons.length).toBeGreaterThanOrEqual(1);
+    expect(rotAfter.featuredWeapons.length).toBeGreaterThanOrEqual(3);
+    expect(Object.keys(rotAfter.weaponsByHero)).toHaveLength(8);
+    expect(rotAfter.totalDailyWeapons).toBeGreaterThanOrEqual(24);
+    for (const items of Object.values(rotAfter.weaponsByHero)) {
+      expect(items.length).toBeGreaterThanOrEqual(3);
+    }
+    expect(rotAfter.featuredConsumables.length).toBeGreaterThanOrEqual(4);
     expect(rotAfter.featuredPet).toBeDefined();
     expect(rotAfter.secondsRemaining).toBeGreaterThan(0);
   });
