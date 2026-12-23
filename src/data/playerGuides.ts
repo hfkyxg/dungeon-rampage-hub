@@ -240,7 +240,7 @@ export const PLAYER_GUIDES: PlayerProfileGuide[] = [
       'Duo/Trio/Squad: a Royal Item Box (Andar 7) rende o dobro do valor com Party Power-Ups',
       'Berserker + Battle Chef é a dupla mais segura do jogo: stuns na frente, cura atrás',
       'Cada personagem tem skin própria na aba Heróis — trocar de visual é de graça',
-      'O Double Exp Booster foi desativado pós-Hotfix #3: Brain Trust (+25% XP) é o jeito certo de acelerar',
+      'O Double Exp Booster foi desativado pós-Hotfix #3: spammar Icewater Caverns 2-2 (Champion League, 1 Floor) com Brain Trust (+25% XP) é o jeito mais rápido de upar',
     ],
     nextTabs: [
       { tab: 'shop', label: 'Loja & Poções', why: 'Ofertas diárias e configuração dos slots 1-3' },
@@ -367,7 +367,7 @@ export const PLAYER_GUIDES: PlayerProfileGuide[] = [
       {
         title: 'Defina a rota de farm ótima',
         detail:
-          'Grindhouse: primeiras 8 masmorras com 20 tiles (2x maiores, mais loot por sala) e últimas 8 com 12 tiles (mais rápidas). Mix ideal de ouro e velocidade.',
+          'XP máximo: spamme Icewater Caverns 2-2 (Champion League — 1 Floor) com Brain Trust (+25% XP). Para Ouro/itens, alterne com The Grindhouse (primeiras 8 masmorras com 20 tiles, 2x maiores).',
       },
       {
         title: 'Empilhe os bônus de farm',
@@ -618,7 +618,7 @@ export const GAME_GLOSSARY: GlossaryTerm[] = [
   { term: 'Gems', category: 'Economia', definition: 'Moeda premium gratuita: +5 por nível (até 500/herói), 25 ao chegar no Andar 20 do UR por semana, e 10–50 por chefe de liga.' },
   { term: 'Estrelas de Buster', category: 'Economia', definition: 'Dropam dos inimigos e enchem a barra do Dungeon Buster. O mod Buster Gen gera estrelas continuamente; o pet Night Wolf coleta sozinho.' },
   { term: 'Midas Touch', category: 'Economia', definition: 'Modificador lendário: +25% de todo o ouro obtido. Não acumula entre armas — use em 1 arma apenas.' },
-  { term: 'Brain Trust', category: 'Economia', definition: 'Modificador lendário: +25% de toda a XP obtida. Não acumula entre armas — use em 1 arma apenas.' },
+  { term: 'Brain Trust', category: 'Economia', definition: 'Modificador lendário: +25% de toda a XP obtida. Não acumula entre armas — use em 1 arma e spamme Icewater Caverns 2-2 (Champion League, 1 Floor) para upar rápido.' },
   { term: 'Campanha', category: 'Modos', definition: 'Modo principal Rookie → Champion com 105 masmorras (42 opcionais) e 12 chefes — base para subir do Nível 1 ao 100.' },
   { term: 'The Grindhouse', category: 'Modos', definition: 'Sequência de 16 masmorras de 2 andares para farm: primeiras 8 com 20 tiles (2x maiores) e últimas 8 com 12 tiles (mais rápidas).' },
   { term: 'Ultimate Rampage', category: 'Modos', definition: 'Modo infinito com 10 biomas, kill switches a cada 4 andares, baús de progressão (F3/F7/F11/F15) e Gems semanais no Andar 20.' },

@@ -14,7 +14,7 @@ export const GLOBAL_FARMING_TIPS = [
   },
   {
     title: 'XP & Ascensão (Nível 100 → 150)',
-    tip: 'Use 1 arma com Brain Trust (+25% toda a XP obtida, não acumula). O Double Exp Booster foi desativado pós-Hotfix #3. Cada Ascensão reseta o nível e concede +10 Training Points iniciais (máx 10x = 300 pts) e +1 slot no Storage.',
+    tip: 'Melhor rota de XP: spamme Icewater Caverns 2-2 (Champion League — 1 Floor) equipado com 1 arma com Brain Trust (+25% toda a XP obtida, não acumula). O Double Exp Booster foi desativado pós-Hotfix #3. Cada Ascensão reseta o nível e concede +10 Training Points iniciais (máx 10x = 300 pts) e +1 slot no Storage.',
   },
   {
     title: 'Gems Semanais Gratuitas',
@@ -41,6 +41,8 @@ export const BEST_FARMING_MAPS = {
   ],
   grindhouseNote:
     '16 masmorras obrigatórias de 2 andares (primeiras 8 com 20 tiles — 2x maiores, ótimas para XP/Ouro; últimas 8 com 12 tiles, mais rápidas).',
+  bestXpMap:
+    'Icewater Caverns 2-2 (Champion League — 1 Floor): fase curta de 1 andar ideal para spammar XP contínuo com 1 arma equipada com Brain Trust (+25% XP).',
   bossGems: [
     { league: 'Rookie League', map: 'Proving Grounds (Minotaur)', gems: 10 },
     { league: 'Rookie League', map: 'Knight Fortress (Gauntlet)', gems: 15 },
