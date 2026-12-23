@@ -98,6 +98,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
   const [shopHeroFilter, setShopHeroFilter] = useState<'ALL' | HeroId>('ALL');
+  const [rarityFilter, setRarityFilter] = useState<'LEGENDARY' | 'ALL'>('LEGENDARY');
 
   // Avaliador real de "TODAY'S WEAPONS" (Página 2: 50k Lvl ~70 vs 150k Lvl 100)
   const [evalWeaponId, setEvalWeaponId] = useState<string>('spear-of-the-heavens');
@@ -336,232 +337,26 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
 
   return (
     <section className="space-y-6">
-      {/* 0. Avaliador Real da Loja de Hoje (TODAY'S WEAPONS — Página 2: 50k & 150k Coins) */}
-      <div className="rounded-2xl border border-amber-500/45 bg-zinc-900/75 p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
-          <div className="flex items-center gap-2.5">
-            <Scale className="h-5 w-5 text-amber-400" />
-            <div>
-              <h2 className="text-base font-bold text-white">
-                Avaliador da Loja Real — &quot;TODAY&apos;S WEAPONS&quot; (Vale Comprar?)
-              </h2>
-              <p className="text-xs text-zinc-400">
-                Na loja real (Pág. 1: 500 / 2k / 10k • Pág. 2: <strong className="text-amber-300">50k</strong> e{' '}
-                <strong className="text-amber-300">150k Coins</strong>), selecione a arma e os mods que apareceram hoje para saber se vale comprar:
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Presets reais capturados da loja */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold text-zinc-400 mr-1">Exemplos reais da loja:</span>
-          {REAL_SHOP_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => applyPreset(p)}
-              className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                evalWeaponId === p.weaponId && evalPriceTier === p.priceTier
-                  ? 'border-amber-400 bg-amber-500/20 text-amber-100'
-                  : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-purple-500/60 hover:text-white'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
-            <label className="space-y-1 text-xs">
-              <span className="font-semibold text-zinc-300">Arma na Loja</span>
-              <select
-                value={evalWeaponId}
-                onChange={(e) => {
-                  const nextId = e.target.value;
-                  setEvalWeaponId(nextId);
-                  const w = CONFIRMED_WEAPONS.find((item) => item.id === nextId);
-                  if (w) {
-                    const mods = getLegalStandardModifiers(w.name);
-                    if (mods[0]) setEvalMod1Id(mods[0].id);
-                    if (mods[1]) setEvalMod2Id(mods[1].id);
-                  }
-                }}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
-              >
-                {CONFIRMED_WEAPONS.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name} ({HEROES.find((h) => h.id === w.heroId)?.name})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-1 text-xs">
-              <span className="font-semibold text-zinc-300">Preço na Página 2</span>
-              <select
-                value={evalPriceTier}
-                onChange={(e) => setEvalPriceTier(e.target.value as '50k' | '150k')}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
-              >
-                <option value="150k">150.000 Coins (Nv. 100 — Endgame)</option>
-                <option value="50k">50.000 Coins (Nv. ~70–75 — Intermediário)</option>
-              </select>
-            </label>
-
-            <div className="flex gap-2 text-xs">
-              <label className="flex-1 space-y-1">
-                <span className="font-semibold text-zinc-300">Modificador 1</span>
-                <select
-                  value={evalMod1Id}
-                  onChange={(e) => setEvalMod1Id(Number(e.target.value))}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
-                >
-                  {evalLegalMods.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({m.tiers[4]?.label})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="w-20 space-y-1">
-                <span className="font-semibold text-zinc-300">Tier</span>
-                <select
-                  value={evalMod1Stars}
-                  onChange={(e) => setEvalMod1Stars(Number(e.target.value) as 4 | 5)}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2 text-xs text-amber-300"
-                >
-                  <option value={5}>5★</option>
-                  <option value={4}>4★</option>
-                </select>
-              </label>
-            </div>
-
-            <div className="flex gap-2 text-xs">
-              <label className="flex-1 space-y-1">
-                <span className="font-semibold text-zinc-300">Modificador 2</span>
-                <select
-                  value={evalMod2Id}
-                  onChange={(e) => setEvalMod2Id(Number(e.target.value))}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
-                >
-                  {evalLegalMods.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({m.tiers[4]?.label})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="w-20 space-y-1">
-                <span className="font-semibold text-zinc-300">Tier</span>
-                <select
-                  value={evalMod2Stars}
-                  onChange={(e) => setEvalMod2Stars(Number(e.target.value) as 4 | 5)}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2 text-xs text-amber-300"
-                >
-                  <option value={5}>5★</option>
-                  <option value={4}>4★</option>
-                </select>
-              </label>
-            </div>
-
-            <label className="space-y-1 text-xs sm:col-span-2">
-              <span className="font-semibold text-zinc-300">Modificador Lendário (Slot Roxo)</span>
-              <select
-                value={evalLgnd}
-                onChange={(e) => setEvalLgnd(e.target.value as LegendaryModifierName)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-purple-200"
-              >
-                {LEGENDARY_MODIFIERS.map((l) => (
-                  <option key={l.name} value={l.name}>
-                    {l.name} — {l.effect}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {/* Veredito Instantâneo */}
-          <div
-            className={`lg:col-span-5 rounded-xl border p-4 space-y-2.5 ${
-              evalResult.tone === 'god'
-                ? 'border-amber-400/80 bg-amber-500/15'
-                : evalResult.tone === 'buy'
-                ? 'border-emerald-500/60 bg-emerald-500/10'
-                : evalResult.tone === 'situational'
-                ? 'border-sky-500/50 bg-sky-500/10'
-                : 'border-red-500/50 bg-red-500/10'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              {evalWeapon.imageUrl && (
-                <GameAssetImage
-                  src={evalWeapon.imageUrl}
-                  alt={evalWeapon.name}
-                  fallbackLabel={evalWeapon.name}
-                  className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-950 object-contain p-0.5"
-                />
-              )}
-              <div>
-                <div className="text-xs font-extrabold uppercase tracking-wide text-white">{evalResult.badge}</div>
-                <div className="text-sm font-bold text-amber-200">
-                  {evalWeapon.name} • {evalPriceTier === '150k' ? '150.000 Coins' : '50.000 Coins'}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {evalResult.mod1 && evalResult.mod1Tier && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
-                  {evalResult.mod1.iconUrl && (
-                    <GameAssetImage src={evalResult.mod1.iconUrl} alt={evalResult.mod1Tier.label} fallbackLabel={evalResult.mod1Tier.label} className="h-3.5 w-3.5 object-contain" />
-                  )}
-                  {evalMod1Stars}★ {evalResult.mod1Tier.label} ({evalResult.mod1Tier.value})
-                </span>
-              )}
-              {evalResult.mod2 && evalResult.mod2Tier && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
-                  {evalResult.mod2.iconUrl && (
-                    <GameAssetImage src={evalResult.mod2.iconUrl} alt={evalResult.mod2Tier.label} fallbackLabel={evalResult.mod2Tier.label} className="h-3.5 w-3.5 object-contain" />
-                  )}
-                  {evalMod2Stars}★ {evalResult.mod2Tier.label} ({evalResult.mod2Tier.value})
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1 rounded-md border border-purple-500/50 bg-zinc-950/90 px-2 py-0.5 text-[11px] font-semibold text-purple-200">
-                {evalResult.lgndObj.iconUrl && (
-                  <GameAssetImage src={evalResult.lgndObj.iconUrl} alt={evalResult.lgndObj.name} fallbackLabel={evalResult.lgndObj.name} className="h-3.5 w-3.5 object-contain" />
-                )}
-                {evalResult.lgndObj.name}
-              </span>
-            </div>
-
-            <p className="text-xs leading-relaxed text-zinc-100">{evalResult.summary}</p>
-            <ul className="space-y-1 text-[11px] text-zinc-300">
-              {evalResult.reasons.map((r, i) => (
-                <li key={i} className="flex items-start gap-1.5">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-                  <span>{r}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* 1. Rotação Diária Sincronizada (09:00 UTC / 06:00 BRT) */}
+      {/* 1. Rotação Diária Real Sincronizada (09:00 UTC / 06:00 BRT) — Todos os 8 Personagens */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-amber-400" />
             <div>
-              <h2 className="text-lg font-bold text-white">Rotação Diária da Loja (09:00 UTC / 06:00 BRT)</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold text-white">Loja Real de Hoje — TODAY&apos;S WEAPONS (09:00 UTC / 06:00 BRT)</h2>
+                {rotation?.source === 'live_gamemaster' && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+                    ● Ao Vivo • {rotation.totalDailyWeapons} Ofertas ({rotation.totalLegendaryWeapons} Lendárias)
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-zinc-400">
                 Ciclo ativo:{' '}
                 <strong className="text-zinc-200">
                   {loadState === 'error' ? 'Falha ao sincronizar' : (rotation?.daySeed ?? 'Sincronizando...')}
                 </strong>{' '}
-                • Rotação renovada a cada 24h com vários itens para todos os 8 personagens
+                • Todas as armas disponíveis hoje para os 8 personagens com preço, nível, Power, modificadores reais e recomendação
               </p>
             </div>
           </div>
@@ -602,16 +397,43 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
 
         {loadState === 'loading' && !rotation && (
           <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-xs text-zinc-400">
-            Sincronizando rotação diária da loja...
+            Sincronizando loja real de todos os 8 personagens...
           </div>
         )}
 
         {rotation && (
           <div className="mt-4 space-y-4">
-            {/* Explicação da rotação diária + filtro rápido para todos os 8 personagens */}
-            <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2.5 text-xs text-purple-100">
-              <strong className="text-purple-200">Como funciona a rotação diária:</strong> todo dia às{' '}
-              <strong>09:00 UTC (06:00 BRT)</strong> a loja renova automaticamente (Pág. 1: 500 / 2k / 10k Coins • Pág. 2: 50k e 150k Coins). Como a Steam não fornece API pública do RNG do servidor, a vitrine abaixo simula <strong>{rotation.totalDailyWeapons} ofertas válidas</strong> para os <strong>8 personagens</strong> — use o <strong>Avaliador acima</strong> para conferir exatamente a arma que apareceu no seu jogo hoje!
+            {/* Filtro Página 2 (Lendárias 50k/150k) vs Todas as Páginas (500 → 150k) + Filtro por Herói */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setRarityFilter('LEGENDARY')}
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                    rarityFilter === 'LEGENDARY'
+                      ? 'border-purple-400 bg-purple-600 text-white'
+                      : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Página 2: Lendárias 50k & 150k ({rotation.totalLegendaryWeapons})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRarityFilter('ALL')}
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                    rarityFilter === 'ALL'
+                      ? 'border-amber-400 bg-amber-500/20 text-amber-100'
+                      : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Todas as Páginas: 500 → 150k ({rotation.totalDailyWeapons})
+                </button>
+              </div>
+              <span className="text-[11px] text-zinc-400">
+                {rotation.source === 'live_gamemaster'
+                  ? 'Fonte: DB_GameMaster real (theyakuzi/shop_viewer)'
+                  : 'Modo offline determinístico (09:00 UTC)'}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -624,7 +446,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                     : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                 }`}
               >
-                Todos os 8 Heróis ({rotation.totalDailyWeapons})
+                Todos os 8 Heróis
               </button>
               <button
                 type="button"
@@ -648,7 +470,7 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
                       : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                   }`}
                 >
-                  {h.name} ({rotation.weaponsByHero[h.id]?.length ?? 0})
+                  {h.name}
                 </button>
               ))}
             </div>
@@ -657,144 +479,158 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
               {(shopHeroFilter === 'ALL'
                 ? HEROES.flatMap((h) => rotation.weaponsByHero[h.id] ?? [])
                 : (rotation.weaponsByHero[shopHeroFilter] ?? [])
-              ).map((w) => {
-                const wished = wishlist.includes(w.name);
-                const owner = HEROES.find((h) => h.id === w.heroId);
-                const isForActiveHero = w.heroId === activeHeroId;
-                const isSkip = w.buyVerdict === 'skip';
-                const isGodRoll = w.buyVerdict === 'god_roll';
-                const isRecommended = w.buyVerdict === 'recommended';
+              )
+                .filter((w) => (rarityFilter === 'LEGENDARY' ? w.rarity === 'Legendary' : true))
+                .map((w) => {
+                  const wished = wishlist.includes(w.name);
+                  const owner = HEROES.find((h) => h.id === w.heroId);
+                  const isForActiveHero = w.heroId === activeHeroId;
+                  const isSkip = w.buyVerdict === 'skip';
+                  const isGodRoll = w.buyVerdict === 'god_roll';
+                  const isRecommended = w.buyVerdict === 'recommended';
 
-                return (
-                  <div
-                    key={w.id}
-                    className={`flex flex-col justify-between rounded-xl border bg-zinc-950/85 p-4 space-y-3 ${
-                      isSkip
-                        ? 'border-red-500/45'
-                        : isGodRoll
-                        ? 'border-amber-400/80 shadow-md shadow-amber-500/15'
-                        : isForActiveHero
-                        ? 'border-emerald-500/60'
-                        : 'border-purple-500/35'
-                    }`}
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          {(w.imageUrl || owner) && (
-                            <GameAssetImage
-                              src={w.imageUrl ?? owner!.imageUrl}
-                              alt={w.name}
-                              fallbackLabel={w.name}
-                              className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
-                            />
-                          )}
-                          <div>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {isSkip ? (
-                                <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-red-300">
-                                  Pular
-                                </span>
-                              ) : isGodRoll ? (
-                                <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-zinc-950">
-                                  ★ Comprar Agora (God Roll)
-                                </span>
-                              ) : isRecommended ? (
-                                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
-                                  ✓ Recomendada
-                                </span>
-                              ) : (
-                                <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-zinc-300">
-                                  Situacional
-                                </span>
-                              )}
-                              <span
-                                className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${
-                                  isForActiveHero
-                                    ? 'bg-purple-500/25 text-purple-200'
-                                    : 'bg-zinc-900 text-zinc-400'
-                                }`}
-                              >
-                                {owner?.name ?? w.heroId}
-                              </span>
-                            </div>
-                            <h3 className="mt-0.5 text-sm font-bold text-white">{w.name}</h3>
-                            <p className="text-[11px] text-zinc-400">
-                              {w.subType} • {w.category}
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleWishlist(w.name)}
-                          title={wished ? 'Remover da Wishlist' : 'Adicionar à Wishlist'}
-                          className={`rounded-lg border px-2 py-1 text-xs transition ${
-                            wished
-                              ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                              : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
-                          }`}
-                        >
-                          <Bell className="inline h-3.5 w-3.5" />
-                        </button>
-                      </div>
-
-                      {/* Modificadores carregados nesta arma hoje */}
-                      <div className="space-y-1.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                          Modificadores na Arma Hoje:
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {w.shopModifiers.map((mod) => (
-                            <span
-                              key={`${w.id}-${mod.label}`}
-                              title={mod.effect}
-                              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
-                                mod.isLegendary
-                                  ? 'border-purple-500/50 bg-purple-500/15 text-purple-200'
-                                  : 'border-amber-500/35 bg-amber-500/10 text-amber-200'
-                              }`}
-                            >
-                              {mod.iconUrl && (
-                                <GameAssetImage
-                                  src={mod.iconUrl}
-                                  alt={mod.label}
-                                  fallbackLabel={mod.label}
-                                  className="h-3.5 w-3.5 shrink-0 object-contain"
-                                />
-                              )}
-                              <span>{mod.label}</span>
-                            </span>
-                          ))}
-                        </div>
-                        <ul className="space-y-0.5 text-[10px] text-zinc-400">
-                          {w.shopModifiers.map((mod) => (
-                            <li key={`${w.id}-eff-${mod.label}`} className="truncate">
-                              • <strong className={mod.isLegendary ? 'text-purple-300' : 'text-amber-300'}>{mod.label}:</strong>{' '}
-                              {mod.effect}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    {/* Motivo do porquê comprar */}
+                  return (
                     <div
-                      className={`rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed ${
+                      key={w.id}
+                      className={`flex flex-col justify-between rounded-xl border bg-zinc-950/85 p-4 space-y-3 ${
                         isSkip
-                          ? 'border-red-500/30 bg-red-500/10 text-red-200'
+                          ? 'border-zinc-800 opacity-90'
                           : isGodRoll
-                          ? 'border-amber-500/35 bg-amber-500/10 text-amber-100'
-                          : 'border-zinc-800 bg-zinc-900/75 text-zinc-300'
+                          ? 'border-amber-400/80 shadow-md shadow-amber-500/15'
+                          : isForActiveHero
+                          ? 'border-emerald-500/60'
+                          : 'border-purple-500/35'
                       }`}
                     >
-                      <strong className={isSkip ? 'text-red-300' : isGodRoll ? 'text-amber-300' : 'text-emerald-300'}>
-                        {isSkip ? 'Por que pular:' : 'Por que comprar:'}
-                      </strong>{' '}
-                      {w.buyReason}
+                      <div className="space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            {(w.imageUrl || owner) && (
+                              <GameAssetImage
+                                src={w.imageUrl ?? owner!.imageUrl}
+                                alt={w.name}
+                                fallbackLabel={w.name}
+                                className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-900 object-contain p-0.5"
+                              />
+                            )}
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {isSkip ? (
+                                  <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-red-300">
+                                    Pular
+                                  </span>
+                                ) : isGodRoll ? (
+                                  <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-zinc-950">
+                                    ★ Comprar Agora
+                                  </span>
+                                ) : isRecommended ? (
+                                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                                    ✓ Vale Comprar
+                                  </span>
+                                ) : (
+                                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-zinc-300">
+                                    Situacional
+                                  </span>
+                                )}
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${
+                                    isForActiveHero
+                                      ? 'bg-purple-500/25 text-purple-200'
+                                      : 'bg-zinc-900 text-zinc-400'
+                                  }`}
+                                >
+                                  {owner?.name ?? w.heroId}
+                                </span>
+                              </div>
+                              <h3 className="mt-0.5 text-sm font-bold text-white">{w.name}</h3>
+                              <p className="text-[11px] text-zinc-400">
+                                {w.subType} • Req. Nv.{w.requiredLevel}
+                                {w.weaponPower ? ` • Power ${w.weaponPower}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex flex-col items-end gap-1">
+                            <span className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-extrabold text-amber-200">
+                              {w.priceCoins.toLocaleString('pt-BR')} Coins
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => toggleWishlist(w.name)}
+                              title={wished ? 'Remover da Wishlist' : 'Adicionar à Wishlist'}
+                              className={`rounded-lg border px-1.5 py-0.5 text-xs transition ${
+                                wished
+                                  ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                                  : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
+                              }`}
+                            >
+                              <Bell className="inline h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Modificadores carregados nesta arma hoje */}
+                        <div className="space-y-1.5">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                            Modificadores na Loja Hoje:
+                          </div>
+                          {w.shopModifiers.length === 0 ? (
+                            <p className="text-[11px] text-zinc-500">Sem modificadores (arma comum).</p>
+                          ) : (
+                            <>
+                              <div className="flex flex-wrap gap-1.5">
+                                {w.shopModifiers.map((mod) => (
+                                  <span
+                                    key={`${w.id}-${mod.label}`}
+                                    title={mod.effect}
+                                    className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                                      mod.isLegendary
+                                        ? 'border-purple-500/50 bg-purple-500/15 text-purple-200'
+                                        : 'border-amber-500/35 bg-amber-500/10 text-amber-200'
+                                    }`}
+                                  >
+                                    {mod.iconUrl && (
+                                      <GameAssetImage
+                                        src={mod.iconUrl}
+                                        alt={mod.label}
+                                        fallbackLabel={mod.label}
+                                        className="h-3.5 w-3.5 shrink-0 object-contain"
+                                      />
+                                    )}
+                                    <span>{mod.label}</span>
+                                  </span>
+                                ))}
+                              </div>
+                              <ul className="space-y-0.5 text-[10px] text-zinc-400">
+                                {w.shopModifiers.map((mod) => (
+                                  <li key={`${w.id}-eff-${mod.label}`} className="truncate">
+                                    • <strong className={mod.isLegendary ? 'text-purple-300' : 'text-amber-300'}>{mod.label}:</strong>{' '}
+                                    {mod.effect}
+                                  </li>
+                                ))}
+                              </ul>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Motivo do porquê comprar */}
+                      <div
+                        className={`rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed ${
+                          isSkip
+                            ? 'border-red-500/30 bg-red-500/10 text-red-200'
+                            : isGodRoll
+                            ? 'border-amber-500/35 bg-amber-500/10 text-amber-100'
+                            : 'border-zinc-800 bg-zinc-900/75 text-zinc-300'
+                        }`}
+                      >
+                        <strong className={isSkip ? 'text-red-300' : isGodRoll ? 'text-amber-300' : 'text-emerald-300'}>
+                          {isSkip ? 'Por que pular:' : 'Por que comprar:'}
+                        </strong>{' '}
+                        {w.buyReason}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -873,6 +709,185 @@ export function DailyShopTracker({ quickSlots, onQuickSlotsChange, activeHeroId 
           </div>
         )}
       </div>
+
+      {/* 1.5 Avaliador Manual Opcional */}
+      <details className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold text-amber-200">
+          <span className="inline-flex items-center gap-2">
+            <Scale className="h-4 w-4 text-amber-400" />
+            Avaliador Manual — Testar Qualquer Combinação de Arma & Mods (50k / 150k)
+          </span>
+          <span className="text-xs font-normal text-zinc-400">Clique para expandir</span>
+        </summary>
+        <div className="mt-4 space-y-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold text-zinc-400 mr-1">Exemplos rápidos:</span>
+            {REAL_SHOP_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyPreset(p)}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  evalWeaponId === p.weaponId && evalPriceTier === p.priceTier
+                    ? 'border-amber-400 bg-amber-500/20 text-amber-100'
+                    : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-purple-500/60 hover:text-white'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+              <label className="space-y-1 text-xs">
+                <span className="font-semibold text-zinc-300">Arma na Loja</span>
+                <select
+                  value={evalWeaponId}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setEvalWeaponId(nextId);
+                    const w = CONFIRMED_WEAPONS.find((item) => item.id === nextId);
+                    if (w) {
+                      const mods = getLegalStandardModifiers(w.name);
+                      if (mods[0]) setEvalMod1Id(mods[0].id);
+                      if (mods[1]) setEvalMod2Id(mods[1].id);
+                    }
+                  }}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
+                >
+                  {CONFIRMED_WEAPONS.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({HEROES.find((h) => h.id === w.heroId)?.name})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="space-y-1 text-xs">
+                <span className="font-semibold text-zinc-300">Preço na Página 2</span>
+                <select
+                  value={evalPriceTier}
+                  onChange={(e) => setEvalPriceTier(e.target.value as '50k' | '150k')}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
+                >
+                  <option value="150k">150.000 Coins (Nv. 100 — Endgame)</option>
+                  <option value="50k">50.000 Coins (Nv. ~70–75 — Intermediário)</option>
+                </select>
+              </label>
+
+              <div className="flex gap-2 text-xs">
+                <label className="flex-1 space-y-1">
+                  <span className="font-semibold text-zinc-300">Modificador 1</span>
+                  <select
+                    value={evalMod1Id}
+                    onChange={(e) => setEvalMod1Id(Number(e.target.value))}
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                  >
+                    {evalLegalMods.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} ({m.tiers[4]?.label})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="w-20 space-y-1">
+                  <span className="font-semibold text-zinc-300">Tier</span>
+                  <select
+                    value={evalMod1Stars}
+                    onChange={(e) => setEvalMod1Stars(Number(e.target.value) as 4 | 5)}
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2 text-xs text-amber-300"
+                  >
+                    <option value={5}>5★</option>
+                    <option value={4}>4★</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex gap-2 text-xs">
+                <label className="flex-1 space-y-1">
+                  <span className="font-semibold text-zinc-300">Modificador 2</span>
+                  <select
+                    value={evalMod2Id}
+                    onChange={(e) => setEvalMod2Id(Number(e.target.value))}
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                  >
+                    {evalLegalMods.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} ({m.tiers[4]?.label})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="w-20 space-y-1">
+                  <span className="font-semibold text-zinc-300">Tier</span>
+                  <select
+                    value={evalMod2Stars}
+                    onChange={(e) => setEvalMod2Stars(Number(e.target.value) as 4 | 5)}
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2 text-xs text-amber-300"
+                  >
+                    <option value={5}>5★</option>
+                    <option value={4}>4★</option>
+                  </select>
+                </label>
+              </div>
+
+              <label className="space-y-1 text-xs sm:col-span-2">
+                <span className="font-semibold text-zinc-300">Modificador Lendário (Slot Roxo)</span>
+                <select
+                  value={evalLgnd}
+                  onChange={(e) => setEvalLgnd(e.target.value as LegendaryModifierName)}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-purple-200"
+                >
+                  {LEGENDARY_MODIFIERS.map((l) => (
+                    <option key={l.name} value={l.name}>
+                      {l.name} — {l.effect}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div
+              className={`lg:col-span-5 rounded-xl border p-4 space-y-2.5 ${
+                evalResult.tone === 'god'
+                  ? 'border-amber-400/80 bg-amber-500/15'
+                  : evalResult.tone === 'buy'
+                  ? 'border-emerald-500/60 bg-emerald-500/10'
+                  : evalResult.tone === 'situational'
+                  ? 'border-sky-500/50 bg-sky-500/10'
+                  : 'border-red-500/50 bg-red-500/10'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                {evalWeapon.imageUrl && (
+                  <GameAssetImage
+                    src={evalWeapon.imageUrl}
+                    alt={evalWeapon.name}
+                    fallbackLabel={evalWeapon.name}
+                    className="h-12 w-12 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-950 object-contain p-0.5"
+                  />
+                )}
+                <div>
+                  <div className="text-xs font-extrabold uppercase tracking-wide text-white">{evalResult.badge}</div>
+                  <div className="text-sm font-bold text-amber-200">
+                    {evalWeapon.name} • {evalPriceTier === '150k' ? '150.000 Coins' : '50.000 Coins'}
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-zinc-100">{evalResult.summary}</p>
+              <ul className="space-y-1 text-[11px] text-zinc-300">
+                {evalResult.reasons.map((r, i) => (
+                  <li key={i} className="flex items-start gap-1.5">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </details>
 
       {/* 2. Melhores Itens para Comprar Agora (Prioridade Real Steam 1.0) */}
       <div className="rounded-2xl border border-amber-500/35 bg-zinc-900/70 p-5 space-y-4">

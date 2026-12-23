@@ -2,16 +2,58 @@ import { HEROES, type HeroId } from '@/data/heroes';
 import {
   CONFIRMED_WEAPONS,
   LEGENDARY_MODIFIERS,
+  STANDARD_MODIFIERS,
   type WeaponItem,
+  type WeaponRarity,
 } from '@/data/weapons';
 import { getLegalStandardModifiers } from '@/data/weaponModifierPools';
 import { HERO_META_COMBOS } from '@/data/metaGuides';
 import { PETS, type PetDefinition } from '@/data/pets';
 import { CONSUMABLES, type ConsumableItem } from '@/data/consumables';
 
+const LIVE_GAMEMASTER_URL = 'https://theyakuzi.github.io/shop_viewer/DB_GameMaster.json';
+const CACHE_TTL_MS = 15 * 60 * 1000;
+
+const HERO_ORDER: HeroId[] = [
+  'berserker',
+  'ranger',
+  'sorcerer',
+  'battle_chef',
+  'vampire_hunter',
+  'ghost_samurai',
+  'pyromancer',
+  'dragon_knight',
+];
+
+const MASTERTYPE_PRIMARY_HERO: Record<string, HeroId> = {
+  AXE_TYPE: 'berserker',
+  HAMMER_TYPE: 'berserker',
+  HEAVY_THROWING_TYPE: 'berserker',
+  BOW_TYPE: 'ranger',
+  SWORD_TYPE: 'ranger',
+  LIGHTNING_STAFF_TYPE: 'sorcerer',
+  LIGHTNING_MAGIC_TYPE: 'sorcerer',
+  SCROLL_TYPE: 'sorcerer',
+  MEATCLEAVER_TYPE: 'battle_chef',
+  COOKING_TYPE: 'battle_chef',
+  FRYING_PAN_TYPE: 'battle_chef',
+  CROSSBOW_TYPE: 'vampire_hunter',
+  TRAP_TYPE: 'vampire_hunter',
+  KATANA_TYPE: 'ghost_samurai',
+  LIGHT_THROWING_TYPE: 'ghost_samurai',
+  FIRE_ORB_TYPE: 'pyromancer',
+  FIRE_RUNE_TYPE: 'pyromancer',
+  FIRE_GLOVE_TYPE: 'pyromancer',
+  FLAME_STAFF_TYPE: 'pyromancer',
+  LIGHT_SPEAR_TYPE: 'dragon_knight',
+  HEAVY_SPEAR_TYPE: 'dragon_knight',
+  THROWING_SPEAR_TYPE: 'dragon_knight',
+  DRAGON_CHARM_TYPE: 'dragon_knight',
+};
+
 export interface ShopWeaponModifier {
   label: string;
-  stars?: 4 | 5;
+  stars?: 1 | 2 | 3 | 4 | 5;
   effect: string;
   iconUrl?: string;
   isLegendary?: boolean;
@@ -20,6 +62,9 @@ export interface ShopWeaponModifier {
 export type ShopBuyVerdict = 'god_roll' | 'recommended' | 'situational' | 'skip';
 
 export interface DailyShopWeapon extends WeaponItem {
+  priceCoins: number;
+  requiredLevel: number;
+  weaponPower?: number;
   shopModifiers: ShopWeaponModifier[];
   buyVerdict: ShopBuyVerdict;
   buyReason: string;
@@ -27,6 +72,7 @@ export interface DailyShopWeapon extends WeaponItem {
 }
 
 export interface DailyShopRotation {
+  source: 'live_gamemaster' | 'deterministic_fallback';
   daySeed: string;
   resetHourUtc: number;
   nextResetIso: string;
@@ -34,9 +80,53 @@ export interface DailyShopRotation {
   featuredWeapons: DailyShopWeapon[];
   weaponsByHero: Record<HeroId, DailyShopWeapon[]>;
   totalDailyWeapons: number;
+  totalLegendaryWeapons: number;
   featuredPet: PetDefinition;
   featuredConsumables: ConsumableItem[];
 }
+
+interface RawGameMasterDb {
+  Offers?: {
+    Id: number;
+    Price: number;
+    Name: string;
+    CurrencyType?: string;
+    Tab?: string;
+    StartDate: string;
+    EndDate: string;
+    Rarity?: string;
+  }[];
+  OfferDetails?: {
+    OfferId: number;
+    Name?: string;
+    WeaponId?: number;
+    WeaponPower?: number;
+    Level?: number;
+    Rarity?: string;
+    Modifier1?: string;
+    Modifier2?: string;
+    Modifier3?: string;
+  }[];
+  WeaponItem?: {
+    Id: number;
+    Constant: string;
+    Name: string;
+    Mastertype?: string;
+  }[];
+  Modifiers?: {
+    Constant: string;
+    MODIFIER_LEVEL?: number;
+    Name: string;
+    Description?: string;
+  }[];
+  LegendaryModifiers?: {
+    Constant: string;
+    Name: string;
+    Description?: string;
+  }[];
+}
+
+let cachedDb: { data: RawGameMasterDb; fetchedAt: number } | null = null;
 
 function hashSeed(seed: string): number {
   let hash = 2166136261;
@@ -47,130 +137,199 @@ function hashSeed(seed: string): number {
   return hash >>> 0;
 }
 
-function buildDailyShopWeapon(weapon: WeaponItem, daySeed: string): DailyShopWeapon {
-  const itemSeed = hashSeed(`${daySeed}:mods:${weapon.id}`);
-  const legalPool = getLegalStandardModifiers(weapon.name);
-  const heroCombo = HERO_META_COMBOS[weapon.heroId];
+function normalizeName(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function findConfirmedWeapon(offerName: string, subTypeName: string, heroId: HeroId): WeaponItem | undefined {
+  const normOffer = normalizeName(offerName);
+  const exact = CONFIRMED_WEAPONS.find((w) => normalizeName(w.name) === normOffer);
+  if (exact) return exact;
+  const starts = CONFIRMED_WEAPONS.find(
+    (w) => normalizeName(w.name).startsWith(normOffer) || normOffer.startsWith(normalizeName(w.name))
+  );
+  if (starts) return starts;
+  const normSub = normalizeName(subTypeName);
+  return CONFIRMED_WEAPONS.find((w) => w.heroId === heroId && normalizeName(w.subType) === normSub);
+}
+
+function findModifierIcon(modName: string, isLegendary: boolean): string | undefined {
+  const norm = normalizeName(modName);
+  if (isLegendary) {
+    return LEGENDARY_MODIFIERS.find((m) => normalizeName(m.name) === norm)?.iconUrl;
+  }
+  return STANDARD_MODIFIERS.find((m) => m.tiers.some((t) => normalizeName(t.label) === norm))?.iconUrl;
+}
+
+function evaluateOffer(params: {
+  name: string;
+  subType: string;
+  heroId: HeroId;
+  rarity: WeaponRarity;
+  priceCoins: number;
+  requiredLevel: number;
+  shopModifiers: ShopWeaponModifier[];
+  weaponId?: string;
+}): { buyVerdict: ShopBuyVerdict; buyReason: string; isGodRoll: boolean } {
+  const { name, subType, heroId, rarity, priceCoins, requiredLevel, shopModifiers, weaponId } = params;
+  const heroCombo = HERO_META_COMBOS[heroId];
   const matchingSlot =
-    heroCombo.weaponLoadout.find((slot) => slot.name === weapon.name) ??
-    heroCombo.variants.flatMap((v) => v.weaponLoadout).find((slot) => slot.name === weapon.name);
+    heroCombo.weaponLoadout.find((s) => normalizeName(s.name) === normalizeName(name)) ??
+    heroCombo.variants.flatMap((v) => v.weaponLoadout).find((s) => normalizeName(s.name) === normalizeName(name));
+  const isCoreMeta = heroCombo.weaponLoadout.some((s) => normalizeName(s.name) === normalizeName(name));
 
-  const isCoreMeta = heroCombo.weaponLoadout.some((slot) => slot.name === weapon.name);
-  const isAvoidWeapon = weapon.id === 'apex-crossbows';
-
-  // Deterministic daily roll: ~45% chance for meta weapons to hit their ideal 5★ + Legendary roll in the shop
-  const hitMetaRoll = Boolean(matchingSlot && !isAvoidWeapon && itemSeed % 11 < 5);
-
-  let shopModifiers: ShopWeaponModifier[];
-
-  if (hitMetaRoll && matchingSlot) {
-    shopModifiers = matchingSlot.modBadges.map((badge) => {
-      if (badge.isLegendary) {
-        const lgnd = LEGENDARY_MODIFIERS.find((m) => badge.label.includes(m.name));
-        return {
-          label: lgnd ? lgnd.name : badge.label,
-          effect: lgnd ? lgnd.effect : badge.label,
-          iconUrl: lgnd?.iconUrl ?? badge.iconUrl,
-          isLegendary: true,
-        };
-      }
-      const matchedStd = legalPool.find((m) => m.tiers.some((t) => badge.label.includes(t.label)));
-      const tier5 = matchedStd?.tiers.find((t) => t.stars === 5);
-      return {
-        label: tier5 ? `5★ ${tier5.label}` : badge.label,
-        stars: 5,
-        effect: matchedStd && tier5 ? `${matchedStd.name}: ${tier5.value}` : badge.label,
-        iconUrl: matchedStd?.iconUrl ?? badge.iconUrl,
-        isLegendary: false,
-      };
-    });
-  } else {
-    const pickedStd: ShopWeaponModifier[] = [];
-    const usedIds = new Set<number>();
-
-    for (let i = 0; i < legalPool.length && pickedStd.length < 2; i += 1) {
-      const mod = legalPool[(itemSeed + i) % legalPool.length];
-      if (!mod || usedIds.has(mod.id)) continue;
-      usedIds.add(mod.id);
-      const stars: 4 | 5 = (itemSeed + i) % 3 === 0 ? 4 : 5;
-      const tier = mod.tiers.find((t) => t.stars === stars) ?? mod.tiers[mod.tiers.length - 1];
-      pickedStd.push({
-        label: `${stars}★ ${tier.label}`,
-        stars,
-        effect: `${mod.name}: ${tier.value}`,
-        iconUrl: mod.iconUrl,
-        isLegendary: false,
-      });
-    }
-
-    const lgnd = LEGENDARY_MODIFIERS[(itemSeed >>> 3) % LEGENDARY_MODIFIERS.length];
-    shopModifiers = [
-      ...pickedStd,
-      {
-        label: lgnd.name,
-        effect: lgnd.effect,
-        iconUrl: lgnd.iconUrl,
-        isLegendary: true,
-      },
-    ];
+  if (rarity !== 'Legendary') {
+    return {
+      buyVerdict: 'skip',
+      buyReason: `Item ${rarity} (${priceCoins.toLocaleString('pt-BR')} Coins, Nv.${requiredLevel}) — no endgame guarde suas Coins para as Lendárias da Página 2 (50k/150k) ou Baú Lendário (125k).`,
+      isGodRoll: false,
+    };
   }
 
-  const hasFiveStarBoth = shopModifiers.filter((m) => !m.isLegendary && m.stars === 5).length === 2;
+  if (weaponId === 'apex-crossbows' || normalizeName(name).includes('apexcrossbow')) {
+    return {
+      buyVerdict: 'skip',
+      buyReason: 'Pule: Seeker Crossbows não roletam Piercing e têm DPS inferior a Twin Executioners / Blitz Crossbows.',
+      isGodRoll: false,
+    };
+  }
+
+  const stdMods = shopModifiers.filter((m) => !m.isLegendary);
   const lgndMod = shopModifiers.find((m) => m.isLegendary);
-  const topLgndNames = new Set(['Buster Gen', 'Barrier', 'Cover', 'Comprehend', 'Midas Touch', 'Brain Trust', 'Aptitude', 'Stamina']);
-  const hasTopLgnd = Boolean(lgndMod && topLgndNames.has(lgndMod.label));
+  const fiveStarCount = stdMods.filter((m) => m.stars === 5).length;
 
-  let buyVerdict: ShopBuyVerdict;
-  let buyReason: string;
-  let isGodRoll = false;
+  const idealLabels = matchingSlot
+    ? matchingSlot.modBadges.filter((b) => !b.isLegendary).map((b) => b.label)
+    : [];
+  const idealMatches = stdMods.filter((m) => {
+    const clean = m.label.replace(/^\d★\s*/, '');
+    return idealLabels.some((lbl) => lbl.includes(clean));
+  }).length;
 
-  if (isAvoidWeapon) {
-    buyVerdict = 'skip';
-    buyReason =
-      'Pule esta oferta: Seeker Crossbows não roletam Piercing e têm DPS inferior a Twin Executioners / Blitz Crossbows.';
-  } else if (hitMetaRoll && isCoreMeta) {
-    buyVerdict = 'god_roll';
-    isGodRoll = true;
-    buyReason = `God Roll da build principal! Veio com os 2 modificadores 5★ ideais + ${lgndMod?.label ?? 'Lendário'}. ${matchingSlot?.whyUse ?? ''}`.trim();
-  } else if (hitMetaRoll || (isCoreMeta && hasFiveStarBoth && hasTopLgnd)) {
-    buyVerdict = 'recommended';
-    buyReason = `Ótima compra hoje: ${matchingSlot?.whyUse ?? `arma meta (${weapon.subType})`} Veio com ${shopModifiers.map((m) => m.label).join(' + ')}.`;
-  } else if (isCoreMeta || hasTopLgnd) {
-    buyVerdict = 'recommended';
-    buyReason = `Vale comprar pela base Lendária (${weapon.subType}) e por vir com ${lgndMod?.label ?? 'Mod Lendário'}. ${matchingSlot?.whyUse ?? ''}`.trim();
-  } else {
-    buyVerdict = 'situational';
-    buyReason = `Situacional: ${matchingSlot?.whyUse ?? `boa opção secundária de ${weapon.subType}`}. Compre apenas se precisar completar slot ou farmar com ${lgndMod?.label ?? 'este lendário'}.`;
+  const topLgnds = new Set([
+    'Buster Gen',
+    'Barrier',
+    'Cover',
+    'Comprehend',
+    'Midas Touch',
+    'Brain Trust',
+    'Aptitude',
+    'Stamina',
+    'Acceleration',
+  ]);
+  const hasTopLgnd = Boolean(lgndMod && topLgnds.has(lgndMod.label));
+
+  if (priceCoins >= 100000 && (isCoreMeta || Boolean(matchingSlot)) && idealMatches >= 2 && fiveStarCount === 2 && hasTopLgnd) {
+    return {
+      buyVerdict: 'god_roll',
+      isGodRoll: true,
+      buyReason: `God Roll Nv.${requiredLevel} por 150k! Vale MUITO mais que arriscar Baú Lendário (125k): veio com 2 mods 5★ ideais + ${lgndMod?.label}. ${matchingSlot?.whyUse ?? ''}`.trim(),
+    };
+  }
+
+  if (priceCoins <= 60000 && (isCoreMeta || Boolean(matchingSlot)) && hasTopLgnd && (idealMatches >= 1 || fiveStarCount >= 1)) {
+    return {
+      buyVerdict: 'recommended',
+      isGodRoll: false,
+      buyReason: `Ótimo custo-benefício por 50k (Nv.${requiredLevel}): garante ${lgndMod?.label} e boa base de ${subType}. ${matchingSlot?.whyUse ?? ''}`.trim(),
+    };
+  }
+
+  if ((isCoreMeta || Boolean(matchingSlot)) && hasTopLgnd && (idealMatches >= 1 || fiveStarCount === 2)) {
+    return {
+      buyVerdict: 'recommended',
+      isGodRoll: false,
+      buyReason: `Vale comprar hoje (${priceCoins.toLocaleString('pt-BR')} Coins, Nv.${requiredLevel}): ${matchingSlot?.whyUse ?? `arma meta (${subType})`} Traz ${lgndMod?.label} + ${stdMods.map((m) => m.label).join(' / ')}.`,
+    };
+  }
+
+  if (hasTopLgnd && lgndMod && (lgndMod.label === 'Brain Trust' || lgndMod.label === 'Midas Touch')) {
+    return {
+      buyVerdict: 'recommended',
+      isGodRoll: false,
+      buyReason: `Vale pelo Lendário ${lgndMod.label} (${lgndMod.effect}) — ótimo para equipar no slot secundário de farm (${priceCoins.toLocaleString('pt-BR')} Coins).`,
+    };
   }
 
   return {
-    ...weapon,
-    shopModifiers,
-    buyVerdict,
-    buyReason,
-    isGodRoll,
+    buyVerdict: 'situational',
+    isGodRoll: false,
+    buyReason: `Situacional (${priceCoins.toLocaleString('pt-BR')} Coins, Nv.${requiredLevel}): ${matchingSlot?.whyUse ?? `base Lendária de ${subType}`}. Se já tiver roll melhor, guarde Coins para o próximo reset.`,
   };
 }
 
-export function getDailyShopRotation(now: Date = new Date()): DailyShopRotation {
+function buildFallbackWeapon(weapon: WeaponItem, daySeed: string, priceCoins: number): DailyShopWeapon {
+  const itemSeed = hashSeed(`${daySeed}:mods:${weapon.id}`);
+  const legalPool = getLegalStandardModifiers(weapon.name);
+  const pickedStd: ShopWeaponModifier[] = [];
+  const usedIds = new Set<number>();
+
+  for (let i = 0; i < legalPool.length && pickedStd.length < 2; i += 1) {
+    const mod = legalPool[(itemSeed + i) % legalPool.length];
+    if (!mod || usedIds.has(mod.id)) continue;
+    usedIds.add(mod.id);
+    const stars: 4 | 5 = (itemSeed + i) % 3 === 0 ? 4 : 5;
+    const tier = mod.tiers.find((t) => t.stars === stars) ?? mod.tiers[mod.tiers.length - 1];
+    pickedStd.push({
+      label: `${stars}★ ${tier.label}`,
+      stars,
+      effect: `${mod.name}: ${tier.value}`,
+      iconUrl: mod.iconUrl,
+      isLegendary: false,
+    });
+  }
+
+  const lgnd = LEGENDARY_MODIFIERS[(itemSeed >>> 3) % LEGENDARY_MODIFIERS.length];
+  const shopModifiers: ShopWeaponModifier[] = [
+    ...pickedStd,
+    { label: lgnd.name, effect: lgnd.effect, iconUrl: lgnd.iconUrl, isLegendary: true },
+  ];
+
+  const requiredLevel = priceCoins >= 100000 ? 100 : 75;
+  const evalRes = evaluateOffer({
+    name: weapon.name,
+    subType: weapon.subType,
+    heroId: weapon.heroId,
+    rarity: 'Legendary',
+    priceCoins,
+    requiredLevel,
+    shopModifiers,
+    weaponId: weapon.id,
+  });
+
+  return {
+    ...weapon,
+    priceCoins,
+    requiredLevel,
+    shopModifiers,
+    ...evalRes,
+  };
+}
+
+function computeShopWindow(now: Date) {
   const resetHourUtc = 9; // 09:00 UTC = 06:00 BRT
   const currentUtc = new Date(now.getTime());
-
-  // Determine the active shop day (starts at 09:00 UTC)
   const shopDay = new Date(
     Date.UTC(currentUtc.getUTCFullYear(), currentUtc.getUTCMonth(), currentUtc.getUTCDate(), resetHourUtc, 0, 0, 0)
   );
   if (currentUtc.getTime() < shopDay.getTime()) {
     shopDay.setUTCDate(shopDay.getUTCDate() - 1);
   }
-
   const nextReset = new Date(shopDay.getTime());
   nextReset.setUTCDate(nextReset.getUTCDate() + 1);
 
-  const daySeed = shopDay.toISOString().slice(0, 10);
+  return {
+    resetHourUtc,
+    daySeed: shopDay.toISOString().slice(0, 10),
+    nextResetIso: nextReset.toISOString(),
+    secondsRemaining: Math.max(0, Math.floor((nextReset.getTime() - currentUtc.getTime()) / 1000)),
+  };
+}
+
+export function getDailyShopRotation(now: Date = new Date()): DailyShopRotation {
+  const { resetHourUtc, daySeed, nextResetIso, secondsRemaining } = computeShopWindow(now);
   const seedNum = hashSeed(daySeed);
 
-  // Multiple rotating weapons per hero (3 per hero across all 8 classes = 24 daily rotating items)
   const weaponsByHero = {} as Record<HeroId, DailyShopWeapon[]>;
   let totalDailyWeapons = 0;
 
@@ -184,14 +343,14 @@ export function getDailyShopRotation(now: Date = new Date()): DailyShopRotation 
       const idx = (heroSeed + i) % heroPool.length;
       const candidate = heroPool[idx];
       if (candidate && !picks.some((w) => w.id === candidate.id)) {
-        picks.push(buildDailyShopWeapon(candidate, daySeed));
+        const priceCoins = picks.length === 0 ? 150000 : 50000;
+        picks.push(buildFallbackWeapon(candidate, daySeed, priceCoins));
       }
     }
     weaponsByHero[hero.id] = picks;
     totalDailyWeapons += picks.length;
   }
 
-  // Spotlight 3 weapons across distinct heroes for quick overview
   const featuredWeapons: DailyShopWeapon[] = [];
   for (let i = 0; i < HEROES.length && featuredWeapons.length < 3; i += 1) {
     const hero = HEROES[(seedNum + i * 3) % HEROES.length];
@@ -210,17 +369,197 @@ export function getDailyShopRotation(now: Date = new Date()): DailyShopRotation 
     }
   }
 
-  const secondsRemaining = Math.max(0, Math.floor((nextReset.getTime() - currentUtc.getTime()) / 1000));
-
   return {
+    source: 'deterministic_fallback',
     daySeed,
     resetHourUtc,
-    nextResetIso: nextReset.toISOString(),
+    nextResetIso,
     secondsRemaining,
     featuredWeapons,
     weaponsByHero,
     totalDailyWeapons,
+    totalLegendaryWeapons: totalDailyWeapons,
     featuredPet,
     featuredConsumables,
   };
+}
+
+function mapRarity(raw?: string): WeaponRarity {
+  const upper = (raw ?? '').toUpperCase();
+  if (upper === 'LEGENDARY') return 'Legendary';
+  if (upper === 'RARE') return 'Rare';
+  if (upper === 'UNCOMMON') return 'Uncommon';
+  if (upper === 'VINTAGE') return 'Vintage';
+  return 'Common';
+}
+
+export async function getLiveDailyShopRotation(
+  now: Date = new Date(),
+  fetcher: typeof fetch = fetch
+): Promise<DailyShopRotation> {
+  const fallback = getDailyShopRotation(now);
+
+  try {
+    let db: RawGameMasterDb;
+    if (cachedDb && Date.now() - cachedDb.fetchedAt < CACHE_TTL_MS) {
+      db = cachedDb.data;
+    } else {
+      const res = await fetcher(LIVE_GAMEMASTER_URL, {
+        signal: AbortSignal.timeout(8000),
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) return fallback;
+      db = (await res.json()) as RawGameMasterDb;
+      cachedDb = { data: db, fetchedAt: Date.now() };
+    }
+
+    const activeOffers = (db.Offers ?? [])
+      .filter((o) => {
+        if (o.Tab !== 'WEAPON') return false;
+        const start = new Date(o.StartDate).getTime();
+        const end = new Date(o.EndDate).getTime();
+        return start <= now.getTime() && end > now.getTime();
+      })
+      .sort((a, b) => a.Id - b.Id);
+
+    if (activeOffers.length === 0) return fallback;
+
+    const detailsByOffer = new Map<number, NonNullable<RawGameMasterDb['OfferDetails']>[number]>();
+    for (const d of db.OfferDetails ?? []) {
+      if (!detailsByOffer.has(d.OfferId)) detailsByOffer.set(d.OfferId, d);
+    }
+    const weaponById = new Map((db.WeaponItem ?? []).map((w) => [w.Id, w]));
+    const stdModByConst = new Map((db.Modifiers ?? []).map((m) => [m.Constant, m]));
+    const lgndModByConst = new Map((db.LegendaryModifiers ?? []).map((m) => [m.Constant, m]));
+
+    // Group offers by price tier to preserve exact 8-hero ordering (500, 2000, 10000, 50000, 150000)
+    const byPrice = new Map<number, typeof activeOffers>();
+    for (const offer of activeOffers) {
+      const list = byPrice.get(offer.Price) ?? [];
+      list.push(offer);
+      byPrice.set(offer.Price, list);
+    }
+
+    const weaponsByHero: Record<HeroId, DailyShopWeapon[]> = {
+      berserker: [],
+      ranger: [],
+      sorcerer: [],
+      battle_chef: [],
+      vampire_hunter: [],
+      ghost_samurai: [],
+      pyromancer: [],
+      dragon_knight: [],
+    };
+
+    let totalDailyWeapons = 0;
+    let totalLegendaryWeapons = 0;
+
+    for (const [, tierOffers] of byPrice) {
+      tierOffers.forEach((offer, idx) => {
+        const detail = detailsByOffer.get(offer.Id);
+        if (!detail || !detail.WeaponId) return;
+        const wItem = weaponById.get(detail.WeaponId);
+        if (!wItem) return;
+
+        // Exact 8-hero slot order when 8 offers exist for a tier, fallback to Mastertype mapping
+        const heroId: HeroId =
+          tierOffers.length === 8
+            ? HERO_ORDER[idx]
+            : (MASTERTYPE_PRIMARY_HERO[wItem.Mastertype ?? ''] ?? 'berserker');
+
+        const displayName = detail.Name || offer.Name || wItem.Name;
+        const rarity = mapRarity(detail.Rarity || offer.Rarity);
+        const requiredLevel = detail.Level ?? 1;
+        const confirmed = findConfirmedWeapon(displayName, wItem.Name, heroId);
+        const ownerHero = HEROES.find((h) => h.id === heroId);
+
+        const shopModifiers: ShopWeaponModifier[] = [];
+        for (const modConst of [detail.Modifier1, detail.Modifier2, detail.Modifier3]) {
+          if (!modConst) continue;
+          const lgnd = lgndModByConst.get(modConst);
+          if (lgnd) {
+            shopModifiers.push({
+              label: lgnd.Name,
+              effect: lgnd.Description || lgnd.Name,
+              iconUrl: findModifierIcon(lgnd.Name, true),
+              isLegendary: true,
+            });
+            continue;
+          }
+          const std = stdModByConst.get(modConst);
+          if (std) {
+            const stars = Math.max(1, Math.min(5, std.MODIFIER_LEVEL ?? 1)) as 1 | 2 | 3 | 4 | 5;
+            shopModifiers.push({
+              label: `${stars}★ ${std.Name}`,
+              stars,
+              effect: std.Description || std.Name,
+              iconUrl: findModifierIcon(std.Name, false),
+              isLegendary: false,
+            });
+          }
+        }
+
+        const evalRes = evaluateOffer({
+          name: displayName,
+          subType: wItem.Name,
+          heroId,
+          rarity,
+          priceCoins: offer.Price,
+          requiredLevel,
+          shopModifiers,
+          weaponId: confirmed?.id,
+        });
+
+        const entry: DailyShopWeapon = {
+          id: `live-${offer.Id}`,
+          name: displayName,
+          heroId,
+          category: confirmed?.category ?? (wItem.Mastertype?.replace(/_TYPE$/, '').replace(/_/g, ' ') ?? 'Weapon'),
+          subType: confirmed?.subType ?? wItem.Name,
+          rarity,
+          imageUrl: confirmed?.imageUrl ?? ownerHero?.imageUrl,
+          recommendedRoll: confirmed?.recommendedRoll,
+          minLevel: 1,
+          maxLevel: 100,
+          modifiers: [],
+          priceCoins: offer.Price,
+          requiredLevel,
+          weaponPower: detail.WeaponPower,
+          shopModifiers,
+          ...evalRes,
+        };
+
+        weaponsByHero[heroId].push(entry);
+        totalDailyWeapons += 1;
+        if (rarity === 'Legendary') totalLegendaryWeapons += 1;
+      });
+    }
+
+    // Sort each hero's offers: 150k Legendary -> 50k Legendary -> 10k Rare -> 2k Uncommon -> 500 Common
+    for (const heroId of HERO_ORDER) {
+      weaponsByHero[heroId].sort((a, b) => b.priceCoins - a.priceCoins);
+    }
+
+    const allLegendaries = HERO_ORDER.flatMap((h) =>
+      weaponsByHero[h].filter((w) => w.rarity === 'Legendary')
+    );
+    const featuredWeapons = [
+      ...allLegendaries.filter((w) => w.buyVerdict === 'god_roll'),
+      ...allLegendaries.filter((w) => w.buyVerdict === 'recommended'),
+      ...allLegendaries,
+    ]
+      .filter((w, i, arr) => arr.findIndex((x) => x.id === w.id) === i)
+      .slice(0, 3);
+
+    return {
+      ...fallback,
+      source: 'live_gamemaster',
+      featuredWeapons: featuredWeapons.length > 0 ? featuredWeapons : fallback.featuredWeapons,
+      weaponsByHero,
+      totalDailyWeapons,
+      totalLegendaryWeapons,
+    };
+  } catch {
+    return fallback;
+  }
 }
