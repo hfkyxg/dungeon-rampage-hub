@@ -12,6 +12,7 @@ import { PETS, type PetDefinition } from '@/data/pets';
 import { CONSUMABLES, type ConsumableItem } from '@/data/consumables';
 
 const LIVE_GAMEMASTER_URL = 'https://theyakuzi.github.io/shop_viewer/DB_GameMaster.json';
+const LIVE_ICON_BASE_URL = 'https://theyakuzi.github.io/shop_viewer/icons/';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 const HERO_ORDER: HeroId[] = [
@@ -112,6 +113,14 @@ interface RawGameMasterDb {
     Constant: string;
     Name: string;
     Mastertype?: string;
+  }[];
+  WeaponAesthetics?: {
+    WeaponItemConstant: string;
+    Name?: string;
+    MinLvl?: number;
+    MaxLvl?: number;
+    IsLegendary?: boolean;
+    IconName?: string;
   }[];
   Modifiers?: {
     Constant: string;
@@ -475,6 +484,12 @@ export async function getLiveDailyShopRotation(
       if (!detailsByOffer.has(d.OfferId)) detailsByOffer.set(d.OfferId, d);
     }
     const weaponById = new Map((db.WeaponItem ?? []).map((w) => [w.Id, w]));
+    const aestheticsByConstant = new Map<string, NonNullable<RawGameMasterDb['WeaponAesthetics']>>();
+    for (const aes of db.WeaponAesthetics ?? []) {
+      const list = aestheticsByConstant.get(aes.WeaponItemConstant) ?? [];
+      list.push(aes);
+      aestheticsByConstant.set(aes.WeaponItemConstant, list);
+    }
     const stdModByConst = new Map((db.Modifiers ?? []).map((m) => [m.Constant, m]));
     const lgndModByConst = new Map((db.LegendaryModifiers ?? []).map((m) => [m.Constant, m]));
 
@@ -513,11 +528,27 @@ export async function getLiveDailyShopRotation(
             ? HERO_ORDER[idx]
             : (MASTERTYPE_PRIMARY_HERO[wItem.Mastertype ?? ''] ?? 'berserker');
 
-        const displayName = detail.Name || offer.Name || wItem.Name;
         const rarity = mapRarity(detail.Rarity || offer.Rarity);
         const requiredLevel = detail.Level ?? 1;
+        const aesList = aestheticsByConstant.get(wItem.Constant) ?? [];
+        const isLgnd = rarity === 'Legendary';
+        const matchedAes =
+          aesList.find((a) => {
+            if (isLgnd && a.IsLegendary) return true;
+            if (!isLgnd && !a.IsLegendary) {
+              const min = a.MinLvl ?? 0;
+              const max = a.MaxLvl ?? 999;
+              return requiredLevel >= min && requiredLevel <= max;
+            }
+            return false;
+          }) ?? aesList[0];
+
+        const displayName = (detail.Name || matchedAes?.Name || offer.Name || wItem.Name).trim();
         const confirmed = findConfirmedWeapon(displayName, wItem.Name, heroId);
         const ownerHero = HEROES.find((h) => h.id === heroId);
+        const exactIconUrl = matchedAes?.IconName
+          ? `${LIVE_ICON_BASE_URL}${matchedAes.IconName}.png`
+          : confirmed?.imageUrl ?? ownerHero?.imageUrl;
 
         const shopModifiers: ShopWeaponModifier[] = [];
         for (const modConst of [detail.Modifier1, detail.Modifier2, detail.Modifier3]) {
@@ -563,7 +594,7 @@ export async function getLiveDailyShopRotation(
           category: confirmed?.category ?? (wItem.Mastertype?.replace(/_TYPE$/, '').replace(/_/g, ' ') ?? 'Weapon'),
           subType: confirmed?.subType ?? wItem.Name,
           rarity,
-          imageUrl: confirmed?.imageUrl ?? ownerHero?.imageUrl,
+          imageUrl: exactIconUrl,
           recommendedRoll: confirmed?.recommendedRoll,
           minLevel: 1,
           maxLevel: 100,
