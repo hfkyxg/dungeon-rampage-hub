@@ -268,7 +268,18 @@ export default function Home() {
             activeHeroId={selectedHeroId}
           />
         )}
-        {activeTab === 'squad' && <SquadSynergyBuilder activeHeroId={selectedHeroId} />}
+        {activeTab === 'squad' && (
+          <SquadSynergyBuilder
+            activeHeroId={selectedHeroId}
+            onOpenHeroBuild={(heroId, petId, slots) => {
+              setSelectedHeroId(heroId);
+              setSelectedSkinUrl(null);
+              setEquippedPetId(petId);
+              setQuickSlots(slots);
+              setActiveTab('heroes');
+            }}
+          />
+        )}
         {activeTab === 'community' && <CommunityMediaHub />}
       </main>
 

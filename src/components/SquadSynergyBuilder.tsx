@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Crown, Map as MapIcon, RotateCcw, ShieldAlert, Skull, Sparkles, Users, Coins } from 'lucide-react';
+import { ArrowRight, Clock, Crown, Map as MapIcon, RotateCcw, ShieldAlert, Skull, Sparkles, Swords, Users, Coins } from 'lucide-react';
 import { GameAssetImage } from '@/components/GameAssetImage';
 import { TEAM_COMPOSITIONS, PARTY_SIZE_GUIDES, type PartySizeGuide } from '@/data/metaGuides';
 import { GLOBAL_FARMING_TIPS, BEST_FARMING_MAPS } from '@/data/farmingGuides';
 import { HEROES, type HeroId } from '@/data/heroes';
+import { PETS } from '@/data/pets';
+import { CONSUMABLES } from '@/data/consumables';
 import {
   KILL_SWITCHES,
   calculateUltimateRampageFloorReward,
@@ -13,6 +15,7 @@ import {
 } from '@/data/killSwitches';
 import {
   ULTIMATE_RAMPAGE_MAPS,
+  getMapWeaponModifierAdvice,
   getWeeklyRampageResetInfo,
   recommendCounterBuildsForMap,
 } from '@/data/ultimateMaps';
@@ -23,9 +26,10 @@ const MAP_SWITCHES_STORAGE_KEY = 'dr_hub_ur_map_switches_v1';
 
 interface SquadSynergyBuilderProps {
   activeHeroId: HeroId;
+  onOpenHeroBuild?: (heroId: HeroId, petId: string, slots: [string, string, string]) => void;
 }
 
-export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) {
+export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSynergyBuilderProps) {
   const [squad, setSquad] = useState<HeroId[]>(() => {
     const others = (['berserker', 'ranger', 'sorcerer', 'battle_chef'] as HeroId[]).filter((h) => h !== activeHeroId);
     return [activeHeroId, ...others.slice(0, 3)];
@@ -48,6 +52,7 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
   const [ksCategory, setKsCategory] = useState<KillSwitch['category'] | 'ALL'>('ALL');
   const [partyMode, setPartyMode] = useState<PartySizeGuide['id']>('solo');
   const [selectedMapId, setSelectedMapId] = useState<string>(ULTIMATE_RAMPAGE_MAPS[0].id);
+  const [selectedRecIdx, setSelectedRecIdx] = useState<number>(0);
   const [customMapSwitches, setCustomMapSwitches] = useState<Record<string, [string, string, string, string]>>({});
 
   const weeklyReset = useMemo(() => getWeeklyRampageResetInfo(), []);
@@ -184,6 +189,7 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
                 type="button"
                 onClick={() => {
                   setSelectedMapId(m.id);
+                  setSelectedRecIdx(0);
                   setActiveSwitches([...swIds]);
                 }}
                 className={`rounded-xl border p-3 text-left transition ${
@@ -285,7 +291,7 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
           )}
         </div>
 
-        {/* Builds Variadas Recomendadas para Quebrar os Debuffs */}
+        {/* Builds Variadas Recomendadas para Quebrar os Debuffs (Clicáveis!) */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -294,75 +300,278 @@ export function SquadSynergyBuilder({ activeHeroId }: SquadSynergyBuilderProps) 
                 Melhores Builds Variadas para Quebrar {selectedMap.name} ({mapAnalysis.topBuilds.length} Heróis)
               </h3>
             </div>
-            <span className="text-[11px] text-zinc-400">
-              Ordenadas automaticamente contra os 4 debuffs ativos acima
+            <span className="text-[11px] text-amber-300 font-semibold">
+              Clique em qualquer herói/build abaixo para ver os modificadores adaptados ao mapa
             </span>
           </div>
 
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {mapAnalysis.topBuilds.map((rec, rank) => (
-              <div
-                key={`${rec.heroId}-${rec.variant.id}`}
-                className={`flex flex-col justify-between rounded-xl border bg-zinc-950/85 p-3.5 space-y-2.5 ${
-                  rank < 2 ? 'border-emerald-500/50 shadow-md shadow-emerald-500/10' : 'border-zinc-800'
-                }`}
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <GameAssetImage
-                        src={rec.heroImageUrl}
-                        alt={rec.heroName}
-                        fallbackLabel={rec.heroName}
-                        className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
-                      />
-                      <div>
-                        <div className="text-xs font-extrabold text-white">
-                          #{rank + 1} {rec.heroName}
+            {mapAnalysis.topBuilds.map((rec, rank) => {
+              const isSelected = rank === selectedRecIdx;
+              return (
+                <button
+                  type="button"
+                  key={`${rec.heroId}-${rec.variant.id}`}
+                  onClick={() => setSelectedRecIdx(rank)}
+                  aria-pressed={isSelected}
+                  className={`flex flex-col justify-between rounded-xl border bg-zinc-950/85 p-3.5 text-left space-y-2.5 transition ${
+                    isSelected
+                      ? 'border-amber-400 bg-amber-500/10 ring-1 ring-amber-400/50 shadow-lg shadow-amber-500/15'
+                      : rank < 2
+                      ? 'border-emerald-500/45 hover:border-amber-400/70 hover:bg-zinc-900'
+                      : 'border-zinc-800 hover:border-zinc-600 hover:bg-zinc-900'
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <GameAssetImage
+                          src={rec.heroImageUrl}
+                          alt={rec.heroName}
+                          fallbackLabel={rec.heroName}
+                          className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 object-cover object-top"
+                        />
+                        <div>
+                          <div className="text-xs font-extrabold text-white">
+                            #{rank + 1} {rec.heroName}
+                          </div>
+                          <div className="text-[11px] font-semibold text-amber-300">{rec.variant.name}</div>
                         </div>
-                        <div className="text-[11px] font-semibold text-amber-300">{rec.variant.name}</div>
                       </div>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                          isSelected ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
+                        }`}
+                      >
+                        {isSelected ? '✓ Aberta' : rec.variant.mode}
+                      </span>
                     </div>
-                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-bold uppercase text-zinc-300">
-                      {rec.variant.mode}
-                    </span>
+
+                    {rec.counteredDebuffs.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {rec.counteredDebuffs.map((d) => (
+                          <span
+                            key={d}
+                            className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300"
+                          >
+                            ✓ Quebra {d}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-[11px] leading-relaxed text-zinc-200">{rec.whyBreaksDebuffs}</p>
+
+                    <div className="space-y-1 border-t border-zinc-800/80 pt-2">
+                      {rec.variant.weaponLoadout.map((w) => (
+                        <div key={w.name} className="flex items-center gap-2 text-[10px]">
+                          <GameAssetImage
+                            src={w.imageUrl}
+                            alt={w.name}
+                            fallbackLabel={w.name}
+                            className="h-5 w-5 shrink-0 rounded bg-zinc-900 object-contain"
+                          />
+                          <span className="truncate font-semibold text-white">{w.name}</span>
+                          <span className="truncate text-zinc-400">
+                            ({w.modBadges.map((m) => m.label.replace(/^5★\s*/, '').split(' (')[0]).join(' + ')})
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Painel Interativo Expandido da Build Selecionada para este Mapa */}
+          {(() => {
+            const activeRec = mapAnalysis.topBuilds[selectedRecIdx] ?? mapAnalysis.topBuilds[0];
+            if (!activeRec) return null;
+            const recHero = HEROES.find((h) => h.id === activeRec.heroId) ?? HEROES[0];
+            const recMeta = recHero.metaBuilds[activeRec.variant.allocationIndex] ?? recHero.metaBuilds[0];
+            const recPet = PETS.find((p) => p.id === activeRec.variant.bestPetId) ?? PETS[0];
+            const recSlots = activeRec.variant.bestQuickSlots
+              .map((id) => CONSUMABLES.find((c) => c.id === id))
+              .filter(Boolean);
+
+            return (
+              <div className="rounded-2xl border border-amber-400/50 bg-zinc-950/95 p-5 space-y-4 shadow-xl shadow-amber-500/10">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3.5">
+                  <div className="flex items-center gap-3">
+                    <GameAssetImage
+                      src={recHero.imageUrl}
+                      alt={recHero.name}
+                      fallbackLabel={recHero.name}
+                      className="h-12 w-12 rounded-xl border border-amber-400/60 bg-zinc-900 object-cover object-top"
+                    />
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-base font-extrabold text-white">
+                          {recHero.name} — {activeRec.variant.name}
+                        </h4>
+                        <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+                          Adaptada p/ {selectedMap.name}
+                        </span>
+                      </div>
+                      <p className="text-xs text-zinc-300">{activeRec.whyBreaksDebuffs}</p>
+                    </div>
                   </div>
 
-                  {rec.counteredDebuffs.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {rec.counteredDebuffs.map((d) => (
-                        <span
-                          key={d}
-                          className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300"
+                  {onOpenHeroBuild && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenHeroBuild(
+                          activeRec.heroId,
+                          activeRec.variant.bestPetId,
+                          [...activeRec.variant.bestQuickSlots] as [string, string, string]
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-zinc-950 transition hover:bg-amber-300"
+                    >
+                      Abrir na Calculadora & Equipar Loadout <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* 3 Armas com Modificadores Visuais + Trocas Recomendadas para os Debuffs do Mapa */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+                    <Swords className="h-4 w-4" /> Armas & Modificadores Recomendados para {selectedMap.name}
+                  </div>
+                  <div className="grid gap-3 lg:grid-cols-3">
+                    {activeRec.variant.weaponLoadout.map((w) => {
+                      const swapTips = getMapWeaponModifierAdvice(w.name, w.modBadges, selectedMapSwitchIds);
+                      return (
+                        <div
+                          key={w.name}
+                          className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/75 p-3.5 space-y-2.5"
                         >
-                          ✓ Quebra {d}
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2.5">
+                              <GameAssetImage
+                                src={w.imageUrl}
+                                alt={w.name}
+                                fallbackLabel={w.name}
+                                className="h-11 w-11 shrink-0 rounded-lg border border-purple-500/40 bg-zinc-950 object-contain p-0.5"
+                              />
+                              <div className="min-w-0">
+                                <div className="text-[10px] font-bold uppercase text-amber-300">{w.slotLabel}</div>
+                                <div className="truncate text-sm font-extrabold text-white">{w.name}</div>
+                              </div>
+                            </div>
+                            <p className="text-[11px] leading-relaxed text-zinc-300">{w.whyUse}</p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {w.modBadges.map((mod) => {
+                                const isBlocked = swapTips.some((t) => t.blockedLabel === mod.label);
+                                return (
+                                  <span
+                                    key={mod.label}
+                                    className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                                      isBlocked
+                                        ? 'border-red-500/50 bg-red-500/15 text-red-200 line-through'
+                                        : mod.isLegendary
+                                        ? 'border-purple-500/50 bg-purple-500/15 text-purple-200'
+                                        : 'border-amber-500/35 bg-amber-500/10 text-amber-200'
+                                    }`}
+                                  >
+                                    <GameAssetImage
+                                      src={mod.iconUrl}
+                                      alt={mod.label}
+                                      fallbackLabel={mod.label}
+                                      className="h-3.5 w-3.5 shrink-0 object-contain"
+                                    />
+                                    {mod.label}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {swapTips.length > 0 && (
+                            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[10px] text-amber-100 space-y-1">
+                              {swapTips.map((tip) => (
+                                <div key={tip.blockedLabel}>
+                                  <strong className="text-amber-300">Ajuste ({tip.blockedBy}):</strong> troque{' '}
+                                  <span className="line-through text-red-300">{tip.blockedLabel}</span> por{' '}
+                                  <strong className="text-emerald-300">{tip.suggestedReplacement}</strong> neste mapa.
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Atributos, Pet & Poções da Build */}
+                <div className="grid gap-3 md:grid-cols-3 border-t border-zinc-800/80 pt-3.5">
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                      Distribuição de Skills (Base 200 pts)
+                    </div>
+                    {recHero.trainableStats.map((st) => {
+                      const val = recMeta.allocation[st.statName] ?? 0;
+                      return (
+                        <div key={st.statName} className="flex items-center gap-2 text-[11px]">
+                          <span className="w-28 truncate text-zinc-400">{st.statName}</span>
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-purple-500 to-amber-400"
+                              style={{ width: `${Math.round((val / 75) * 100)}%` }}
+                            />
+                          </div>
+                          <span className="w-7 text-right font-bold text-amber-300">{val}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                      Pet Recomendado
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <GameAssetImage
+                        src={recPet.imageUrl}
+                        alt={recPet.name}
+                        fallbackLabel={recPet.name}
+                        className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-950 object-contain p-0.5"
+                      />
+                      <div>
+                        <div className="text-xs font-bold text-white">{recPet.name}</div>
+                        <div className="text-[10px] text-zinc-400">{recPet.ability}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                      Power-Ups (Atalhos 1–3)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {recSlots.map((item) => (
+                        <span
+                          key={item!.id}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-[10px] font-semibold text-zinc-200"
+                        >
+                          <GameAssetImage
+                            src={item!.imageUrl}
+                            alt={item!.name}
+                            fallbackLabel={item!.name}
+                            className="h-4 w-4 object-contain"
+                          />
+                          {item!.name.split(' (')[0]}
                         </span>
                       ))}
                     </div>
-                  )}
-
-                  <p className="text-[11px] leading-relaxed text-zinc-200">{rec.whyBreaksDebuffs}</p>
-
-                  <div className="space-y-1 border-t border-zinc-800/80 pt-2">
-                    {rec.variant.weaponLoadout.map((w) => (
-                      <div key={w.name} className="flex items-center gap-2 text-[10px]">
-                        <GameAssetImage
-                          src={w.imageUrl}
-                          alt={w.name}
-                          fallbackLabel={w.name}
-                          className="h-5 w-5 shrink-0 rounded bg-zinc-900 object-contain"
-                        />
-                        <span className="truncate font-semibold text-white">{w.name}</span>
-                        <span className="truncate text-zinc-400">
-                          ({w.modBadges.map((m) => m.label.replace(/^5★\s*/, '').split(' (')[0]).join(' + ')})
-                        </span>
-                      </div>
-                    ))}
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </div>
       </div>
 

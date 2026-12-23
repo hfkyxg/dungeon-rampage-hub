@@ -1,6 +1,7 @@
 import { HEROES, type HeroId } from './heroes';
-import { HERO_META_COMBOS, type HeroWeaponBuildVariant } from './metaGuides';
+import { HERO_META_COMBOS, type HeroWeaponBuildVariant, type ModBadge } from './metaGuides';
 import { KILL_SWITCHES, type KillSwitch } from './killSwitches';
+import { getLegalStandardModifiers } from './weaponModifierPools';
 
 export interface UltimateRampageMap {
   id: string;
@@ -362,4 +363,66 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
     avoidNotes,
     topBuilds,
   };
+}
+
+export interface MapModifierSwapTip {
+  blockedLabel: string;
+  blockedBy: string;
+  suggestedReplacement: string;
+}
+
+/**
+ * Checks if any standard modifier on a weapon is neutralized by the selected map's Kill Switches
+ * and suggests a legal replacement modifier from that weapon's official Miraheze pool.
+ */
+export function getMapWeaponModifierAdvice(
+  weaponName: string,
+  modBadges: ModBadge[],
+  killSwitchIds: string[]
+): MapModifierSwapTip[] {
+  const ksSet = new Set(killSwitchIds);
+  const legalMods = getLegalStandardModifiers(weaponName);
+  const existingLabels = new Set(modBadges.map((m) => m.label.toLowerCase()));
+
+  const pickReplacement = (blockedKeywords: string[]): string => {
+    const priorityOrder = ['Unyielding', 'Ergonomic', 'Speedy', "Mammoth's", 'Plethora', 'Brilliant', 'Blazing', 'Dire'];
+    for (const pref of priorityOrder) {
+      if (blockedKeywords.some((kw) => pref.toLowerCase().includes(kw))) continue;
+      if ([...existingLabels].some((lbl) => lbl.includes(pref.toLowerCase()))) continue;
+      const found = legalMods.find((m) => m.tiers.some((t) => t.label === pref));
+      if (found) {
+        const t5 = found.tiers.find((t) => t.stars === 5);
+        if (t5) return `5★ ${t5.label} (${t5.value})`;
+      }
+    }
+    return '5★ Unyielding / 5★ Speedy';
+  };
+
+  const rules: { ksId: string; ksName: string; match: RegExp; blockKeys: string[] }[] = [
+    { ksId: 'thick-skin', ksName: 'Thick Skin', match: /piercing/i, blockKeys: ['piercing'] },
+    { ksId: 'no-crits', ksName: 'No Crits', match: /dire|monstrous|crit/i, blockKeys: ['dire', 'monstrous'] },
+    { ksId: 'stun-immunity', ksName: 'Stun Immunity', match: /devastating|stun/i, blockKeys: ['devastating'] },
+    { ksId: 'chill-immunity', ksName: 'Chill Immunity', match: /freezing|chilling|gelo/i, blockKeys: ['freezing'] },
+    { ksId: 'poison-immunity', ksName: 'Poison Immunity', match: /toxic|veneno/i, blockKeys: ['toxic'] },
+    { ksId: 'flame-armor', ksName: 'Flame Armor', match: /blazing|burn/i, blockKeys: ['blazing'] },
+    { ksId: 'shock-immunity', ksName: 'Shock Immunity', match: /blasting|choque/i, blockKeys: ['blasting'] },
+    { ksId: 'big-boned', ksName: 'Big Boned', match: /blastback|knockback/i, blockKeys: ['blastback'] },
+    { ksId: 'slippery', ksName: 'Slippery', match: /suspending|root/i, blockKeys: ['suspending'] },
+    { ksId: 'sticky-feet', ksName: 'Sticky Feet', match: /trapper|pull/i, blockKeys: ['trapper'] },
+  ];
+
+  const tips: MapModifierSwapTip[] = [];
+  for (const mod of modBadges) {
+    if (mod.isLegendary) continue;
+    for (const rule of rules) {
+      if (ksSet.has(rule.ksId) && rule.match.test(mod.label)) {
+        tips.push({
+          blockedLabel: mod.label,
+          blockedBy: rule.ksName,
+          suggestedReplacement: pickReplacement(rule.blockKeys),
+        });
+      }
+    }
+  }
+  return tips;
 }
