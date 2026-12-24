@@ -374,6 +374,28 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
         }
       }
 
+      if (ksSet.has('lightning-bombs')) {
+        if (text.includes('comprehend')) {
+          score += 18;
+          countered.push('Lightning Bombs');
+          specificActions.push(`reduz o dano das bombas elétricas em 25% com Comprehend`);
+        } else if (hasSpeedScrollOrMove) {
+          score += 12;
+          countered.push('Lightning Bombs');
+          specificActions.push(`escapa dos avisos no chão de Lightning Bombs com alta velocidade`);
+        }
+      }
+
+      if (ksSet.has('dangerous-props') && isRangedSafe) {
+        score += 14;
+        countered.push('Dangerous Props');
+        specificActions.push(`quebra caixas explosivas à distância sem sofrer dano de Dangerous Props`);
+      }
+
+      if (ksSet.has('beefy-bros') && ksSet.has('no-regen') && (variant.id === 'berserker-tank' || variant.id === 'chef-2pots' || variant.id === 'chef-ur')) {
+        score += 20;
+      }
+
       if (ksSet.has('busted-buster')) {
         if (hasBusterGen) {
           score += 20;
