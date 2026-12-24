@@ -37,63 +37,71 @@ export const ULTIMATE_RAMPAGE_MAPS: UltimateRampageMap[] = [
     biome: 'Cretaceous Park',
     defaultKillSwitches: ['thick-skin', 'quick-reflexes', 'iron-armor', 'dangerous-deaths'],
     verifiedLive: true,
-    mapNote: 'Rotação verificada em jogo: bloqueia Melee (F12), Shooting (F8) e Piercing (F4) — Magic AoE, Chains e Armadilhas à distância dominam!',
-  },
-  {
-    id: 'ultimate-battleheim',
-    name: 'Ultimate Battleheim',
-    biome: 'Battleheim',
-    defaultKillSwitches: ['beefy-bros', 'no-regen', 'stun-immunity', 'miniboss-mayhem'],
-    mapNote: 'Pressão extrema de dano e mini-chefes sem regeneração natural: Defense Cap (75%), Battle Chef e Knockback/Freeze são essenciais.',
+    mapNote: 'Bloqueia Piercing (F4), Shooting (F8) e Melee (F12) + bombas ao morrer (F16): Magic AoE (Sorcerer/Pyro) e Armadilhas (Vampire Hunter) dominam!',
   },
   {
     id: 'ultimate-prison',
     name: 'Ultimate Prison',
     biome: "Prisoner's Keep",
-    defaultKillSwitches: ['iron-armor', 'mana-migraine', 'dangerous-props', 'swift-attacks'],
-    mapNote: 'Corredores fechados com resistência Melee e sem drops de mana: priorize Ranged/Magic de baixo custo e Cover/Barrier.',
+    defaultKillSwitches: ['stun-immunity', 'arcane-resistance', 'big-boned', 'shock-immunity'],
+    verifiedLive: true,
+    mapNote: 'Imune a Stun (F4), Knockback (F12) e Shock (F16) + resistência Mágica (F8): brilham dano Físico/Shooting com Root/Freeze/DPS bruto (Ranger, VH, Samurai, DK)!',
   },
   {
-    id: 'ultimate-frostgaard',
-    name: 'Ultimate Frostgaard',
-    biome: 'Frostgaard',
-    defaultKillSwitches: ['chill-immunity', 'freeze-bombs', 'arcane-resistance', 'beefy-bros'],
-    mapNote: 'Imunidade a gelo e resistência Mágica: brilham dano Físico/Shooting (Vampire Hunter, Ranger, Berserker) + Speed Scroll.',
-  },
-  {
-    id: 'ultimate-ruins',
-    name: 'Ultimate Ruins',
-    biome: 'Ruins',
-    defaultKillSwitches: ['arcane-resistance', 'busted-buster', 'big-boned', 'nemesis'],
-    mapNote: 'Sem drops de estrelas de Buster e resistência Mágica: armas com Buster Gen + Stun/Root (Wrath, Garlic Traps) garantem o F25.',
-  },
-  {
-    id: 'ultimate-arena',
-    name: 'Ultimate Arena',
-    biome: 'Arena',
-    defaultKillSwitches: ['scary-speed', 'swift-attacks', 'no-crits', 'miniboss-mayhem'],
-    mapNote: 'Inimigos 2x mais rápidos e sem críticos: troque builds de Crit por Unyielding (+50% Dano), Freezing/Slow e Defense Cap 75%.',
-  },
-  {
-    id: 'ultimate-caverns',
-    name: 'Ultimate Caverns',
-    biome: 'Icewater Caverns',
-    defaultKillSwitches: ['flame-armor', 'health-scare', 'lightning-bombs', 'slippery'],
-    mapNote: 'Sem drops de comida e resistência a fogo: evite Pyromancer Burning; leve Battle Chef (Meateors/Food Pot), Healing Scrolls e Comprehend.',
-  },
-  {
-    id: 'ultimate-barrows',
-    name: 'Ultimate Barrows',
-    biome: 'Dark Barrows',
-    defaultKillSwitches: ['spectral-harassment', 'poison-gas', 'quick-reflexes', 'no-regen'],
-    mapNote: 'Fantasmas e gás contínuo + resistência Shooting: movimentação constante, AoE 360° (Volt Shield, Muramasa) e sustentação de Chef/Scrolls.',
+    id: 'ultimate-battleheim',
+    name: 'Ultimate Battleheim',
+    biome: 'Battleheim',
+    defaultKillSwitches: ['thick-skin', 'freeze-bombs', 'quick-reflexes', 'scary-speed'],
+    verifiedLive: true,
+    mapNote: 'Sem Piercing (F4), bombas de gelo (F8), resistência Shooting (F12) e inimigos 2x mais rápidos (F16): Magic AoE, Speed Scroll e CC de área (Stun/Root) decidem!',
   },
   {
     id: 'ultimate-jungle',
     name: 'Ultimate Jungle',
     biome: 'Twisted Jungle',
-    defaultKillSwitches: ['poison-immunity', 'sticky-feet', 'thick-skin', 'dangerous-deaths'],
-    mapNote: 'Imunidade a veneno, puxão e perfuração + bombas ao morrer: use AoE explosivo (Apophis, Napalm Mines, Chain Lightning) mantendo distância.',
+    defaultKillSwitches: ['nemesis', 'arcane-resistance', 'freeze-bombs', 'big-boned'],
+    verifiedLive: true,
+    mapNote: 'Nemesis (F4), resistência Mágica (F8), bombas de gelo (F12) e imune a Knockback (F16): DPS Físico/Shooting focado em chefe (VH, Ranger, Samurai, DK) + Stun/Root!',
+  },
+  {
+    id: 'ultimate-barrows',
+    name: 'Ultimate Barrows',
+    biome: 'Dark Barrows',
+    defaultKillSwitches: ['dangerous-deaths', 'spectral-harassment', 'no-crits', 'cripple-immunity'],
+    verifiedLive: true,
+    mapNote: 'Bombas ao morrer (F4), fantasmas (F8) e sem críticos (F12): troque builds de Crit por Unyielding/DoT/AoE à distância (Pyro Burn, Sorcerer, VH Traps, Chef)!',
+  },
+  {
+    id: 'ultimate-caverns',
+    name: 'Ultimate Caverns',
+    biome: 'Icewater Caverns',
+    defaultKillSwitches: ['chill-immunity', 'slow-immunity', 'scary-speed', 'sticky-feet'],
+    verifiedLive: true,
+    mapNote: 'Inimigos 2x mais rápidos (F12) e imunes a Gelo/Slow/Pull (F4/F8/F16): Stun (Wrath, Stardestroyer, Garlic Traps, Apophis) e Root são os únicos CCs que funcionam!',
+  },
+  {
+    id: 'ultimate-arena',
+    name: 'Ultimate Arena',
+    biome: 'Arena',
+    defaultKillSwitches: ['slow-immunity', 'slippery', 'big-boned', 'chill-immunity'],
+    verifiedLive: true,
+    mapNote: 'Imune a Slow, Root, Knockback e Gelo (F4–F16): Stun (Battle Hammers, Apophis, Garlic) + dano bruto máximo e Defense Cap (75%) limpam a arena sem resistência!',
+  },
+  {
+    id: 'ultimate-frostgaard',
+    name: 'Ultimate Frostgaard',
+    biome: 'Frostgaard',
+    defaultKillSwitches: ['quick-reflexes', 'slippery', 'miniboss-mayhem', 'nemesis'],
+    verifiedLive: true,
+    mapNote: 'Resistência Shooting (F4), imune a Root (F8), Miniboss Mayhem (F12) e Nemesis (F16): Magic AoE (Sorcerer/Pyro), Berserker Tank Stun-lock e Chef Sustain lideram!',
+  },
+  {
+    id: 'ultimate-ruins',
+    name: 'Ultimate Ruins',
+    biome: 'Ruins',
+    defaultKillSwitches: ['slippery', 'flame-armor', 'freeze-bombs', 'chill-immunity'],
+    verifiedLive: true,
+    mapNote: 'Resistência a Fogo (F8), imune a Root/Gelo (F4/F16) e bombas de gelo (F12): evite Pyromancer; Sorcerer, Vampire Hunter, Ranger, Berserker e DK brilham com Speed Scroll!',
   },
 ];
 
@@ -430,16 +438,31 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
       }
 
       if (ksSet.has('chill-immunity') && hasFreezeOrSlow) score -= 22;
+      if (ksSet.has('slow-immunity') && hasFreezeOrSlow) score -= 20;
+      if (ksSet.has('shock-immunity') && (text.includes('blasting') || text.includes('bolt-onomicon'))) score -= 18;
       if (ksSet.has('big-boned') && hasKnockback) score -= 22;
       if (ksSet.has('slippery') && hasRoot) score -= 22;
       if (ksSet.has('poison-immunity') && hasPoison) score -= 24;
       if (ksSet.has('sticky-feet') && (text.includes('trapper') || text.includes('snare spear'))) score -= 22;
 
+      // Quando Slow/Chill/Slippery/Big-Boned bloqueiam outros CCs, Stun (Battle Hammers, Garlic, Apophis) vira o rei do controle!
+      if ((ksSet.has('slow-immunity') || ksSet.has('chill-immunity') || ksSet.has('slippery')) && !ksSet.has('stun-immunity') && hasStunDependence) {
+        score += 20;
+        countered.push(ksSet.has('slow-immunity') ? 'Slow Immunity' : ksSet.has('slippery') ? 'Slippery' : 'Chill Immunity');
+        specificActions.push(`trava a sala com Stun de ${primaryWeapon} mesmo com inimigos imunes a Slow/Root/Gelo`);
+      }
+
+      if (ksSet.has('cripple-immunity') && isDefenseTank) {
+        score += 16;
+        countered.push('Cripple Immunity');
+        specificActions.push(`absorve a cadência inimiga no Defense Cap (75%) sem depender de Cripple`);
+      }
+
       if (ksSet.has('scary-speed')) {
-        if (hasFreezeOrSlow || hasRoot || variant.id === 'chef-slow') {
+        if ((hasFreezeOrSlow && !ksSet.has('chill-immunity') && !ksSet.has('slow-immunity')) || (hasRoot && !ksSet.has('slippery')) || (hasStunDependence && !ksSet.has('stun-immunity'))) {
           score += 24;
           countered.push('Scary Speed');
-          specificActions.push(`freia inimigos 2x mais rápidos usando Slow/Freeze/Root (${primaryWeapon})`);
+          specificActions.push(`freia inimigos 2x mais rápidos usando CC efetivo de ${primaryWeapon}`);
         }
       }
 

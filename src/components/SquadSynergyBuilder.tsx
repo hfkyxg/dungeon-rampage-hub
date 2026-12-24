@@ -54,6 +54,7 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
   const [selectedMapId, setSelectedMapId] = useState<string>(ULTIMATE_RAMPAGE_MAPS[0].id);
   const [selectedRecIdx, setSelectedRecIdx] = useState<number>(0);
   const [customMapSwitches, setCustomMapSwitches] = useState<Record<string, [string, string, string, string]>>({});
+  const [weekShareMsg, setWeekShareMsg] = useState<string | null>(null);
 
   const weeklyReset = useMemo(() => getWeeklyRampageResetInfo(), []);
 
@@ -144,6 +145,22 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
     });
   }
 
+  function copyMapSummary() {
+    const swNames = selectedMapSwitchIds
+      .map((id, i) => `F${(i + 1) * 4}: ${KILL_SWITCHES.find((k) => k.id === id)?.name ?? id}`)
+      .join(' | ');
+    const top3 = mapAnalysis.topBuilds
+      .slice(0, 3)
+      .map((b, i) => `#${i + 1} ${b.heroName} (${b.variant.name})`)
+      .join(' • ');
+    const text = `🗺️ ${selectedMap.name} (${weeklyReset.weekSeed})\nDebuffs: ${swNames}\nTop Builds: ${top3}`;
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(text);
+    }
+    setWeekShareMsg('Resumo copiado!');
+    setTimeout(() => setWeekShareMsg(null), 2500);
+  }
+
   return (
     <section className="space-y-6">
       {/* 0. Mapas do Ultimate Rampage, Debuffs (F4/F8/F12/F16) & Builds Variadas Anti-Debuff */}
@@ -165,6 +182,13 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
               <Clock className="h-3.5 w-3.5 text-amber-400" />
               Novas Dungeons em: {weeklyReset.daysRemaining}d {weeklyReset.hoursRemaining}h
             </span>
+            <button
+              type="button"
+              onClick={copyMapSummary}
+              className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+            >
+              {weekShareMsg ?? 'Copiar Mapa & Top 3'}
+            </button>
             {customMapSwitches[selectedMap.id] && (
               <button
                 type="button"
