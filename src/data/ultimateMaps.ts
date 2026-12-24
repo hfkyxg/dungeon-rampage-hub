@@ -276,6 +276,8 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
           score += 16;
           countered.push('Quick Reflexes');
           specificActions.push(`entrega controle/sustentação de linha de frente (${primaryWeapon}) imune à redução Shooting`);
+        } else if (variant.id === 'dk-caster' || variant.id === 'samurai-speed') {
+          score -= 16;
         } else if (hero.id === 'ghost_samurai' || hero.id === 'berserker' || hero.id === 'dragon_knight' || hero.id === 'battle_chef') {
           score += 12;
           countered.push('Quick Reflexes');
@@ -431,7 +433,7 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
       if (ksSet.has('big-boned') && hasKnockback) score -= 22;
       if (ksSet.has('slippery') && hasRoot) score -= 22;
       if (ksSet.has('poison-immunity') && hasPoison) score -= 24;
-      if (ksSet.has('sticky-feet') && text.includes('trapper')) score -= 18;
+      if (ksSet.has('sticky-feet') && (text.includes('trapper') || text.includes('snare spear'))) score -= 22;
 
       if (ksSet.has('scary-speed')) {
         if (hasFreezeOrSlow || hasRoot || variant.id === 'chef-slow') {
