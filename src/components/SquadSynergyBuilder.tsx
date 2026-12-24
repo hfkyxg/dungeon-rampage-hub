@@ -53,6 +53,7 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
   const [partyMode, setPartyMode] = useState<PartySizeGuide['id']>('solo');
   const [selectedMapId, setSelectedMapId] = useState<string>(ULTIMATE_RAMPAGE_MAPS[0].id);
   const [selectedRecIdx, setSelectedRecIdx] = useState<number>(0);
+  const [selectedHeroVariantIdx, setSelectedHeroVariantIdx] = useState<number>(0);
   const [customMapSwitches, setCustomMapSwitches] = useState<Record<string, [string, string, string, string]>>({});
   const [weekShareMsg, setWeekShareMsg] = useState<string | null>(null);
 
@@ -214,6 +215,7 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
                 onClick={() => {
                   setSelectedMapId(m.id);
                   setSelectedRecIdx(0);
+                  setSelectedHeroVariantIdx(0);
                   setActiveSwitches([...swIds]);
                 }}
                 className={`rounded-xl border p-3 text-left transition ${
@@ -332,11 +334,15 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {mapAnalysis.topBuilds.map((rec, rank) => {
               const isSelected = rank === selectedRecIdx;
+              const heroVariantCount = mapAnalysis.variantsByHero[rec.heroId]?.length ?? 1;
               return (
                 <button
                   type="button"
                   key={`${rec.heroId}-${rec.variant.id}`}
-                  onClick={() => setSelectedRecIdx(rank)}
+                  onClick={() => {
+                    setSelectedRecIdx(rank);
+                    setSelectedHeroVariantIdx(0);
+                  }}
                   aria-pressed={isSelected}
                   className={`flex flex-col justify-between rounded-xl border bg-zinc-950/85 p-3.5 text-left space-y-2.5 transition ${
                     isSelected
@@ -357,7 +363,12 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
                         />
                         <div>
                           <div className="text-xs font-extrabold text-white">
-                            #{rank + 1} {rec.heroName}
+                            #{rank + 1} {rec.heroName}{' '}
+                            {heroVariantCount > 1 && (
+                              <span className="ml-1 rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
+                                {heroVariantCount} builds
+                              </span>
+                            )}
                           </div>
                           <div className="text-[11px] font-semibold text-amber-300">{rec.variant.name}</div>
                         </div>
@@ -408,10 +419,12 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
             })}
           </div>
 
-          {/* Painel Interativo Expandido da Build Selecionada para este Mapa */}
+          {/* Painel Interativo Expandido da Build Selecionada para este Mapa (com múltiplas variações do mesmo herói!) */}
           {(() => {
-            const activeRec = mapAnalysis.topBuilds[selectedRecIdx] ?? mapAnalysis.topBuilds[0];
-            if (!activeRec) return null;
+            const baseRec = mapAnalysis.topBuilds[selectedRecIdx] ?? mapAnalysis.topBuilds[0];
+            if (!baseRec) return null;
+            const heroVariants = mapAnalysis.variantsByHero[baseRec.heroId] ?? [baseRec];
+            const activeRec = heroVariants[selectedHeroVariantIdx] ?? heroVariants[0];
             const recHero = HEROES.find((h) => h.id === activeRec.heroId) ?? HEROES[0];
             const recMeta = recHero.metaBuilds[activeRec.variant.allocationIndex] ?? recHero.metaBuilds[0];
             const recPet = PETS.find((p) => p.id === activeRec.variant.bestPetId) ?? PETS[0];
@@ -435,7 +448,7 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
                           {recHero.name} — {activeRec.variant.name}
                         </h4>
                         <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
-                          Adaptada p/ {selectedMap.name}
+                          {activeRec.tacticalRole}
                         </span>
                       </div>
                       <p className="text-xs text-zinc-300">{activeRec.whyBreaksDebuffs}</p>
@@ -458,6 +471,34 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
                     </button>
                   )}
                 </div>
+
+                {/* Seletor de Variações de Build para o MESMO Herói neste Mapa */}
+                {heroVariants.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/70 p-2.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 mr-1">
+                      Variações de {recHero.name} neste mapa:
+                    </span>
+                    {heroVariants.map((hv, vIdx) => {
+                      const activeVar = vIdx === selectedHeroVariantIdx;
+                      return (
+                        <button
+                          key={hv.variant.id}
+                          type="button"
+                          onClick={() => setSelectedHeroVariantIdx(vIdx)}
+                          className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition ${
+                            activeVar
+                              ? 'border-amber-400 bg-amber-500/20 text-amber-100'
+                              : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-purple-500/60 hover:text-white'
+                          }`}
+                        >
+                          {vIdx === 0 ? '★ ' : `${vIdx + 1}ª `}
+                          {hv.variant.name.split(' (')[0]}
+                          <span className="ml-1.5 text-[10px] font-normal text-zinc-400">({hv.tacticalRole})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* 3 Armas com Modificadores Visuais + Trocas Recomendadas para os Debuffs do Mapa */}
                 <div className="space-y-2.5">

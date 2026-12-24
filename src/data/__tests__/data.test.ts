@@ -279,6 +279,9 @@ describe('Dungeon Rampage Real Data Integrity', () => {
       expect(analysis.topBuilds).toHaveLength(6);
       expect(new Set(analysis.topBuilds.map((b) => b.heroId)).size).toBe(6);
       expect(new Set(analysis.topBuilds.map((b) => b.whyBreaksDebuffs)).size).toBe(6);
+      for (const hero of HEROES) {
+        expect(analysis.variantsByHero[hero.id].length).toBeGreaterThanOrEqual(2);
+      }
     }
 
     // Tactical accuracy checks: Flame Armor excludes Pyromancer; Arcane Resistance demotes Magic carries

@@ -28,6 +28,7 @@ export interface MapCounterAnalysis {
   activeSwitches: KillSwitch[];
   avoidNotes: string[];
   topBuilds: CounterBuildRecommendation[];
+  variantsByHero: Record<HeroId, CounterBuildRecommendation[]>;
 }
 
 export const ULTIMATE_RAMPAGE_MAPS: UltimateRampageMap[] = [
@@ -514,10 +515,16 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
     }
   }
 
-  // Sort by score descending, pick best variant per distinct hero (top 6 heroes, excluding severely penalized builds < 35 unless needed)
+  // Sort by score descending, pick best variant per distinct hero (top 6 heroes)
+  // and keep top 3 ranked variants per hero so players can switch between multiple viable builds for the same hero!
   allCandidates.sort((a, b) => b.score - a.score);
   const pickedHeroes = new Set<HeroId>();
   const topBuilds: CounterBuildRecommendation[] = [];
+  const variantsByHero = {} as Record<HeroId, CounterBuildRecommendation[]>;
+
+  for (const hero of HEROES) {
+    variantsByHero[hero.id] = allCandidates.filter((c) => c.heroId === hero.id).slice(0, 3);
+  }
 
   for (const cand of allCandidates) {
     if (!pickedHeroes.has(cand.heroId)) {
@@ -531,6 +538,7 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
     activeSwitches,
     avoidNotes,
     topBuilds,
+    variantsByHero,
   };
 }
 
