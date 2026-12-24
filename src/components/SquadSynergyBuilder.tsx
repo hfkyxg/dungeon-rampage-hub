@@ -340,10 +340,10 @@ export function SquadSynergyBuilder({ activeHeroId, onOpenHeroBuild }: SquadSyne
                       </div>
                       <span
                         className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
-                          isSelected ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-800 text-zinc-300'
+                          isSelected ? 'bg-amber-400 text-zinc-950' : 'bg-purple-500/20 text-purple-200'
                         }`}
                       >
-                        {isSelected ? '✓ Aberta' : rec.variant.mode}
+                        {isSelected ? '✓ Aberta' : rec.tacticalRole}
                       </span>
                     </div>
 

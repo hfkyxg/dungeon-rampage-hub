@@ -18,6 +18,7 @@ export interface CounterBuildRecommendation {
   heroName: string;
   heroImageUrl: string;
   variant: HeroWeaponBuildVariant;
+  tacticalRole: string;
   score: number;
   whyBreaksDebuffs: string;
   counteredDebuffs: string[];
@@ -153,199 +154,320 @@ export function recommendCounterBuildsForMap(killSwitchIds: string[]): MapCounte
   for (const hero of HEROES) {
     const combo = HERO_META_COMBOS[hero.id];
     for (const variant of combo.variants) {
-      let score = 50;
+      let score = 40;
       const countered: string[] = [];
-      const reasons: string[] = [];
+      const specificActions: string[] = [];
 
-      const text = `${variant.name} ${variant.summary} ${variant.whenToUse} ${variant.weaponLoadout
+      const weaponNames = variant.weaponLoadout.map((w) => w.name);
+      const primaryWeapon = weaponNames[0] ?? 'arma principal';
+      const secondaryWeapon = weaponNames[1] ?? weaponNames[0] ?? 'arma secundária';
+      const text = `${variant.id} ${variant.name} ${variant.summary} ${variant.whenToUse} ${variant.weaponLoadout
         .map((w) => `${w.name} ${w.subType ?? ''} ${w.whyUse} ${w.modBadges.map((m) => m.label).join(' ')}`)
         .join(' ')}`.toLowerCase();
 
-      const hasMagic = hero.damageTypes.includes('Magic') || text.includes('magic');
-      const hasShooting = hero.damageTypes.includes('Shooting');
-      const hasMelee = hero.damageTypes.includes('Melee');
+      const isPureMagic = hero.id === 'sorcerer' || hero.id === 'pyromancer';
+      const isPureShooting =
+        (hero.id === 'ranger' && variant.id !== 'ranger-support' && variant.id !== 'ranger-snare') ||
+        (hero.id === 'vampire_hunter' && variant.id !== 'vh-traps' && variant.id !== 'hunter-solo-hp');
+      const isPureMelee =
+        (hero.id === 'berserker' && variant.id === 'berserker-speed') ||
+        (hero.id === 'battle_chef' && (variant.id === 'chef-melee' || variant.id === 'chef-bacon')) ||
+        (hero.id === 'dragon_knight' && (variant.id === 'dk-melee' || variant.id === 'dk-rush'));
+      const isShortRangeRanged = variant.id === 'ranger-shortbow' || variant.id === 'ranger-rush';
+      const isTrapPrimary = variant.id === 'vh-traps' || variant.id === 'hunter-solo-hp';
+      const isSupportHeal =
+        variant.id === 'chef-2pots' ||
+        variant.id === 'chef-ur' ||
+        variant.id === 'sorcerer-grimoire' ||
+        variant.id === 'ranger-support' ||
+        variant.id === 'ranger-snare';
+      const isDefenseTank =
+        variant.id === 'berserker-tank' ||
+        variant.id === 'dk-support' ||
+        variant.id === 'chef-ur' ||
+        variant.id === 'chef-2pots';
+      const isManaBuild =
+        variant.id === 'gs-mana-spam' ||
+        variant.id === 'gs-mana' ||
+        variant.id === 'gs-mana-ascension' ||
+        variant.id === 'ranger-snare' ||
+        variant.id === 'sorcerer-grimoire' ||
+        variant.id === 'chef-2pots';
+      const isRangedSkirmisher =
+        variant.id === 'berserker-skirmisher' ||
+        variant.id === 'dk-caster' ||
+        variant.id === 'samurai-speed' ||
+        variant.id === 'gs-antiresist';
+
       const hasAoEOrChain =
         text.includes('chaining') ||
+        text.includes('thunderstorm') ||
         text.includes('mammoth') ||
-        text.includes('aoe') ||
-        text.includes('trap') ||
         text.includes('mine') ||
         text.includes('meteor') ||
         text.includes('rune') ||
-        text.includes('hammer');
-      const hasPiercingFocus = text.includes('uber-piercing') || text.includes('piercing');
-      const hasCritFocus = text.includes('monstrous') || text.includes('dire');
-      const hasStun = text.includes('devastating') || text.includes('garlic') || text.includes('stun');
-      const hasFreezeOrSlow = text.includes('freezing') || text.includes('impeding');
-      const hasHealOrSustain =
-        hero.id === 'battle_chef' || text.includes('heal') || text.includes('pot');
+        text.includes('hammer') ||
+        text.includes('pot') ||
+        text.includes('charm');
+      const hasPiercingDependence =
+        (text.includes('uber-piercing') || text.includes('piercing')) &&
+        !text.includes('thunderstorm') &&
+        !text.includes('mine') &&
+        !text.includes('apophis');
+      const hasCritDependence = text.includes('monstrous') || text.includes('dire');
+      const hasStunDependence =
+        variant.id === 'berserker-ur' ||
+        variant.id === 'berserker-odin' ||
+        text.includes('devastating') ||
+        text.includes('garlic');
+      const hasKnockback = text.includes('blastback') || text.includes("robert's hammer") || text.includes("gordo's pan");
+      const hasFreezeOrSlow = text.includes('freezing') || text.includes('impeding') || variant.id === 'chef-slow';
+      const hasRoot = text.includes('suspending') || text.includes('snare scroll') || text.includes('monster hotel');
+      const hasPoison = text.includes('toxic') || text.includes('venom');
       const hasBusterGen = text.includes('buster gen');
-      const hasDefenseCap =
-        text.includes('ultimate defense') ||
-        text.includes('barrier') ||
-        text.includes('cover') ||
-        text.includes('comprehend') ||
-        text.includes('brown stew');
-      const hasManaReduction = text.includes('brilliant') || text.includes('mana regen');
+      const hasSpeedScrollOrMove =
+        text.includes('speed scroll') || text.includes('movement speed 50') || text.includes('movement speed 75') || text.includes('super speed');
       const isRangedSafe =
-        hero.id === 'sorcerer' ||
-        hero.id === 'pyromancer' ||
-        hero.id === 'ranger' ||
+        isPureMagic ||
         hero.id === 'vampire_hunter' ||
-        text.includes('shuriken') ||
-        text.includes('boomerang') ||
-        text.includes('throwing');
+        (hero.id === 'ranger' && !isShortRangeRanged) ||
+        isRangedSkirmisher ||
+        variant.id === 'chef-2pots';
 
-      // Resistências
+      // --- 1. RESISTÊNCIAS DE DANO (penalidade severa em quem é anulado!) ---
       if (ksSet.has('iron-armor')) {
-        if (hero.id === 'sorcerer' || hero.id === 'pyromancer' || hero.id === 'vampire_hunter' || hero.id === 'ranger') {
-          score += 24;
+        if (isPureMagic) {
+          score += 26;
           countered.push('Iron Armor');
-          reasons.push('fura Iron Armor com dano Magic/Ranged');
+          specificActions.push(`usa ${primaryWeapon} + ${secondaryWeapon} (dano 100% Mágico, zero penalidade de Iron Armor)`);
+        } else if (isTrapPrimary) {
+          score += 22;
+          countered.push('Iron Armor');
+          specificActions.push(`explode hordas com ${primaryWeapon} e ${secondaryWeapon} à distância sem tocar no Melee`);
+        } else if (hero.id === 'ranger' || hero.id === 'vampire_hunter' || variant.id === 'dk-caster') {
+          score += 18;
+          countered.push('Iron Armor');
+          specificActions.push(`ataca de longe com ${primaryWeapon} contornando Iron Armor`);
         } else if (hero.id === 'ghost_samurai' && text.includes('muramasa')) {
+          score += 10;
+          countered.push('Iron Armor');
+          specificActions.push(`alterna Hold Magic da Muramasa e Ranged da Shichiseiken para furar Iron Armor`);
+        } else if (variant.id === 'chef-2pots') {
           score += 12;
           countered.push('Iron Armor');
-          reasons.push('contorna Iron Armor usando Hold Magic (Muramasa) e Ranged (Shichiseiken)');
-        } else if (hasMelee && !hasMagic) {
-          score -= 22;
-        }
-      }
-
-      if (ksSet.has('quick-reflexes')) {
-        if (hero.id === 'sorcerer' || hero.id === 'pyromancer') {
-          score += 24;
-          countered.push('Quick Reflexes');
-          reasons.push('ignora Quick Reflexes com dano 100% Mágico');
-        } else if (hero.id === 'berserker' || hero.id === 'dragon_knight' || hero.id === 'ghost_samurai' || hero.id === 'battle_chef') {
-          score += 14;
-          countered.push('Quick Reflexes');
-          reasons.push('quebra Quick Reflexes sem depender de arco/besta');
-        } else if (hero.id === 'vampire_hunter' && text.includes('mine')) {
-          score += 10;
-          countered.push('Quick Reflexes');
-          reasons.push('usa dano explosivo de Armadilhas (Minas/Alho) além das bestas');
-        } else if (hasShooting && !hasMagic) {
-          score -= 24;
-        }
-      }
-
-      if (ksSet.has('arcane-resistance')) {
-        if (hasMagic && !hasMelee && !hasShooting) {
-          score -= 28;
+          specificActions.push(`atua como suporte puro de 2 Panelas mantendo o time vivo sem depender de dano Melee`);
+        } else if (isPureMelee) {
+          score -= 40;
         } else {
-          score += 20;
-          countered.push('Arcane Resistance');
-          reasons.push('ignora Arcane Resistance com dano Físico/Shooting');
-        }
-      }
-
-      if (ksSet.has('flame-armor')) {
-        if (hero.id === 'pyromancer') {
-          score -= 30;
-        } else {
-          score += 12;
-          countered.push('Flame Armor');
-        }
-      }
-
-      if (ksSet.has('thick-skin')) {
-        if (hasAoEOrChain) {
-          score += 20;
-          countered.push('Thick Skin');
-          reasons.push('quebra Thick Skin com AoE/Chains/Explosões (não depende de Piercing)');
-        }
-        if (hasPiercingFocus && !hasAoEOrChain) {
           score -= 18;
         }
       }
 
-      if (ksSet.has('no-crits')) {
-        if (hasCritFocus) score -= 18;
-        if (text.includes('unyielding') || hasStun || hasHealOrSustain) {
-          score += 14;
-          countered.push('No Crits');
-          reasons.push('mantém impacto com Dano Base/CC sem depender de críticos');
-        }
-      }
-
-      // Perigos & Sustain
-      if (ksSet.has('dangerous-deaths')) {
-        if (isRangedSafe) {
-          score += 18;
-          countered.push('Dangerous Deaths');
-          reasons.push('finaliza inimigos a distância segura das bombas de Dangerous Deaths');
-        } else if (hero.id === 'berserker' && variant.id === 'berserker-tank') {
-          score += 8;
-          countered.push('Dangerous Deaths');
-          reasons.push('aguenta explosões com Defense Cap (74.5%) + Berserk 12s');
+      if (ksSet.has('quick-reflexes')) {
+        if (isPureMagic) {
+          score += 26;
+          countered.push('Quick Reflexes');
+          specificActions.push(`anula Quick Reflexes mantendo pressão mágica constante com ${primaryWeapon}`);
+        } else if (isTrapPrimary) {
+          score += 16;
+          countered.push('Quick Reflexes');
+          specificActions.push(`desloca o dano principal para explosões de ${primaryWeapon} em vez de depender só de virotes`);
+        } else if (variant.id === 'chef-2pots' || variant.id === 'dk-support' || variant.id === 'berserker-tank') {
+          score += 16;
+          countered.push('Quick Reflexes');
+          specificActions.push(`entrega controle/sustentação de linha de frente (${primaryWeapon}) imune à redução Shooting`);
+        } else if (hero.id === 'ghost_samurai' || hero.id === 'berserker' || hero.id === 'dragon_knight' || hero.id === 'battle_chef') {
+          score += 12;
+          countered.push('Quick Reflexes');
+          specificActions.push(`pune inimigos com ${primaryWeapon} sem sofrer redução de Quick Reflexes`);
+        } else if (isPureShooting || isShortRangeRanged) {
+          score -= 45;
         } else {
           score -= 12;
         }
       }
 
-      if (ksSet.has('no-regen') || ksSet.has('health-scare')) {
-        if (hasHealOrSustain) {
-          score += 24;
-          countered.push(ksSet.has('no-regen') ? 'No Regen' : 'Health Scare');
-          reasons.push('garante cura contínua para o time mesmo sem regeneração/drops');
+      if (ksSet.has('arcane-resistance')) {
+        if (isPureMagic) {
+          score -= 48;
+        } else if (isPureShooting || variant.id === 'hunter-boss' || variant.id === 'ranger-ur' || variant.id === 'ranger-arrowstorm') {
+          score += 26;
+          countered.push('Arcane Resistance');
+          specificActions.push(`derrete alvos resistentes a magia usando ${primaryWeapon} (Shooting puro)`);
+        } else if (hero.id === 'berserker' || hero.id === 'dragon_knight' || hero.id === 'ghost_samurai') {
+          score += 22;
+          countered.push('Arcane Resistance');
+          specificActions.push(`causa dano físico bruto com ${primaryWeapon} + ${secondaryWeapon}, ignorando Arcane Resistance`);
         }
       }
 
-      if (ksSet.has('busted-buster') && hasBusterGen) {
-        score += 18;
-        countered.push('Busted Buster');
-        reasons.push('gera estrelas de Buster mesmo com Busted Buster ativo');
+      if (ksSet.has('flame-armor')) {
+        if (hero.id === 'pyromancer') {
+          score -= 70;
+        } else if (hero.id === 'sorcerer' || hero.id === 'vampire_hunter' || hero.id === 'battle_chef') {
+          score += 10;
+          countered.push('Flame Armor');
+        }
       }
 
-      if (ksSet.has('mana-migraine') && hasManaReduction) {
-        score += 16;
-        countered.push('Mana Migraine');
-        reasons.push('sustenta habilidades com Brilliant (-60% Mana) / Mana Regen');
+      if (ksSet.has('thick-skin')) {
+        if (variant.id === 'sorcerer-storm' || variant.id === 'pyro-ur' || variant.id === 'vh-traps' || variant.id === 'berserker-ur' || variant.id === 'berserker-tank') {
+          score += 22;
+          countered.push('Thick Skin');
+          specificActions.push(`quebra Thick Skin com dano em área/explosões de ${primaryWeapon} (não depende de Piercing)`);
+        } else if (hasAoEOrChain) {
+          score += 14;
+          countered.push('Thick Skin');
+          specificActions.push(`contorna Thick Skin usando área/cadeia (${secondaryWeapon}) sem depender de projéteis perfurantes`);
+        }
+        if (hasPiercingDependence) {
+          score -= 22;
+        }
       }
 
-      // Imunidades de CC & Elites
-      if (ksSet.has('stun-immunity') && hasStun) score -= 14;
-      if (ksSet.has('chill-immunity') && hasFreezeOrSlow) score -= 12;
-      if (ksSet.has('poison-immunity') && text.includes('toxic')) score -= 14;
-      if (ksSet.has('scary-speed') && (hasFreezeOrSlow || text.includes('root') || text.includes('suspending'))) {
-        score += 18;
-        countered.push('Scary Speed');
-        reasons.push('freia inimigos 2x mais rápidos com Freeze/Root');
-      }
-      if ((ksSet.has('beefy-bros') || ksSet.has('swift-attacks')) && hasDefenseCap) {
-        score += 18;
-        countered.push(ksSet.has('beefy-bros') ? 'Beefy Bros' : 'Swift Attacks');
-        reasons.push('absorve o dano ampliado fechando o Defense Cap (75%)');
-      }
-      if (ksSet.has('miniboss-mayhem') && (hasStun || text.includes('volt shield') || text.includes('mine'))) {
-        score += 16;
-        countered.push('Miniboss Mayhem');
-        reasons.push('controla e derrete ondas de mini-chefes em área');
-      }
-      if (ksSet.has('spectral-harassment') && (hero.id === 'sorcerer' || text.includes('mammoth') || text.includes('speed'))) {
-        score += 14;
-        countered.push('Spectral Harassment');
-        reasons.push('afasta fantasmas com AoE 360° e movimentação');
+      if (ksSet.has('no-crits')) {
+        if (hasCritDependence) score -= 28;
+        if (variant.id === 'pyro-burn' || variant.id === 'berserker-tank' || variant.id === 'chef-ur' || variant.id === 'dk-support' || variant.id === 'hunter-solo-hp') {
+          score += 20;
+          countered.push('No Crits');
+          specificActions.push(`mantém 100% da eficiência sem críticos via ${primaryWeapon} + utilidade/DoT`);
+        }
       }
 
+      // --- 2. PERIGOS DA ARENA & SUSTAIN ---
+      if (ksSet.has('dangerous-deaths')) {
+        if (isShortRangeRanged) {
+          score -= 28;
+        } else if (isRangedSafe) {
+          score += 20;
+          countered.push('Dangerous Deaths');
+          specificActions.push(`abate inimigos a distância segura das bombas de Dangerous Deaths`);
+        } else if (variant.id === 'berserker-tank') {
+          score += 12;
+          countered.push('Dangerous Deaths');
+          specificActions.push(`absorve explosões acidentais com 74.5% Defense Cap + 12s de Berserk`);
+        } else {
+          score -= 16;
+        }
+      }
+
+      if (ksSet.has('no-regen') || ksSet.has('health-scare')) {
+        const label = ksSet.has('no-regen') ? 'No Regen' : 'Health Scare';
+        if (isSupportHeal) {
+          score += 30;
+          countered.push(label);
+          specificActions.push(`garante cura contínua com ${primaryWeapon} e ${secondaryWeapon} mesmo com ${label}`);
+        } else if (hero.id === 'vampire_hunter' && variant.id !== 'hunter-solo-hp') {
+          score -= 14;
+        }
+      }
+
+      if (ksSet.has('mana-migraine')) {
+        if (isManaBuild) {
+          score += 28;
+          countered.push('Mana Migraine');
+          specificActions.push(`neutraliza Mana Migraine com Brilliant (-60% Mana) / Snare Scroll e alta regeneração`);
+        } else if (text.includes('brilliant')) {
+          score += 14;
+          countered.push('Mana Migraine');
+          specificActions.push(`economiza mana com Brilliant (-60% custo) em ${primaryWeapon}`);
+        }
+      }
+
+      if (ksSet.has('busted-buster')) {
+        if (hasBusterGen) {
+          score += 20;
+          countered.push('Busted Buster');
+          specificActions.push(`carrega o Dungeon Buster continuamente via Buster Gen mesmo sem drops de estrelas`);
+        }
+      }
+
+      if (ksSet.has('freeze-bombs') || ksSet.has('poison-gas') || ksSet.has('spectral-harassment')) {
+        const hazard = ksSet.has('freeze-bombs')
+          ? 'Freeze Bombs'
+          : ksSet.has('poison-gas')
+          ? 'Poison Gas'
+          : 'Spectral Harassment';
+        if (hasSpeedScrollOrMove || variant.id === 'sorcerer-grimoire' || variant.id === 'ranger-support') {
+          score += 16;
+          countered.push(hazard);
+          specificActions.push(`mantém mobilidade constante com ${secondaryWeapon} para escapar de ${hazard}`);
+        }
+      }
+
+      // --- 3. IMUNIDADES DE CONTROLE & ELITES ---
+      if (ksSet.has('stun-immunity')) {
+        if (hasStunDependence) score -= 26;
+        if (hasKnockback || hasFreezeOrSlow || hasRoot) {
+          score += 22;
+          countered.push('Stun Immunity');
+          specificActions.push(`substitui Stun por Knockback/Slow/Root com ${primaryWeapon}`);
+        }
+      }
+
+      if (ksSet.has('chill-immunity') && hasFreezeOrSlow) score -= 22;
+      if (ksSet.has('big-boned') && hasKnockback) score -= 22;
+      if (ksSet.has('slippery') && hasRoot) score -= 22;
+      if (ksSet.has('poison-immunity') && hasPoison) score -= 24;
+      if (ksSet.has('sticky-feet') && text.includes('trapper')) score -= 18;
+
+      if (ksSet.has('scary-speed')) {
+        if (hasFreezeOrSlow || hasRoot || variant.id === 'chef-slow') {
+          score += 24;
+          countered.push('Scary Speed');
+          specificActions.push(`freia inimigos 2x mais rápidos usando Slow/Freeze/Root (${primaryWeapon})`);
+        }
+      }
+
+      if (ksSet.has('beefy-bros') || ksSet.has('swift-attacks')) {
+        const threat = ksSet.has('beefy-bros') ? 'Beefy Bros' : 'Swift Attacks';
+        if (isDefenseTank) {
+          score += 24;
+          countered.push(threat);
+          specificActions.push(`fecha o Defense Cap (75% Steam) com ${primaryWeapon} / Brown Stew / Defense Charm contra ${threat}`);
+        }
+      }
+
+      if (ksSet.has('miniboss-mayhem') || ksSet.has('nemesis')) {
+        const elite = ksSet.has('miniboss-mayhem') ? 'Miniboss Mayhem' : 'Nemesis';
+        if (variant.mode === 'Boss DPS' || variant.id === 'vh-traps' || variant.id === 'sorcerer-storm' || variant.id === 'berserker-tank') {
+          score += 18;
+          countered.push(elite);
+          specificActions.push(`concentra burst e controle de área em ${primaryWeapon} para derrubar ${elite}`);
+        }
+      }
+
+      // Determina um papel tático claro e distinto para cada card
+      let tacticalRole = 'DPS Versátil';
+      if (isSupportHeal) tacticalRole = 'Suporte & Cura';
+      else if (isDefenseTank) tacticalRole = 'Tank / Defense Cap';
+      else if (isTrapPrimary) tacticalRole = 'Armadilhas Explosivas';
+      else if (isManaBuild) tacticalRole = 'Sustentação de Mana';
+      else if (isPureMagic && hasAoEOrChain) tacticalRole = 'Carry Mágico AoE';
+      else if (hasFreezeOrSlow || hasRoot) tacticalRole = 'Controle (Slow/Root)';
+      else if (variant.mode === 'Boss DPS') tacticalRole = 'Burst de Chefes';
+      else if (variant.mode === 'Speed Farm') tacticalRole = 'Mobilidade & Kiting';
+
+      const uniqueCountered = [...new Set(countered)];
       const whyBreaksDebuffs =
-        reasons.length > 0
-          ? `${reasons[0].charAt(0).toUpperCase()}${reasons[0].slice(1)}${reasons.length > 1 ? ` e ${reasons[1]}` : ''}.`
-          : `Build estável para este mapa: ${variant.whenToUse}`;
+        specificActions.length > 0
+          ? `${hero.name} (${variant.name.split(' (')[0]}): ${specificActions.slice(0, 2).join(' e ')}.`
+          : `${hero.name} (${variant.name.split(' (')[0]}): ${variant.whenToUse}`;
 
       allCandidates.push({
         heroId: hero.id,
         heroName: hero.name,
         heroImageUrl: hero.imageUrl,
         variant,
+        tacticalRole,
         score,
         whyBreaksDebuffs,
-        counteredDebuffs: [...new Set(countered)],
+        counteredDebuffs: uniqueCountered,
       });
     }
   }
 
-  // Sort by score descending, and guarantee variety: pick the best variant per distinct hero first (top 6 heroes!)
+  // Sort by score descending, pick best variant per distinct hero (top 6 heroes, excluding severely penalized builds < 35 unless needed)
   allCandidates.sort((a, b) => b.score - a.score);
   const pickedHeroes = new Set<HeroId>();
   const topBuilds: CounterBuildRecommendation[] = [];

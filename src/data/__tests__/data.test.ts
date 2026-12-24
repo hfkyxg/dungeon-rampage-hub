@@ -278,7 +278,14 @@ describe('Dungeon Rampage Real Data Integrity', () => {
       const analysis = recommendCounterBuildsForMap(map.defaultKillSwitches);
       expect(analysis.topBuilds).toHaveLength(6);
       expect(new Set(analysis.topBuilds.map((b) => b.heroId)).size).toBe(6);
+      expect(new Set(analysis.topBuilds.map((b) => b.whyBreaksDebuffs)).size).toBe(6);
     }
+
+    // Tactical accuracy checks: Flame Armor excludes Pyromancer; Arcane Resistance demotes Magic carries
+    const caverns = recommendCounterBuildsForMap(['flame-armor', 'health-scare', 'lightning-bombs', 'slippery']);
+    expect(caverns.topBuilds.some((b) => b.heroId === 'pyromancer')).toBe(false);
+    const frostgaard = recommendCounterBuildsForMap(['chill-immunity', 'freeze-bombs', 'arcane-resistance', 'beefy-bros']);
+    expect(['sorcerer', 'pyromancer'].includes(frostgaard.topBuilds[0].heroId)).toBe(false);
   });
 
   it('calculates training totals, Ascension (0-10 tiers -> 300 pts), and defense caps', () => {
