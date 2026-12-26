@@ -4,125 +4,123 @@
 
 # ⚔️ Dungeon Rampage Hub
 
-**Central oficial da comunidade, calculadora de builds, laboratório de armas, loja diária e telemetria ao vivo para _Dungeon Rampage_ (Steam AppID `3053950`).**
+**Central interativa da comunidade para _Dungeon Rampage_ (Steam 1.0+ • AppID `3053950`): Builds verificadas, Loja Real sincronizada (`40` ofertas diárias), Mapas do Ultimate Rampage com motor Anti-Debuff, Forja de Armas, Guias por Perfil e Telemetria ao Vivo.**
 
 [![Steam AppID](https://img.shields.io/badge/Steam%20AppID-3053950-1b2838?style=for-the-badge&logo=steam)](https://store.steampowered.com/app/3053950/Dungeon_Rampage/)
 [![Discord Oficial](https://img.shields.io/badge/Discord-Oficial-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/dungeonrampage)
-[![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15.5%20App%20Router-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vitest](https://img.shields.io/badge/Tests-18%2F18%20Passing-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
-[![Wiki Fiel](https://img.shields.io/badge/Matriz-66%20Subtipos%20%7C%2023%20Mods-8A2BE2?style=for-the-badge)](https://dungeonrampage.miraheze.org/wiki/Modifiers_List)
+[![Security](https://img.shields.io/badge/npm%20audit-0%20Vulnerabilities-059669?style=for-the-badge)](https://github.com/hfkyxg/dungeon-rampage-hub)
+
+[📸 Telas Reais](#-telas-reais-da-aplicação) • [🛡️ Os 8 Heróis](#%EF%B8%8F-os-8-heróis-builds--ascensão-nível-150) • [🛒 Loja Real](#-loja-diária-real-0900-utc--avaliador-de-compra) • [🗺️ Ultimate Rampage](#%EF%B8%8F-mapas-do-ultimate-rampage--builds-anti-debuff) • [🔌 APIs & Stack](#-arquitetura-stack--apis) • [🚀 Rodar Localmente](#-como-rodar-localmente)
 
 </div>
 
 ---
 
-## 🌐 Ecossistema Centralizado
+## 📸 Telas Reais da Aplicação
 
-Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conectado diretamente aos canais oficiais do jogo:
+### Painel Principal — Heróis, Builds Verificadas, Atributos & Telemetria ao Vivo
+![Dungeon Rampage Hub — Painel de Heróis e Builds Reais](./public/screenshots/hub-heroes-builds.png)
+
+### Motor Anti-Debuff do Ultimate Rampage — 6 Heróis Variados & Adaptação de Modificadores
+![Dungeon Rampage Hub — Builds Variadas por Mapa do Ultimate Rampage](./public/screenshots/hub-ultimate-rampage.jpg)
+
+---
+
+## 🌐 Ecossistema Centralizado
 
 | Canal / Recurso | Link Direto | Finalidade |
 | :--- | :--- | :--- |
-| 🎮 **Steam Store** | [store.steampowered.com/app/3053950](https://store.steampowered.com/app/3053950/Dungeon_Rampage/) | Download, página oficial e DLCs |
+| 🎮 **Steam Store** | [store.steampowered.com/app/3053950](https://store.steampowered.com/app/3053950/Dungeon_Rampage/) | Jogo oficial, DLCs e notícias |
 | 💬 **Discord Oficial** | [discord.gg/dungeonrampage](https://discord.gg/dungeonrampage) | LFG, troca de builds e anúncios |
-| 📰 **Steam Community Hub** | [steamcommunity.com/app/3053950](https://steamcommunity.com/app/3053950) | Patch notes, guias e discussões |
-| 📖 **Wiki Oficial (Miraheze)** | [dungeonrampage.miraheze.org](https://dungeonrampage.miraheze.org/) | Base de conhecimento da comunidade |
-| 🎥 **@TX-LUCDR (Destaque)** | [youtube.com/@TX-LUCDR/videos](https://www.youtube.com/@TX-LUCDR/videos) | Dicas, guias, builds e gameplays |
+| 📰 **Steam Community Hub** | [steamcommunity.com/app/3053950](https://steamcommunity.com/app/3053950) | Patch notes e discussões |
+| 📖 **Wiki Oficial (Miraheze)** | [dungeonrampage.miraheze.org](https://dungeonrampage.miraheze.org/) | Base verificada de armas, mods e regras |
+| 🎥 **@TX-LUCDR (Destaque)** | [youtube.com/@TX-LUCDR/videos](https://www.youtube.com/@TX-LUCDR/videos) | Guias, builds e dicas em vídeo |
 
 ---
 
-## 🛡️ Os 8 Heróis, Ordem de Skills & Builds Meta
-
-![Árvore de Treinamento Oficial — Dungeon Rampage Hub](https://static.wikitide.net/dungeonrampagewiki/4/4d/TrainingSamurai.png)
+## 🛡️ Os 8 Heróis, Builds & Ascensão (Nível 150)
 
 <p align="center">
-  <img src="https://static.wikitide.net/dungeonrampagewiki/7/76/DR-BerserkerCard.webp" width="90" alt="Berserker" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/2/26/DR-RangerCard.webp" width="90" alt="Ranger" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/7/72/DR-SorcererCard.webp" width="90" alt="Sorcerer" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/f/fd/DR-BattleChefCard.webp" width="90" alt="Battle Chef" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/7/7f/DR-VampireHunterCard.webp" width="90" alt="Vampire Hunter" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/4/45/DR-GhostSamuraiCard.webp" width="90" alt="Ghost Samurai" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/8/8f/DR-PyromancerCard.webp" width="90" alt="Pyromancer" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/f/ff/DR-DragonknightCard.webp" width="90" alt="Dragon Knight" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/7/76/DR-BerserkerCard.webp" width="88" alt="Berserker" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/2/26/DR-RangerCard.webp" width="88" alt="Ranger" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/7/72/DR-SorcererCard.webp" width="88" alt="Sorcerer" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/f/fd/DR-BattleChefCard.webp" width="88" alt="Battle Chef" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/7/7f/DR-VampireHunterCard.webp" width="88" alt="Vampire Hunter" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/4/45/DR-GhostSamuraiCard.webp" width="88" alt="Ghost Samurai" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/8/8f/DR-PyromancerCard.webp" width="88" alt="Pyromancer" />
+  <img src="https://static.wikitide.net/dungeonrampagewiki/f/ff/DR-DragonknightCard.webp" width="88" alt="Dragon Knight" />
 </p>
 
-<details>
-<summary><strong>📋 Clique para expandir: Ordem de Skills, Armas para Comprar/Roletar e Builds dos 8 Heróis</strong></summary>
+- **43 variantes de builds verificadas** cobrindo *Ultimate Rampage*, *Boss DPS*, *Support*, *Speed Farm* e *Pós-Ascensão (300 pts = 4×75)* — todas 100% compatíveis com a matriz oficial dos **66 subtipos de armas**.
+- **Simulador de Defense Cap** (`75%` Steam 1.0 / `50%` Clássico) com alerta de *overcap*.
+- **Árvores de treinamento reais** dos 8 heróis (incluindo *Pyromancer* e *Dragon Knight*), kits situacionais de Power-Ups, galeria de skins e guia de farm (como **Icewater Caverns 2-2 + Brain Trust `+25%` XP**).
 
-| Herói | Dungeon Buster | Ordem Prioritária de Skills (1º → 4º) | Armas & Mods Alvo |
+<details>
+<summary><strong>📋 Clique para expandir: Resumo Rápido das Melhores Builds & Ordem de Skills dos 8 Heróis</strong></summary>
+
+| Herói | Dungeon Buster | Prioridade de Skills (1º → 4º) | Armas & Modificadores Alvo (5★ + Lendário) |
 | :--- | :--- | :--- | :--- |
-| **Berserker** | `Berserk` (12s) | `Fury` → `Max Health` → `Ultimate Defense` → `Melee Power` | Battle Hammers + Boomerang (`Stunning`, `Swift`, `Buster Gen`/`Barrier`) |
-| **Ranger** | `Arrowstorm` | `Shooting Power` → `Shooting Speed` → `Max Mana` → `Movement Speed` | Artemis' Bow / Scrolls (`Uber-Piercing`, `Multi`, `Ergonomic`) |
-| **Sorcerer** | `Volt Shield` | `Clockwork` → `Magic Power` → `Mana Regen` → `Max Mana` | Electromancer / Polaris Staff (`Uber-Chaining`, `Blasting`, `Buster Gen`) |
-| **Battle Chef** | `Meateors` | `Cooking` → `Max Health` → `Melee Power` → `Mana Regen` | Porky's Revenge / Eviscerator (`Epicure`, `Unyielding`, `Midas Touch`) |
-| **Vampire Hunter** | `Garlic Nukes` | `Max Health` → `Mana Regen` → `Shooting Power` → `Trap Power` | Twin Executioners / Blitz Crossbows + Hunter Traps (`Unyielding`, `Uber-Piercing`, `Cover`) |
-| **Ghost Samurai** | `Iron Legion` (30s) | `Spirit Energy` → `Max Health` → `Melee Power` → `Movement Speed` | Muramasa / Kusanagi / Shichiseiken (`Unyielding`, `Devastating`, `Barrier`/`Buster Gen`) |
-| **Pyromancer** | `Flame Vortex` | `Max Health` → `Mana Upgrade` → `Fire Burst Damage` → `Burning Damage` | Drake Glove / Meteor Orb (`Blazing 50%/5s`, `Mammoth's`, `Comprehend`) |
-| **Dragon Knight** | `Dragon Hatchlings` (30s) | `Super Speed` → `Max Health` → `Max Mana` → `Melee Power` | Heavy/Light Dragon Spears + Dragon Charms (`Unyielding`, `Devastating`, `Animal Fury`) |
+| **Berserker** | `Berserk` (12s) | `Fury` → `Max Health` → `Ultimate Defense` → `Melee Power` | `Wrath` (`Devastating + Ergonomic + Buster Gen`) • `Stardestroyer` (`Devastating + Mammoth's + Barrier`) • `Champions Boomerang` |
+| **Ranger** | `Arrowstorm` | `Shooting Power` → `Shooting Speed` → `Max Mana` → `Movement Speed` | `Artemis' Bow` (`Uber-Piercing + Unyielding + Cover`) • `True Shot` • `Healing/Speed Scrolls` |
+| **Sorcerer** | `Volt Shield` | `Clockwork` → `Magic Power` → `Mana Regen` → `Max Mana` | `Electromancer Staff` • `The Bolt-onomicon` (`Uber-Chaining + Ergonomic + Comprehend`) • `Healing Scroll` (`Ergonomic + Unyielding`) |
+| **Battle Chef** | `Meateors` | `Cooking` → `Max Health` → `Mana Regen` → `Melee Power` | `Dragon Dicer` (`Sous + Speedy + Midas Touch`) • `Hot Rod Fryer` (`Devastating + Ergonomic + Barrier`) • `Buff/Food Pots` |
+| **Vampire Hunter** | `Garlic Nukes` | `Mana Regen` → `Trap Power` → `Shooting Power` → `Max Health` | `Twin Executioners` (`Unyielding + Uber-Piercing + Cover`) • `Nasal Buster Garlic` • `Napalm Mines` |
+| **Ghost Samurai** | `Iron Legion` (30s) | `Spirit Energy` → `Max Health` → `Melee Power` → `Movement Speed` | `Muramasa` (Hold Magic) • `Kusanagi` (`Speedy + Brilliant/Dire + Aptitude/Buster Gen`) • `Shichiseiken` (Hold Ranged) |
+| **Pyromancer** | `Flame Vortex` | `Max Health` → `Mana Upgrade` → `Fire Burst` → `Burning` | `Drake Glove` • `Apophis` (`Devastating + Ergonomic + Aptitude`) • `Ignis Impulsio Rune` (`Ergonomic + Mammoth's`) |
+| **Dragon Knight** | `Dragon Hatchlings` (30s) | `Super Speed` → `Max Health` → `Max Mana` → `Melee Power` | `Spear of the Heavens` • `Legendary Snare Spear` (`Uber-Piercing + Plethora`) • `Scale/Claw Charms` (`Ergonomic + Mammoth's`) |
 
 </details>
 
 ---
 
-## ✨ Funcionalidades Principais
+## 🛒 Loja Diária Real (`09:00 UTC`) & Avaliador de Compra
+
+- **Sincronização ao Vivo (`DB_GameMaster.json`)**: carrega automaticamente **todas as 40 ofertas reais do dia** (`5` por herói × `8` personagens), separando **Página 2: Lendárias (`50k` & `150k Coins`)** e **Página 1 (`500 / 2k / 10k Coins`)** com **sprite oficial exato (`WeaponAesthetics`)**, nível requerido, *Power* e os **3 modificadores reais**.
+- **Critério Rígido de Compra**: destaca apenas o que realmente compensa (`★ Comprar Agora / God Roll` vs `✓ Vale Comprar` vs `Situacional` vs `Pular`), comparando diretamente com o custo do **Baú Lendário (`125k Coins`)**.
+- **Wishlist persistida** localmente, **Planejador de Atalhos Rápidos (Slots 1–3)** e **Avaliador Manual** para testar qualquer combinação de modificadores.
+
+---
+
+## 🗺️ Mapas do Ultimate Rampage & Builds Anti-Debuff
 
 <details open>
-<summary><strong>1. Calculadora de Heróis, Defense Cap & Ordem de Progressão</strong></summary>
+<summary><strong>🔥 9 Mapas Semanais Verificados + Motor de Adaptação de Modificadores</strong></summary>
 
-- Simulador de **Training Points** (`2` pontos por nível, até `200` no **Nível 100** base; cada **Ascensão** reseta e concede **`+10` pontos iniciais**, até `10` ascensões = **`300` pontos totais** = `4 × 75`, com nível exibido até `150`).
-- Simulador de **Defense Cap** para **Steam (`75%`)** e **Clássico (`50%`)**, somando pontos de treinamento, modificadores lendários (*Barrier*, *Cover*, *Comprehend*), *Brown Stew* e poções, com alerta automático de *overcap*.
-- **Guia de Progressão** integrado com ordem exata de skills, armas para comprar/roletar e dicas práticas.
-
-</details>
-
-<details>
-<summary><strong>2. Laboratório de Armas (689 Armas), Baús & 23 Mods Padrão</strong></summary>
-
-![Dungeon Rampage Combate e Armas](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/578bc6a21638432a144c8630f4ed5c5076ae2d51/ss_578bc6a21638432a144c8630f4ed5c5076ae2d51.600x338.jpg)
-
-<p align="center">
-  <img src="https://static.wikitide.net/dungeonrampagewiki/f/f8/Common_Chest.png" width="72" alt="Baú Comum" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/0/09/Uncommon_Chest.png" width="72" alt="Baú Incomum" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/9/95/Rare_Chest.png" width="72" alt="Baú Raro" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/7/7e/Legendary_Chest.png" width="72" alt="Baú Lendário" />
-</p>
-
-- Simulador de **Baús** (*Comum 1k*, *Incomum 4k*, *Raro 25k*, *Lendário 125k Coins*) sorteando entre os **23 modificadores padrão (`1★–5★`)** e **12 modificadores lendários**.
-- **Matriz de legalidade por subtipo (65 subtipos, wiki Miraheze):** o simulador só roleta modificadores que a arma selecionada pode receber de fato (`src/data/weaponModifierPools.ts`), com testes cobrindo as 56 lendárias confirmadas.
-- Calculadora escalável por nível da arma (até **Nível 150**) para `Stamina`, `Aptitude`, `Beast Master` e `Animal Fury`.
-
-</details>
-
-<details>
-<summary><strong>3. Loja Diária (09:00 UTC), Power-Ups, Pets & Taverna LFG</strong></summary>
-
-![Dungeon Rampage Masmorras e Co-op](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053950/464a21a7c0c2edc6012e41b6b5944aeb1c2ed541/ss_464a21a7c0c2edc6012e41b6b5944aeb1c2ed541.600x338.jpg)
-
-<p align="center">
-  <img src="https://static.wikitide.net/dungeonrampagewiki/3/32/DR-WarRhino-0.webp" width="72" alt="War Rhino" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/f/fc/DR-NightWolf.webp" width="72" alt="Night Wolf" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/7/77/DR-RedDragon-0.webp" width="72" alt="Flame Dragon" />
-  <img src="https://static.wikitide.net/dungeonrampagewiki/f/ff/DR_VORPBUN_1-0.webp" width="72" alt="Vorpal Bunny" />
-</p>
-
-- Rotação diária determinística sincronizada às `09:00 UTC` (`06:00 BRT`) com **Armas do Dia**, **Pet em Destaque** e **Consumíveis Recomendados** (itens legado/inobtíveis são excluídos).
-- Reset ao vivo: quando o contador chega a `00h 00m 00s`, a barra re-sincroniza e **recarrega a loja automaticamente** (evento `SHOP_RESET`), com estado de erro e retry manual.
-- **Central de Vídeos**: carregamento de vídeos locais (`.mp4`, `.webm`, `.ogg`) e links do YouTube (`youtube-nocookie.com`).
-- **Notícias da Steam** ao vivo (AppID `3053950`) e **Taverna LFG** integrada ao Discord.
+- **Todos os 9 biomas semanais** (`Ultimate Dino Park`, `Prison`, `Battleheim`, `Jungle`, `Barrows`, `Caverns`, `Arena`, `Frostgaard`, `Ruins`) com seus **4 Kill Switches (`F4 / F8 / F12 / F16`)** editáveis por semana e contador de reset semanal (terça-feira `09:00 UTC`).
+- **6 heróis recomendados + até 3 variações por herói**: clique em qualquer personagem para alternar entre suas variações no mapa, ver os modificadores bloqueados riscados em vermelho com o **substituto `5★` legal recomendado** (ex.: `Thick Skin` bloqueando `Uber-Piercing`) e abrir direto na calculadora em 1 clique.
+- **Guias de Grupo (`Solo`, `Duo`, `Trio`, `Squad Full`)**, simulador de sinergia e calculadora de recompensas até o **Andar 25 (Troféu 26 / `7.500 Coins` / `25 Gems` no F20)**.
 
 </details>
 
 ---
 
-## 🔒 Segurança & Privacidade (Zero Exposição)
+## 🔌 Arquitetura, Stack & APIs
 
-- **Zero coleta de dados pessoais:** nenhuma conta, rastreador ou banco de dados de usuários; preferências locais ficam apenas no `localStorage` do seu navegador.
-- **Zero exposição de chaves/APIs:** `DISCORD_WEBHOOK_URL` é opcional e estritamente server-side (`.env.local`, nunca `NEXT_PUBLIC_`).
-- **Proteção contra SSRF & XSS:**
-  - Webhook do Discord validado por regex estrita (`^https://(discord\.com|discordapp\.com)/api/webhooks/`).
-  - Embeds de vídeo restritos a `https://www.youtube-nocookie.com/embed/<id>`.
-  - `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` e `Permissions-Policy` configurados em `next.config.ts`.
-  - Rate limiting em memória nas rotas de compartilhamento.
+<details>
+<summary><strong>⚙️ Clique para expandir: Stack Técnica e Rotas de API</strong></summary>
+
+- **Frontend**: Next.js `15.5.31` (App Router) • React 19 • TypeScript (`strict`) • Tailwind CSS v4 • Lucide React.
+- **Qualidade & CI**: Vitest `5.1.2` (**18/18 testes**) • ESLint 9 • GitHub Actions (`.github/workflows/ci.yml` com `npm audit`, `gitleaks`, `typecheck`, `vitest`, `lint` e `build`).
+
+| Rota Interna | Integração | Segurança & Cache |
+| :--- | :--- | :--- |
+| `GET /api/shop-rotation` | `DB_GameMaster.json` (`theyakuzi/shop_viewer`) + fallback determinístico | Cache server-side `15 min`, timeout `8s`, `Cache-Control: no-store` |
+| `GET /api/steam-players` | Steam Web API (`AppID 3053950`) | Cache em memória + fallback seguro |
+| `GET /api/steam-news` | Steam News API (`AppID 3053950`) | Sanitização de conteúdo |
+| `POST /api/discord-share` | Discord Webhook (`DISCORD_WEBHOOK_URL` server-only) | Regex anti-SSRF + rate limit por IP e global |
+
+</details>
+
+---
+
+## 🔒 Segurança & Privacidade (LGPD & OWASP)
+
+- **Zero coleta de dados pessoais**: sem contas, sem banco de dados e sem cookies de rastreamento; preferências (`Wishlist`, checklist semanal, rotação customizada) ficam apenas no `localStorage` do seu dispositivo.
+- **Zero vulnerabilidades (`npm audit: 0`)** e zero exposição de segredos (`DISCORD_WEBHOOK_URL` estritamente server-side).
+- **Cabeçalhos HTTP estritos** em `next.config.ts`: `Content-Security-Policy` (sem `unsafe-eval` em produção), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP` e `HSTS`.
 
 ---
 
@@ -132,26 +130,15 @@ Tudo o que a comunidade de **Dungeon Rampage** precisa em um único lugar, conec
 # 1. Instalar dependências
 npm install
 
-# 2. Validar (tipo, testes, lint, build de produção)
+# 2. Validar todo o ecossistema (segurança, tipos, testes, lint e build)
+npm audit --audit-level=high
 npm run typecheck
 npx vitest run
 npm run lint
 npm run build
 
-# 3. Iniciar em modo desenvolvimento
+# 3. Rodar em desenvolvimento
 npm run dev
-
-# ou em modo produção (recomendado para validação final)
-npm run start
 ```
 
 Acesse **`http://localhost:3000`**.
-
----
-
-## 🧪 Cobertura de Testes (Vitest)
-
-- **15/15 testes verdes** em 3 arquivos (`data`, `services`, `community`).
-- Integridade dos **8 heróis**, builds de até 200 pontos, **Defense Cap** Steam/Clássico.
-- **Matriz wiki**: toda arma lendária confirmada possui pool de subtipo; todo rótulo do pool resolve para um modificador padrão existente; nenhum badge de build usa mod ilegal para o subtipo da arma.
-- URLs de embed YouTube em `youtube-nocookie.com` e **zero** CDN banido (`wikia.nocookie.net`) em todos os datasets.
